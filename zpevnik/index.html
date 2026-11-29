@@ -241,14 +241,17 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
 .cp.now{background:var(--star);color:var(--ink);border-radius:4px;box-shadow:0 0 0 2px var(--star)}
 .cp.done{opacity:.55}
 
-/* v5.2: na tabletu a PC ovládání písně v pravém sloupci */
-@media (min-width:900px) and (min-height:541px){
-  #vSong{--side:clamp(300px,30vw,380px);padding-right:calc(var(--side) + 16px)}
+/* v5.9: široká obrazovka (TV, PC, tablet na šířku): vlevo sloupec s hmaty a ovládáním, vpravo text */
+@media (min-width:900px){
+  #vSong{--side:clamp(300px,30vw,400px);padding-left:calc(var(--side) + 16px)}
   #vSong .sheet{padding-bottom:120px}
-  #vSong .bar{left:auto;top:0;width:var(--side);border-top:0;border-left:1px solid var(--line);
-    align-content:start;overflow-y:auto;gap:12px;
-    padding:calc(14px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) 14px}
-  #vSong .pads .pad{min-height:64px}
+  #vSong .bar{left:0;right:auto;top:0;width:var(--side);border-top:0;border-right:1px solid var(--line);
+    grid-template-columns:1fr!important;align-content:start;overflow-y:auto;gap:12px;
+    padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+  #vSong .bar .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;overflow:visible;padding:0}
+  #vSong .bar .strip[hidden]{display:none}
+  #vSong .bar .dg svg{width:100%;max-width:58px}
+  #vSong .pads .pad{min-height:56px}
   #vSong .bar .rhy{flex-wrap:wrap}
   #vSong .bar #rPlay{flex:1 1 100%;justify-content:center;min-height:46px}
   #vSong .bar #rStyle{flex:1 1 0}
@@ -270,7 +273,7 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
 
 <!-- ===== Seznam ===== -->
 <section id="vList">
-  <div class="top"><header><h1>Můj zpěvník <small class="ver">v5.8</small></h1><button class="primary" id="newBtn">+ Nová</button></header></div>
+  <div class="top"><header><h1>Můj zpěvník <small class="ver">v5.9</small></h1><button class="primary" id="newBtn">+ Nová</button></header></div>
   <div class="tools">
     <button id="jamBtn">🎸 Jamování</button>
     <button id="trainBtn">🎯 Trenažér</button>
@@ -1404,6 +1407,12 @@ $('dopBtn').onclick=()=>{
   if(!P.hidden){P.hidden=true;$('dopBtn').setAttribute('aria-expanded','false');return;}
   P.hidden=false;$('dopBtn').setAttribute('aria-expanded','true');$('fromPanel').hidden=true;dopUI();
 };
+
+/* ---------- široká obrazovka: hmaty do levého sloupce ---------- */
+{const mq=window.matchMedia('(min-width:900px)'),strip=$('strip'),home=document.createComment('strip');
+  strip.parentNode.insertBefore(home,strip);
+  const place=()=>{if(mq.matches)$('vSong').querySelector('.bar').prepend(strip);else home.parentNode.insertBefore(strip,home.nextSibling);};
+  place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place);}
 
 /* ---------- události ---------- */
 $('songs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const pl=st.playlist;
