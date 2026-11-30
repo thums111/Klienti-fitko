@@ -217,7 +217,8 @@
     body.focus .side2 .tinfo>div{display:flex;justify-content:space-between;align-items:baseline;gap:1em;
       background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:.5em 1em}
     body.focus .stage{display:contents}
-    body.focus .ringwrap{grid-row:1;grid-column:1;align-self:center;width:min(56vw,74vh);width:min(56vw,74dvh)}
+    body.focus .ringrow{grid-row:1;grid-column:1;align-self:center}
+    body.focus .ringwrap{width:min(56vw,74vh);width:min(56vw,74dvh)}
     body.focus .badge,body.focus .dots{grid-column:2}
     body.focus .timer .side2{grid-row:1;grid-column:2;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--u)*4)}
     body.focus .tinfo{font-size:max(14px,calc(var(--u)*2.6))}
@@ -248,6 +249,42 @@
   }
   @media (max-width:440px){ .tw{display:none} }
   body.focus .wrap{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  /* ================= VIDEO CVIKU vedle kruhu ================= */
+  .ringrow{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vmin,28px)}
+  .exbox{display:none;position:relative;flex:none;aspect-ratio:400/604;border-radius:22px;overflow:hidden;background:#000;
+    border:3px solid var(--accent);box-shadow:0 0 24px color-mix(in srgb,var(--accent) 35%,transparent);transition:border-color .3s}
+  body.hasEx .exbox{display:block}
+  .exbox video{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .3s}
+  .exname{position:absolute;left:0;right:0;bottom:0;padding:1.6em .5em .5em;background:linear-gradient(transparent,rgba(0,0,0,.88));
+    font-weight:800;text-align:center;line-height:1.15;font-size:clamp(12px,2.2vmin,30px)}
+  .extag{display:none;position:absolute;top:8px;left:8px;background:var(--accent);color:#0b1120;font-weight:900;letter-spacing:2px;
+    border-radius:999px;padding:3px 10px;font-size:clamp(11px,1.8vmin,22px)}
+  .exbox.preview .extag{display:block}
+  .exbox.preview video{opacity:.6}
+  /* velikosti kruhu a videa, když jsou cviky zapnuté (video má stejnou výšku jako kruh) */
+  body.hasEx .ringwrap{width:min(52vw,40vh);width:min(52vw,40dvh)}
+  body.hasEx .exbox{height:min(52vw,40vh);height:min(52vw,40dvh)}
+  body.hasEx.focus .ringwrap{width:min(54vw,46vh);width:min(54vw,46dvh)}
+  body.hasEx.focus .exbox{height:min(54vw,46vh);height:min(54vw,46dvh)}
+  @media (orientation:landscape) and (min-width:700px){
+    body.hasEx .ringwrap{width:min(28vw,56vh);width:min(28vw,56dvh)}
+    body.hasEx .exbox{height:min(28vw,56vh);height:min(28vw,56dvh)}
+    body.hasEx.focus .ringwrap{width:min(36vw,70vh);width:min(36vw,70dvh)}
+    body.hasEx.focus .exbox{height:min(36vw,70vh);height:min(36vw,70dvh)}
+  }
+  @media (orientation:landscape) and (max-height:520px){
+    body.hasEx .ringwrap,body.hasEx.focus .ringwrap{width:min(26vw,56vh);width:min(26vw,56dvh)}
+    body.hasEx .exbox,body.hasEx.focus .exbox{height:min(26vw,56vh);height:min(26vw,56dvh)}
+  }
+  .exrow{display:flex;align-items:center;gap:6px;margin-top:8px}
+  .exrow input[type=checkbox]{width:22px;height:22px;accent-color:var(--green);flex:none}
+  .exrow .num{width:1.6em;color:var(--muted);font-weight:700;text-align:right;flex:none}
+  .exrow input[type=text]{flex:1;min-width:0;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:9px;font:inherit;font-size:15px}
+  .exrow button{background:var(--btn);border-radius:10px;width:38px;height:38px;flex:none;font-size:15px}
+  .exrow.off input[type=text]{opacity:.45}
+  .exopts{display:flex;flex-direction:column;gap:8px;margin:8px 0;color:var(--muted);font-size:15px}
+  .exopts label{display:flex;align-items:center;gap:8px}
+  .exopts input{width:20px;height:20px;accent-color:var(--green)}
   /* bez skrytých údajů na velké ploše: štítek a tečky vpravo od kruhu */
   .side2{display:contents}
 </style>
@@ -257,7 +294,7 @@
 <div class="top">
   <div class="head">
     <div class="logo">⏱️</div>
-    <h1>TABATA <span class="tw">TRENÉR</span> <small>v2.2</small></h1>
+    <h1>TABATA <span class="tw">TRENÉR</span> <small>v2.3</small></h1>
     <button class="hbtn" id="btnSett" title="Ukázat nastavení">⚙️</button>
     <button class="hbtn" id="btnSound" title="Zvuk zapnout / vypnout">🔊</button>
     <button class="hbtn" id="btnFull" title="Celá obrazovka">⛶</button>
@@ -280,6 +317,7 @@
     <div class="stage">
       <div class="side2" id="side2top"></div>
       <div class="badge" id="badge">Příprava</div>
+      <div class="ringrow" id="ringrow">
       <div class="ringwrap">
         <svg class="ring" viewBox="0 0 200 200">
           <circle class="track" cx="100" cy="100" r="90" fill="none" stroke-width="10"/>
@@ -289,6 +327,12 @@
           <div class="time" id="time">10</div>
           <div class="next" id="next">Další: práce (20s)</div>
         </div>
+      </div>
+      <div class="exbox" id="exbox">
+        <video id="exvid" muted loop playsinline preload="auto"></video>
+        <div class="extag">DALŠÍ</div>
+        <div class="exname" id="exname"></div>
+      </div>
       </div>
       <div class="dots" id="dots"></div>
     </div>
@@ -315,6 +359,11 @@
         <label><input type="checkbox" id="optVoice"> Hlasové pokyny</label>
         <div class="total">Celkem: <b id="total">0:00</b></div>
       </div>
+      <details class="words" id="exSec">
+        <summary>🎬 Cviky s videem <span id="exCount"></span></summary>
+        <div id="exBody"></div>
+        <input type="file" id="exFile" accept=".json,application/json,video/*" multiple hidden>
+      </details>
       <details class="words" id="words">
         <summary>🗣️ Vlastní slova hlasových pokynů</summary>
         <div id="wordRows"></div>
@@ -329,7 +378,7 @@
 <audio id="radio" preload="none"></audio>
 
 <script>
-const VERSION="v2.2";
+const VERSION="v2.3";
 const DEFAULT_URL="https://ice.actve.net/fm-evropa2-128";
 /* klíč, popisek, barva, min, max, krok */
 const FIELDS=[
@@ -496,7 +545,7 @@ function render(){
     accent(PH.done[1]); $("badge").textContent=label("done");
     $("time").textContent="✓"; $("next").textContent="Skvělá práce!";
     $("prog").style.strokeDashoffset=0;
-    [...$("dots").children].forEach(e=>e.className="dot done"); playBtn(); return;
+    [...$("dots").children].forEach(e=>e.className="dot done"); exRender(null); playBtn(); return;
   }
   accent(PH[seg.type][1]); $("badge").textContent=label(seg.type);
   const tt=big(seg.dur-elapsedInSeg); $("time").textContent=tt; $("time").classList.toggle("long",tt.length>2); $("time").classList.toggle("xlong",tt.length>4);
@@ -509,6 +558,7 @@ function render(){
     if(seg.type==="prep"){e.className="dot";return;}
     e.className="dot"+(i<cur||(i===cur&&seg.type!=="work")?" done":"")+(i===cur&&seg.type==="work"?" now":"");
   });
+  exRender(seg);
   playBtn();
 }
 
@@ -530,7 +580,9 @@ function enterSeg(){
   const seg=plan[idx]; lastSec=null;
   if(!seg){ finish(); return; }
   gong(seg.type);
-  if(seg.type==="work") say(seg.round===1&&seg.set>1?word("newSet",seg.set):word("work"),"work");
+  const exc = seg.type==="work" && exUse() && cfg.exSay!==false ? exFor(seg.round) : null;
+  if(exc) say(seg.round===1&&seg.set>1?`Série ${seg.set}. ${exc.nazev}`:exc.nazev,"work");
+  else if(seg.type==="work") say(seg.round===1&&seg.set>1?word("newSet",seg.set):word("work"),"work");
   else say(word(seg.type),seg.type);
 }
 function nextSeg(now){ idx++; elapsedInSeg=0; segStart=now??performance.now(); enterSeg(); }
@@ -610,6 +662,101 @@ function showSettings(){
 }
 function changed(){ save(); showSettings(); reset(); }
 
+/* =========================================================
+   CVIKY S VIDEEM – videa jsou uložená JEN v tomto zařízení (IndexedDB),
+   nikam se neposílají. Kolo 1 = cvik 1, kolo 2 = cvik 2… a dokola.
+   ========================================================= */
+let EX={nazev:"",cviky:[]}, exUrls=[], exShown=-1;
+function idb(){ return new Promise((res,rej)=>{ const r=indexedDB.open("tabata",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("kv"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function idbGet(k){ const d=await idb(); return new Promise((res,rej)=>{ const q=d.transaction("kv").objectStore("kv").get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }); }
+async function idbSet(k,v){ const d=await idb(); return new Promise((res,rej)=>{ const t=d.transaction("kv","readwrite"); t.objectStore("kv").put(v,k); t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); }); }
+const exActive=()=>EX.cviky.filter(c=>c.on!==false);
+const exUse=()=>cfg.exUse!==false && exActive().length>0;
+function exFor(round){ const a=exActive(); return a.length? a[(round-1)%a.length] : null; }
+function exSave(){ idbSet("cviky",EX).catch(()=>{}); }
+function exRefreshUrls(){ exUrls.forEach(u=>URL.revokeObjectURL(u)); exUrls=[]; EX.cviky.forEach(c=>{ c._url=URL.createObjectURL(c.blob); exUrls.push(c._url); }); exShown=-1; }
+
+/* co ukázat ve videu: při práci aktuální cvik, v pauze/přípravě ten příští */
+function exRender(seg){
+  document.body.classList.toggle("hasEx",exUse());
+  if(!exUse()) return;
+  let c=null, preview=false;
+  if(seg){
+    if(seg.type==="work") c=exFor(seg.round);
+    else { const nw=plan.slice(idx+1).find(p=>p.type==="work"); if(nw){ c=exFor(nw.round); preview=true; } }
+  }
+  const box=$("exbox"), v=$("exvid");
+  box.style.visibility=c?"visible":"hidden";
+  box.classList.toggle("preview",preview);
+  if(!c) { v.pause(); return; }
+  const i=EX.cviky.indexOf(c);
+  if(i!==exShown){ exShown=i; v.src=c._url; $("exname").textContent=c.nazev; }
+  if(running && v.paused) v.play().catch(()=>{});
+  if(!running && !v.paused) v.pause();
+}
+
+function exUI(){
+  const n=EX.cviky.length, b=$("exBody");
+  $("exCount").textContent=n?`(${exActive().length}/${n})`:"";
+  if(!n){
+    b.innerHTML=`<div class="whint">Zatím tu nejsou žádné cviky. Nahraj balíček cviků (soubor .json) nebo krátká videa jednotlivých cviků.
+      Videa zůstanou jen v tomto zařízení.</div>
+      <button class="bigbtn" id="exLoad">📂 Nahrát cviky</button>`;
+  } else {
+    b.innerHTML=`<div class="exopts">
+        <label><input type="checkbox" id="exUseCb"> Ukazovat video cviku vedle kruhu</label>
+        <label><input type="checkbox" id="exSayCb"> Hlas na začátku práce řekne název cviku</label>
+      </div>
+      <div class="whint">Kolo 1 = 1. zapnutý cvik, kolo 2 = 2.… Když je kol víc než cviků, jede se znovu od začátku.
+        Pro všechny cviky nastav <b>Počet kol: ${exActive().length}</b>.</div>
+      ${EX.cviky.map((c,i)=>`<div class="exrow ${c.on===false?"off":""}">
+        <input type="checkbox" data-on="${i}" ${c.on===false?"":"checked"} title="Zařadit do tréninku">
+        <span class="num">${i+1}.</span>
+        <input type="text" data-name="${i}" value="${c.nazev.replace(/"/g,"&quot;")}" maxlength="60">
+        <button data-up="${i}" title="Posunout nahoru">▲</button>
+        <button data-show="${i}" title="Ukázat">👁</button></div>`).join("")}
+      <button class="bigbtn" id="exLoad">📂 Přidat další cviky</button>
+      <button class="wreset" id="exDel">🗑️ Smazat všechny cviky z tohoto zařízení</button>`;
+    $("exUseCb").checked=cfg.exUse!==false; $("exSayCb").checked=cfg.exSay!==false;
+    $("exUseCb").onchange=e=>{ cfg.exUse=e.target.checked; save(); render(); };
+    $("exSayCb").onchange=e=>{ cfg.exSay=e.target.checked; save(); };
+    b.querySelectorAll("[data-on]").forEach(x=>x.onchange=()=>{ EX.cviky[+x.dataset.on].on=x.checked; exSave(); exShown=-1; exUI(); render(); });
+    b.querySelectorAll("[data-name]").forEach(x=>x.oninput=()=>{ EX.cviky[+x.dataset.name].nazev=x.value; exSave(); exShown=-1; render(); });
+    b.querySelectorAll("[data-up]").forEach(x=>x.onclick=()=>{ const i=+x.dataset.up; if(!i) return;
+      [EX.cviky[i-1],EX.cviky[i]]=[EX.cviky[i],EX.cviky[i-1]]; exSave(); exShown=-1; exUI(); render(); });
+    b.querySelectorAll("[data-show]").forEach(x=>x.onclick=()=>{ const c=EX.cviky[+x.dataset.show];
+      exShown=+x.dataset.show; const v=$("exvid"); v.src=c._url; $("exname").textContent=c.nazev;
+      $("exbox").style.visibility="visible"; $("exbox").classList.remove("preview"); v.play().catch(()=>{}); window.scrollTo({top:0,behavior:"smooth"}); });
+    $("exDel").onclick=async()=>{ if(!confirm("Smazat všechny cviky z tohoto zařízení?")) return;
+      EX={nazev:"",cviky:[]}; await idbSet("cviky",EX).catch(()=>{}); exRefreshUrls(); exUI(); render(); };
+  }
+  $("exLoad").onclick=()=>$("exFile").click();
+}
+$("exFile").onchange=async e=>{
+  const files=[...e.target.files]; e.target.value="";
+  let added=0;
+  for(const f of files){
+    try{
+      if(/json$/i.test(f.name)||f.type.includes("json")){
+        const j=JSON.parse(await f.text());
+        if(j.typ!=="tabata-cviky"||!Array.isArray(j.cviky)) throw 0;
+        for(const c of j.cviky){ EX.cviky.push({nazev:c.nazev,on:true,blob:await (await fetch(c.video)).blob()}); added++; }
+        if(!EX.nazev) EX.nazev=j.nazev||"";
+      } else if(f.type.startsWith("video/")){
+        EX.cviky.push({nazev:f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," "),on:true,blob:f}); added++;
+      }
+    }catch(err){ alert("Soubor „"+f.name+"“ se nepodařilo načíst."); }
+  }
+  if(added){ try{ await navigator.storage?.persist?.(); }catch(e){}
+    await idbSet("cviky",EX).catch(()=>alert("Nepodařilo se uložit – v zařízení může chybět místo."));
+    exRefreshUrls(); exUI(); render(); }
+};
+async function exInit(){
+  try{ const d=await idbGet("cviky"); if(d&&d.cviky) EX=d; }catch(e){}
+  exRefreshUrls(); exUI(); render(); setFocus(!!cfg.focus);
+}
+
 /* ---------- velký odpočet: skrytí nastavení ---------- */
 function setFocus(on){
   cfg.focus=on; save();
@@ -618,14 +765,14 @@ function setFocus(on){
   const land=on&&matchMedia("(orientation:landscape)").matches, s2=$("side2top");
   const ti=document.querySelector(".tinfo"), tc=$("timerCard");
   if(land){ s2.className="side2"; s2.append($("badge"),ti,$("dots")); }
-  else { const st=document.querySelector(".stage"); tc.insertBefore(ti,st); st.insertBefore($("badge"),st.querySelector(".ringwrap")); st.appendChild($("dots")); }
+  else { const st=document.querySelector(".stage"); tc.insertBefore(ti,st); st.insertBefore($("badge"),$("ringrow")); st.appendChild($("dots")); }
   if(!on) window.scrollTo(0,0);
 }
 $("btnHide").onclick=()=>setFocus(true);
 $("btnSett").onclick=()=>setFocus(false);
 matchMedia("(orientation:landscape)").addEventListener?.("change",()=>setFocus(!!cfg.focus));
 
-buildSettings(); soundUI(); showSettings(); reset(); setFocus(!!cfg.focus);
+buildSettings(); soundUI(); showSettings(); reset(); setFocus(!!cfg.focus); exInit();
 </script>
 </body>
 </html>
