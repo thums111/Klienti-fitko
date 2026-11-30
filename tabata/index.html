@@ -62,7 +62,7 @@
   .running .tinfo .dotc{background:var(--accent);box-shadow:0 0 8px var(--accent)}
   .stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:14px}
   .badge{border:3px solid var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);
-    border-radius:999px;padding:6px 28px;font-weight:900;letter-spacing:4px;font-size:22px;text-transform:uppercase;transition:.3s;white-space:normal;text-align:center;max-width:94%;overflow-wrap:anywhere;line-height:1.15}
+    border-radius:999px;padding:6px 28px;font-weight:900;letter-spacing:4px;font-size:22px;text-transform:uppercase;transition:color .3s,border-color .3s,background .3s;white-space:nowrap;text-align:center;max-width:94%;line-height:1.15}
   .ringwrap{position:relative;width:min(74vw,44vh);aspect-ratio:1;container-type:inline-size}
   svg.ring{width:100%;height:100%;transform:rotate(-90deg);display:block;overflow:visible}
   .ring .track{stroke:#1e293b}
@@ -212,7 +212,7 @@
   /* na šířku (PC, TV, tablet): odpočet přes celou plochu, tlačítka v jednom řádku dole */
   @media (orientation:landscape){
     body.focus .wrap{padding:calc(var(--u)*1.6) calc(var(--u)*2)}
-    body.focus .timer{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr;column-gap:calc(var(--u)*4);align-items:center}
+    body.focus .timer{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr;column-gap:calc(var(--u)*4);align-items:center}
     body.focus .side2 .tinfo{flex-direction:column;align-items:stretch;border:none;padding:0;gap:calc(var(--u)*1.6);width:min(100%,calc(var(--u)*60))}
     body.focus .side2 .tinfo>div{display:flex;justify-content:space-between;align-items:baseline;gap:1em;
       background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:.5em 1em}
@@ -220,7 +220,7 @@
     body.focus .ringrow{grid-row:1;grid-column:1;align-self:center}
     body.focus .ringwrap{width:min(56vw,74vh);width:min(56vw,74dvh)}
     body.focus .badge,body.focus .dots{grid-column:2}
-    body.focus .timer .side2{grid-row:1;grid-column:2;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--u)*4)}
+    body.focus .timer .side2{grid-row:1;grid-column:2;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--u)*4)}
     body.focus .tinfo{font-size:max(14px,calc(var(--u)*2.6))}
     body.focus .tinfo b{font-size:max(22px,calc(var(--u)*5.4))}
     body.focus .badge{font-size:max(28px,calc(var(--u)*7));border-width:4px}
@@ -269,8 +269,8 @@
   @media (orientation:landscape) and (min-width:700px){
     body.hasEx .ringwrap{width:min(28vw,56vh);width:min(28vw,56dvh)}
     body.hasEx .exbox{height:min(28vw,56vh);height:min(28vw,56dvh)}
-    body.hasEx.focus .ringwrap{width:min(36vw,70vh);width:min(36vw,70dvh)}
-    body.hasEx.focus .exbox{height:min(36vw,70vh);height:min(36vw,70dvh)}
+    body.hasEx.focus .ringwrap{width:min(30vw,66vh);width:min(30vw,66dvh)}
+    body.hasEx.focus .exbox{height:min(30vw,66vh);height:min(30vw,66dvh)}
   }
   @media (orientation:landscape) and (max-height:520px){
     body.hasEx .ringwrap,body.hasEx.focus .ringwrap{width:min(26vw,56vh);width:min(26vw,56dvh)}
@@ -294,7 +294,7 @@
 <div class="top">
   <div class="head">
     <div class="logo">⏱️</div>
-    <h1>TABATA <span class="tw">TRENÉR</span> <small>v2.3</small></h1>
+    <h1>TABATA <span class="tw">TRENÉR</span> <small>v2.4</small></h1>
     <button class="hbtn" id="btnSett" title="Ukázat nastavení">⚙️</button>
     <button class="hbtn" id="btnSound" title="Zvuk zapnout / vypnout">🔊</button>
     <button class="hbtn" id="btnFull" title="Celá obrazovka">⛶</button>
@@ -378,7 +378,7 @@
 <audio id="radio" preload="none"></audio>
 
 <script>
-const VERSION="v2.3";
+const VERSION="v2.4";
 const DEFAULT_URL="https://ice.actve.net/fm-evropa2-128";
 /* klíč, popisek, barva, min, max, krok */
 const FIELDS=[
@@ -537,17 +537,26 @@ function playBtn(){
   $("sett").classList.toggle("locked",running);
   $("timerCard").classList.toggle("running",running);
 }
+/* štítek fáze: slovo se nikdy nerozdělí – když se nevejde, zmenší se písmo */
+let badgeTxt="";
+function fitBadge(){
+  const b=$("badge"); b.style.fontSize="";
+  let fs=parseFloat(getComputedStyle(b).fontSize), n=0;
+  while(b.scrollWidth>b.clientWidth+1 && fs>11 && n++<40){ fs*=0.93; b.style.fontSize=fs+"px"; }
+}
+function setBadge(t){ if(t===badgeTxt) return; badgeTxt=t; $("badge").textContent=t; fitBadge(); }
+addEventListener("resize",()=>{ fitBadge(); });
 function render(){
   const seg=plan[idx], before=plan.slice(0,idx).reduce((a,p)=>a+p.dur,0);
   $("stDone").textContent=mmss(before+(seg?elapsedInSeg:0));
   $("stSetMax").textContent=cfg.sets; $("stRoundMax").textContent=cfg.rounds;
   if(!seg){
-    accent(PH.done[1]); $("badge").textContent=label("done");
+    accent(PH.done[1]); setBadge(label("done"));
     $("time").textContent="✓"; $("next").textContent="Skvělá práce!";
     $("prog").style.strokeDashoffset=0;
     [...$("dots").children].forEach(e=>e.className="dot done"); exRender(null); playBtn(); return;
   }
-  accent(PH[seg.type][1]); $("badge").textContent=label(seg.type);
+  accent(PH[seg.type][1]); setBadge(label(seg.type));
   const tt=big(seg.dur-elapsedInSeg); $("time").textContent=tt; $("time").classList.toggle("long",tt.length>2); $("time").classList.toggle("xlong",tt.length>4);
   $("prog").style.strokeDashoffset=RC*(elapsedInSeg/seg.dur);
   $("stSet").textContent=seg.set; $("stRound").textContent=seg.type==="prep"?0:seg.round;
@@ -679,7 +688,7 @@ function exRefreshUrls(){ exUrls.forEach(u=>URL.revokeObjectURL(u)); exUrls=[]; 
 
 /* co ukázat ve videu: při práci aktuální cvik, v pauze/přípravě ten příští */
 function exRender(seg){
-  document.body.classList.toggle("hasEx",exUse());
+  if(document.body.classList.contains("hasEx")!==exUse()){ document.body.classList.toggle("hasEx",exUse()); requestAnimationFrame(fitBadge); }
   if(!exUse()) return;
   let c=null, preview=false;
   if(seg){
@@ -767,6 +776,7 @@ function setFocus(on){
   if(land){ s2.className="side2"; s2.append($("badge"),ti,$("dots")); }
   else { const st=document.querySelector(".stage"); tc.insertBefore(ti,st); st.insertBefore($("badge"),$("ringrow")); st.appendChild($("dots")); }
   if(!on) window.scrollTo(0,0);
+  requestAnimationFrame(fitBadge);
 }
 $("btnHide").onclick=()=>setFocus(true);
 $("btnSett").onclick=()=>setFocus(false);
