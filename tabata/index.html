@@ -255,9 +255,11 @@
     border:3px solid var(--accent);box-shadow:0 0 24px color-mix(in srgb,var(--accent) 35%,transparent);transition:border-color .3s}
   body.hasEx .exbox{display:block}
   .exbox video{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .3s}
-  .exname{position:absolute;left:0;right:0;bottom:0;padding:1.6em .5em .5em;background:linear-gradient(transparent,rgba(0,0,0,.88));
+  .exbox video.flip{transform:scaleX(-1)}
+  .exrow button.on{background:var(--green);color:#052e1f}
+  .exname{position:absolute;left:0;right:0;top:0;padding:.5em .5em 1.6em;background:linear-gradient(rgba(0,0,0,.88),transparent);
     font-weight:800;text-align:center;line-height:1.15;font-size:clamp(12px,2.2vmin,30px)}
-  .extag{display:none;position:absolute;top:8px;left:8px;background:var(--accent);color:#0b1120;font-weight:900;letter-spacing:2px;
+  .extag{display:none;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:var(--accent);color:#0b1120;font-weight:900;letter-spacing:2px;
     border-radius:999px;padding:3px 10px;font-size:clamp(11px,1.8vmin,22px)}
   .exbox.preview .extag{display:block}
   .exbox.preview video{opacity:.6}
@@ -294,7 +296,7 @@
 <div class="top">
   <div class="head">
     <div class="logo">⏱️</div>
-    <h1>TABATA <span class="tw">TRENÉR</span> <small>v2.4</small></h1>
+    <h1>TABATA <span class="tw">TRENÉR</span> <small>v2.5</small></h1>
     <button class="hbtn" id="btnSett" title="Ukázat nastavení">⚙️</button>
     <button class="hbtn" id="btnSound" title="Zvuk zapnout / vypnout">🔊</button>
     <button class="hbtn" id="btnFull" title="Celá obrazovka">⛶</button>
@@ -378,7 +380,7 @@
 <audio id="radio" preload="none"></audio>
 
 <script>
-const VERSION="v2.4";
+const VERSION="v2.5";
 const DEFAULT_URL="https://ice.actve.net/fm-evropa2-128";
 /* klíč, popisek, barva, min, max, krok */
 const FIELDS=[
@@ -700,11 +702,19 @@ function exRender(seg){
   box.classList.toggle("preview",preview);
   if(!c) { v.pause(); return; }
   const i=EX.cviky.indexOf(c);
-  if(i!==exShown){ exShown=i; v.src=c._url; $("exname").textContent=c.nazev; }
+  if(i!==exShown){ exShown=i; v.src=c._url; v.classList.remove("flip"); $("exname").textContent=c.nazev; }
   if(running && v.paused) v.play().catch(()=>{});
   if(!running && !v.paused) v.pause();
 }
 
+/* zrcadlení: při každém novém průchodu smyčky se video otočí (pravá ↔ levá noha) */
+(function(){ const v=$("exvid"); let last=0;
+  v.addEventListener("timeupdate",()=>{
+    const c=EX.cviky[exShown];
+    if(c&&c.mirror&&v.currentTime+0.05<last) v.classList.toggle("flip");
+    last=v.currentTime;
+  });
+})();
 function exUI(){
   const n=EX.cviky.length, b=$("exBody");
   $("exCount").textContent=n?`(${exActive().length}/${n})`:"";
@@ -717,6 +727,7 @@ function exUI(){
         <label><input type="checkbox" id="exUseCb"> Ukazovat video cviku vedle kruhu</label>
         <label><input type="checkbox" id="exSayCb"> Hlas na začátku práce řekne název cviku</label>
       </div>
+      <div class="whint">⇋ = cvik na obě nohy: video se přehrává střídavě normálně a zrcadlově (pravá / levá).</div>
       <div class="whint">Kolo 1 = 1. zapnutý cvik, kolo 2 = 2.… Když je kol víc než cviků, jede se znovu od začátku.
         Pro všechny cviky nastav <b>Počet kol: ${exActive().length}</b>.</div>
       ${EX.cviky.map((c,i)=>`<div class="exrow ${c.on===false?"off":""}">
@@ -724,6 +735,7 @@ function exUI(){
         <span class="num">${i+1}.</span>
         <input type="text" data-name="${i}" value="${c.nazev.replace(/"/g,"&quot;")}" maxlength="60">
         <button data-up="${i}" title="Posunout nahoru">▲</button>
+        <button data-mir="${i}" class="${c.mirror?"on":""}" title="Obě nohy – střídavě normálně a zrcadlově">⇋</button>
         <button data-show="${i}" title="Ukázat">👁</button></div>`).join("")}
       <button class="bigbtn" id="exLoad">📂 Přidat další cviky</button>
       <button class="wreset" id="exDel">🗑️ Smazat všechny cviky z tohoto zařízení</button>`;
@@ -734,8 +746,10 @@ function exUI(){
     b.querySelectorAll("[data-name]").forEach(x=>x.oninput=()=>{ EX.cviky[+x.dataset.name].nazev=x.value; exSave(); exShown=-1; render(); });
     b.querySelectorAll("[data-up]").forEach(x=>x.onclick=()=>{ const i=+x.dataset.up; if(!i) return;
       [EX.cviky[i-1],EX.cviky[i]]=[EX.cviky[i],EX.cviky[i-1]]; exSave(); exShown=-1; exUI(); render(); });
+    b.querySelectorAll("[data-mir]").forEach(x=>x.onclick=()=>{ const c=EX.cviky[+x.dataset.mir];
+      c.mirror=!c.mirror; exSave(); x.classList.toggle("on",c.mirror); if(exShown===+x.dataset.mir) $("exvid").classList.remove("flip"); });
     b.querySelectorAll("[data-show]").forEach(x=>x.onclick=()=>{ const c=EX.cviky[+x.dataset.show];
-      exShown=+x.dataset.show; const v=$("exvid"); v.src=c._url; $("exname").textContent=c.nazev;
+      exShown=+x.dataset.show; const v=$("exvid"); v.src=c._url; v.classList.remove("flip"); $("exname").textContent=c.nazev;
       $("exbox").style.visibility="visible"; $("exbox").classList.remove("preview"); v.play().catch(()=>{}); window.scrollTo({top:0,behavior:"smooth"}); });
     $("exDel").onclick=async()=>{ if(!confirm("Smazat všechny cviky z tohoto zařízení?")) return;
       EX={nazev:"",cviky:[]}; await idbSet("cviky",EX).catch(()=>{}); exRefreshUrls(); exUI(); render(); };
