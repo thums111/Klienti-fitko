@@ -296,7 +296,7 @@
 <div class="top">
   <div class="head">
     <div class="logo">⏱️</div>
-    <h1>TABATA <span class="tw">TRENÉR</span> <small>v2.5</small></h1>
+    <h1>TABATA <span class="tw">TRENÉR</span> <small>v2.6</small></h1>
     <button class="hbtn" id="btnSett" title="Ukázat nastavení">⚙️</button>
     <button class="hbtn" id="btnSound" title="Zvuk zapnout / vypnout">🔊</button>
     <button class="hbtn" id="btnFull" title="Celá obrazovka">⛶</button>
@@ -380,7 +380,7 @@
 <audio id="radio" preload="none"></audio>
 
 <script>
-const VERSION="v2.5";
+const VERSION="v2.6";
 const DEFAULT_URL="https://ice.actve.net/fm-evropa2-128";
 /* klíč, popisek, barva, min, max, krok */
 const FIELDS=[
@@ -702,7 +702,7 @@ function exRender(seg){
   box.classList.toggle("preview",preview);
   if(!c) { v.pause(); return; }
   const i=EX.cviky.indexOf(c);
-  if(i!==exShown){ exShown=i; v.src=c._url; v.classList.remove("flip"); $("exname").textContent=c.nazev; }
+  if(i!==exShown){ exShown=i; v.src=c._url; v.classList.toggle("flip",!!c.flip); $("exname").textContent=c.nazev; }
   if(running && v.paused) v.play().catch(()=>{});
   if(!running && !v.paused) v.pause();
 }
@@ -727,7 +727,8 @@ function exUI(){
         <label><input type="checkbox" id="exUseCb"> Ukazovat video cviku vedle kruhu</label>
         <label><input type="checkbox" id="exSayCb"> Hlas na začátku práce řekne název cviku</label>
       </div>
-      <div class="whint">⇋ = cvik na obě nohy: video se přehrává střídavě normálně a zrcadlově (pravá / levá).</div>
+      <div class="whint">⇋ = obě nohy v jednom kole (video se střídá normálně / zrcadlově).<br>
+        ⧉ = rozdělit na 2 samostatné cviky: „– levá“ (zrcadlené video) a „– pravá“ (původní).</div>
       <div class="whint">Kolo 1 = 1. zapnutý cvik, kolo 2 = 2.… Když je kol víc než cviků, jede se znovu od začátku.
         Pro všechny cviky nastav <b>Počet kol: ${exActive().length}</b>.</div>
       ${EX.cviky.map((c,i)=>`<div class="exrow ${c.on===false?"off":""}">
@@ -736,6 +737,7 @@ function exUI(){
         <input type="text" data-name="${i}" value="${c.nazev.replace(/"/g,"&quot;")}" maxlength="60">
         <button data-up="${i}" title="Posunout nahoru">▲</button>
         <button data-mir="${i}" class="${c.mirror?"on":""}" title="Obě nohy – střídavě normálně a zrcadlově">⇋</button>
+        <button data-split="${i}" title="Rozdělit na levou a pravou nohu (2 samostatné cviky)">⧉</button>
         <button data-show="${i}" title="Ukázat">👁</button></div>`).join("")}
       <button class="bigbtn" id="exLoad">📂 Přidat další cviky</button>
       <button class="wreset" id="exDel">🗑️ Smazat všechny cviky z tohoto zařízení</button>`;
@@ -747,9 +749,14 @@ function exUI(){
     b.querySelectorAll("[data-up]").forEach(x=>x.onclick=()=>{ const i=+x.dataset.up; if(!i) return;
       [EX.cviky[i-1],EX.cviky[i]]=[EX.cviky[i],EX.cviky[i-1]]; exSave(); exShown=-1; exUI(); render(); });
     b.querySelectorAll("[data-mir]").forEach(x=>x.onclick=()=>{ const c=EX.cviky[+x.dataset.mir];
-      c.mirror=!c.mirror; exSave(); x.classList.toggle("on",c.mirror); if(exShown===+x.dataset.mir) $("exvid").classList.remove("flip"); });
+      c.mirror=!c.mirror; exSave(); x.classList.toggle("on",c.mirror); if(exShown===+x.dataset.mir) $("exvid").classList.toggle("flip",!!c.flip); });
+    b.querySelectorAll("[data-split]").forEach(x=>x.onclick=()=>{ const i=+x.dataset.split, c=EX.cviky[i];
+      const base=c.nazev.replace(/\s*[–-]\s*(levá|pravá|druhá)( noha)?$/i,"").replace(/\s*[–-]\s*(levá|pravá|druhá)( noha)?$/i,"").trim();
+      const left={...c, nazev:base+" – levá", flip:!c.flip, mirror:false};
+      c.nazev=base+" – pravá"; c.mirror=false;
+      EX.cviky.splice(i,0,left); exSave(); exRefreshUrls(); exUI(); render(); });
     b.querySelectorAll("[data-show]").forEach(x=>x.onclick=()=>{ const c=EX.cviky[+x.dataset.show];
-      exShown=+x.dataset.show; const v=$("exvid"); v.src=c._url; v.classList.remove("flip"); $("exname").textContent=c.nazev;
+      exShown=+x.dataset.show; const v=$("exvid"); v.src=c._url; v.classList.toggle("flip",!!c.flip); $("exname").textContent=c.nazev;
       $("exbox").style.visibility="visible"; $("exbox").classList.remove("preview"); v.play().catch(()=>{}); window.scrollTo({top:0,behavior:"smooth"}); });
     $("exDel").onclick=async()=>{ if(!confirm("Smazat všechny cviky z tohoto zařízení?")) return;
       EX={nazev:"",cviky:[]}; await idbSet("cviky",EX).catch(()=>{}); exRefreshUrls(); exUI(); render(); };
