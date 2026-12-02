@@ -296,7 +296,7 @@
 <div class="top">
   <div class="head">
     <div class="logo">⏱️</div>
-    <h1>TABATA <span class="tw">TRENÉR</span> <small>v2.6</small></h1>
+    <h1>TABATA <span class="tw">TRENÉR</span> <small>v2.7</small></h1>
     <button class="hbtn" id="btnSett" title="Ukázat nastavení">⚙️</button>
     <button class="hbtn" id="btnSound" title="Zvuk zapnout / vypnout">🔊</button>
     <button class="hbtn" id="btnFull" title="Celá obrazovka">⛶</button>
@@ -380,7 +380,7 @@
 <audio id="radio" preload="none"></audio>
 
 <script>
-const VERSION="v2.6";
+const VERSION="v2.7";
 const DEFAULT_URL="https://ice.actve.net/fm-evropa2-128";
 /* klíč, popisek, barva, min, max, krok */
 const FIELDS=[
@@ -494,33 +494,84 @@ function radioUI(state){
   $("btnRadio").classList.toggle("on",radioOn);
   $("radioBox").classList.toggle("playing",radioOn&&state==="Hraje");
 }
-async function findEvropa2(){
-  for(const h of ["de1","de2","fi1","nl1"]){
-    try{
-      const r=await fetch(`https://${h}.api.radio-browser.info/json/stations/byname/evropa%202?hidebroken=true&order=clickcount&reverse=true`);
-      const l=(await r.json()).filter(s=>/^evropa\s*2$/i.test(s.name.trim())&&(s.url_resolved||"").startsWith("https://"));
-      if(l.length) return l[0].url_resolved;
-    }catch(e){}
+/* =====================================================================
+   EVROPA 2 – hledání funkční adresy vysílání (stejně jako appka Rádio)
+   1) naposledy fungující adresa (sdílí ji všechny appky na thums111.github.io)
+   2) známé adresy  3) aktuální adresy z databáze radio-browser.info
+   Každá se zkusí max. 9 s; první, která opravdu hraje, se zapamatuje.
+   ===================================================================== */
+const E2 = {
+  ZNAME: ['https://ice.actve.net/fm-evropa2-128', 'https://ice.actve.net/web-e2-csweb'],
+  SERVERY: ['https://de1.api.radio-browser.info','https://de2.api.radio-browser.info',
+            'https://fi1.api.radio-browser.info','https://nl1.api.radio-browser.info'],
+  ulozena() { try { return localStorage.getItem('evropa2Url') || ''; } catch (e) { return ''; } },
+  uloz(u) { try { localStorage.setItem('evropa2Url', u); } catch (e) {} },
+  async zDatabaze() {
+    for (const s of E2.SERVERY) {
+      try {
+        const r = await fetch(s + '/json/stations/search?name=evropa%202&countrycode=CZ&hidebroken=true&order=clickcount&reverse=true&limit=40');
+        if (!r.ok) continue;
+        const d = await r.json();
+        // hlavní program má přednost před tematickými kanály (RAW, movin' …)
+        const skore = n => /^evropa\s*2\s*([-–]\s*(radio|rádio|actve|mp3|cz|live|88[.,]2))?\s*$/i.test(n) ? 0 : 1;
+        return d.filter(x => /^evropa\s*2/i.test((x.name || '').trim()) && (x.url_resolved || x.url || '').startsWith('https://'))
+                .sort((a, b) => skore(a.name.trim()) - skore(b.name.trim()))
+                .map(x => x.url_resolved || x.url);
+      } catch (e) {}
+    }
+    return [];
+  },
+  async kandidati(sDatabazi) {
+    const l = [E2.ulozena(), ...E2.ZNAME];
+    if (sDatabazi) l.push(...await E2.zDatabaze());
+    return [...new Set(l.filter(Boolean))];
+  },
+  // pustí adresu a počká, jestli opravdu začne hrát
+  zkus(audio, url, ms = 9000) {
+    return new Promise(res => {
+      let hotovo = false;
+      const konec = ok => { if (hotovo) return; hotovo = true; clearTimeout(t);
+        audio.removeEventListener('playing', ano); audio.removeEventListener('error', ne); res(ok); };
+      const ano = () => konec(true), ne = () => konec(false);
+      const t = setTimeout(() => konec(false), ms);
+      audio.addEventListener('playing', ano); audio.addEventListener('error', ne);
+      audio.src = url; audio.play().catch(() => konec(false));
+    });
+  },
+  // projde adresy, dokud jedna nehraje; stav(text) hlásí postup; chce() = uživatel pořád chce rádio
+  hleda: false,
+  async najdiAPust(audio, stav, chce) {
+    E2.hleda = true;
+    try { return await E2._najdi(audio, stav, chce); } finally { E2.hleda = false; }
+  },
+  async _najdi(audio, stav, chce) {
+    for (const sDb of [false, true]) {
+      const seznam = await E2.kandidati(sDb);
+      for (let i = 0; i < seznam.length; i++) {
+        if (!chce()) return false;
+        stav(sDb ? `Zkouším adresu ${i + 1}/${seznam.length}…` : 'Připojuji…');
+        if (await E2.zkus(audio, seznam[i])) { E2.uloz(seznam[i]); return true; }
+      }
+      if (!chce()) return false;
+      stav('Hledám aktuální adresu…');
+    }
+    return false;
   }
-  return null;
-}
-function playUrl(u){ radio.src=u; radio.volume=radioVol(); return radio.play(); }
-async function radioFallback(){
-  if(triedLookup||!radioOn){ radioOn=false; radioUI("Nelze spustit – zkontroluj internet"); return; }
-  triedLookup=true; radioUI("Hledám stream…");
-  const u=await findEvropa2();
-  if(!u){ radioOn=false; radioUI("Stream nenalezen"); return; }
-  cfg.url=u; save();
-  try{ await playUrl(u); }catch(e){ radioOn=false; radioUI("Nelze spustit"); }
-}
+};
+
 $("btnRadio").onclick=async()=>{
   if(radioOn){ radioOn=false; radio.pause(); radio.removeAttribute("src"); radio.load(); radioUI("Připraveno"); return; }
-  radioOn=true; triedLookup=false; radioUI("Připojuji…");
-  try{ await playUrl(cfg.url||DEFAULT_URL); }catch(e){ await radioFallback(); }
+  radioOn=true; radio.volume=radioVol(); radioUI("Připojuji…");
+  const ok=await E2.najdiAPust(radio, t=>radioOn&&radioUI(t), ()=>radioOn);
+  if(!ok&&radioOn){ radioOn=false; radio.removeAttribute("src"); radio.load(); radioUI("Evropa 2 nejde naladit – je internet?"); }
 };
+// výpadek během hraní: zkusí to znovu sám
+let e2Obnova=null;
+radio.addEventListener("error",()=>{ if(!radioOn||e2Obnova||E2.hleda) return; e2Obnova=setTimeout(async()=>{ e2Obnova=null;
+  if(!radioOn) return; const ok=await E2.najdiAPust(radio,t=>radioOn&&radioUI(t),()=>radioOn);
+  if(!ok&&radioOn){ radioOn=false; radioUI("Evropa 2 nejde naladit – je internet?"); } },1500); });
 radio.addEventListener("playing",()=>radioOn&&radioUI("Hraje"));
 radio.addEventListener("waiting",()=>radioOn&&radioUI("Načítám…"));
-radio.addEventListener("error",()=>{ if(radioOn) radioFallback(); });
 $("radioVol").oninput=()=>{ radio.volume=radioVol(); try{localStorage.setItem("tabataVol",$("radioVol").value);}catch(e){} };
 try{ const v=localStorage.getItem("tabataVol"); if(v) $("radioVol").value=v; }catch(e){}
 
