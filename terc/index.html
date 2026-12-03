@@ -242,7 +242,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky – počítadlo <span class="ver">v1.31</span></h1>
+  <h1>🎯 Šipky – počítadlo <span class="ver">v1.32</span></h1>
   <div id="cisloKola"></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲ Restart</button>
@@ -397,7 +397,7 @@
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.31';
+const VERZE = '1.32';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1121,7 +1121,8 @@ el('bNastaveniVysl').onclick = () => { el('vysledek').classList.remove('vidit');
 // =====================================================================
 const NS = 'http://www.w3.org/2000/svg';
 // Double a triple jsou proti skutečnému terči zhruba 2× širší, ať se lépe trefují myší
-const R = { bull:6.35, outerBull:15.9, trebleIn:96, trebleOut:110, doubleIn:154, doubleOut:170 };
+// Zvětšeno pro dotyk: bull ~2×, 25 ~1,7×, triple 20 a double 22 (skutečný terč má 8)
+const R = { bull:14, outerBull:30, trebleIn:92, trebleOut:112, doubleIn:148, doubleOut:170 };
 
 function bod(r, uhelSt) {          // úhel ve stupních od svislice, po směru hodinových ručiček
   const a = uhelSt * Math.PI / 180;
@@ -1294,11 +1295,11 @@ function mistoPole(s, i) {
   const posun = [-4, 4, 0][i % 3];
   if (s.n === 25) {
     if (s.m === 2) return { x: posun * 0.7, y: 0 };
-    const [x, y] = bod(11, 60 + i * 120);
+    const [x, y] = bod((R.bull + R.outerBull) / 2, 60 + i * 120);
     return { x, y };
   }
   const uhel = PORADI.indexOf(s.n) * 18;
-  if (s.m === 1) { const [x, y] = bod(132 + posun * 4, uhel + posun * 0.6); return { x, y }; }
+  if (s.m === 1) { const [x, y] = bod((R.trebleOut + R.doubleIn) / 2 + posun * 3, uhel + posun * 0.6); return { x, y }; }
   const [x, y] = bod(s.m === 3 ? (R.trebleIn + R.trebleOut) / 2 : (R.doubleIn + R.doubleOut) / 2, uhel + posun);
   return { x, y };
 }
