@@ -108,8 +108,7 @@
 
   /* ===== Hra ===== */
   #hra.vidit { display:grid; gap:.7em; padding:.6em; height:calc(100vh - 2.6em);
-               grid-template-columns:minmax(0, 1.1fr) minmax(0, 1.9fr) minmax(0, .65fr); }
-  #hra.vidit.kriket { grid-template-columns:minmax(0, .75fr) minmax(0, 1.9fr) minmax(0, .8fr); }   /* kriket jako dřív */
+               grid-template-columns:minmax(0, .8fr) minmax(0, 1.9fr) minmax(0, .8fr); }   /* stejně široké boky → terč přesně uprostřed */
   #levy, #stred, #pravy { min-height:0; display:flex; flex-direction:column; gap:.5em; }
   #levy { overflow:auto; }
   #pravy { overflow-y:auto; }
@@ -262,7 +261,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky – počítadlo <span class="ver">v1.34</span></h1>
+  <h1>🎯 Šipky – počítadlo <span class="ver">v1.35</span></h1>
   <div id="cisloKola"></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲ Restart</button>
@@ -419,7 +418,7 @@
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.34';
+const VERZE = '1.35';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1113,7 +1112,8 @@ function kolaHTML() {
       else if (stav.trenink === 'cil' && h.t) {
         // Trénink cíle: zapisuje se jen zásah cíle, cokoli jiného = 0
         const cil = cilNazev(h.t.cn, h.t.cm);
-        const z = k.s.map(t => cilZasah(h.t, t) ? (h.t.cn === 25 ? t : cil) : '0');
+        // každá šipka: 1 = zásah, 0 = mimo (u středu Bull = 2)
+        const z = k.s.map(t => !cilZasah(h.t, t) ? '0' : t === 'Bull' ? '2' : '1');
         while (z.length < 3) z.push('0');                     // nehozené šipky = mimo
         const pocet = cilZasahuKola(h.t, k);
         txt = z.join(' ');
