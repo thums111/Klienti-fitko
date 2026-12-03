@@ -163,7 +163,11 @@
   #rychla button.b50 { background:#c8302c; color:#fff; }
   #rychla button.b25 { background:#1f8f4e; color:#fff; }
   #rychla button.s { background:#e8dcc0; color:#1a1a1a; }
-  #rychla button.m0 { grid-column:1 / span 4; grid-row:1; background:#2a333d; color:var(--muted); order:-1; }   /* Mimo nahoře */
+  /* Mimo nahoře: 1×, 2×, 3× */
+  #rychla .mimoRada { grid-column:1 / -1 !important; grid-row:1; order:-1; display:flex; gap:3px; min-height:0; }
+  #rychla .mimoRada button { flex:1; height:100%; background:#2a333d; color:var(--muted); }
+  #rychla.jenCil .mimoRada, #rychla.kriketV .mimoRada { grid-row:auto !important; }
+  #rychla .mimoRada button { font-size:1rem !important; white-space:nowrap; }
   #rychla button.b50 { grid-column:1 / span 2; grid-row:2; }
   #rychla button.b25 { grid-column:3 / span 2; grid-row:2; }
   #rychla button.navrh { outline:3px solid var(--acc); outline-offset:-3px; }
@@ -176,7 +180,6 @@
   /* Kriket: Mimo, pak 20–15 po řádcích (single · D · T), dole 25 a Bull */
   #rychla.kriketV { grid-template-columns:repeat(3, 1fr); grid-template-rows:none; grid-auto-flow:row; grid-auto-rows:minmax(2.4em, 1fr); }
   #rychla.kriketV button { grid-column:auto !important; grid-row:auto !important; font-size:1.15em; }
-  #rychla.kriketV button.m0 { grid-column:1 / -1 !important; }
   #rychla.kriketV button.b50 { grid-column:span 2 !important; }
   @keyframes pulz { 50% { box-shadow:0 0 0 .35em rgba(232,179,60,.35); } }
 
@@ -267,7 +270,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky – počítadlo <span class="ver">v1.38</span></h1>
+  <h1>🎯 Šipky – počítadlo <span class="ver">v1.39</span></h1>
   <div id="cisloKola"></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲ Restart</button>
@@ -424,7 +427,7 @@
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.38';
+const VERZE = '1.39';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1170,7 +1173,16 @@ function rychlaSipka(n, m) {
       b.style.gridRow = String(3 + (n > 10 ? 20 - n : 10 - n));
     }
   });
-  tl('Mimo (0)', 'm0', 0, 0);
+  // Mimo: 1×, 2× nebo 3× (zapíše tolik šipek mimo, kolik se do kola ještě vejde)
+  const rada = document.createElement('div');
+  rada.className = 'mimoRada';
+  [['Mimo', 1], ['2× mimo', 2], ['3× mimo', 3]].forEach(([txt, k]) => {
+    const b = document.createElement('button');
+    b.textContent = txt; b.className = 'm0'; b.dataset.t = 'mimo' + k;
+    b.onclick = () => { for (let i = 0; i < k; i++) { if (!stav || stav.konec || stav.koloHotovo) break; rychlaSipka(0, 0); } };
+    rada.appendChild(b);
+  });
+  box.appendChild(rada);
   const ukaz = v => {
     box.hidden = !v;
     el('bRychla').textContent = v ? '🎯 Rychlá volba ▾' : '🎯 Rychlá volba ▸';
@@ -1219,7 +1231,7 @@ function kresliRychlou() {
   });
   box.querySelectorAll('button').forEach(b => {
     b.disabled = zamceno;
-    b.classList.toggle('skryt', !!cile && !b.classList.contains('navic') && b.dataset.t !== 'Mimo (0)');
+    b.classList.toggle('skryt', !!cile && !b.classList.contains('navic') && !b.classList.contains('m0'));
   });
 }   // klávesa M; myší = ťuknout do černého okraje terče
 el('bDalsi').onclick = () => dalsiHrac(false);
