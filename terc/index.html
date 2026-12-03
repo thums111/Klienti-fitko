@@ -172,7 +172,12 @@
   /* Trénink cíle: jen cíl a Mimo, velká tlačítka */
   #rychla.jenCil { grid-template-columns:1fr; grid-template-rows:none; grid-auto-flow:row; grid-auto-rows:5em; flex:0 0 auto !important; }
   #rychla.jenCil button { grid-column:1 / -1 !important; grid-row:auto !important; font-size:1.5em; }
-  #rychla.jenCil button.skryt { display:none; }
+  #rychla.jenCil button.skryt, #rychla.kriketV button.skryt { display:none; }
+  /* Kriket: Mimo, pak 20–15 po řádcích (single · D · T), dole 25 a Bull */
+  #rychla.kriketV { grid-template-columns:repeat(3, 1fr); grid-template-rows:none; grid-auto-flow:row; grid-auto-rows:minmax(2.4em, 1fr); }
+  #rychla.kriketV button { grid-column:auto !important; grid-row:auto !important; font-size:1.15em; }
+  #rychla.kriketV button.m0 { grid-column:1 / -1 !important; }
+  #rychla.kriketV button.b50 { grid-column:span 2 !important; }
   @keyframes pulz { 50% { box-shadow:0 0 0 .35em rgba(232,179,60,.35); } }
 
   /* přepínač zadávání */
@@ -262,7 +267,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky – počítadlo <span class="ver">v1.37</span></h1>
+  <h1>🎯 Šipky – počítadlo <span class="ver">v1.38</span></h1>
   <div id="cisloKola"></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲ Restart</button>
@@ -419,7 +424,7 @@
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.37';
+const VERZE = '1.38';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1191,7 +1196,19 @@ function kresliRychlou() {
       if (c.m === 0 || c.m === 3) cile.push({ t:'T' + c.n, n:c.n, m:3, k:'t' });
     }
   }
-  box.classList.toggle('jenCil', !!cile);
+  // Kriket: 20–15 (single, double, triple) a Bull/25; čísla zavřená všemi hráči zmizí
+  const kriket = stav && stav.typ === 'kriket';
+  if (kriket) {
+    cile = [];
+    const zavreno = n => stav.hraci.every(h => h.marky[n] >= 3);
+    for (const n of [20, 19, 18, 17, 16, 15]) {
+      if (zavreno(n)) continue;
+      cile.push({ t:String(n), n, m:1, k:'s' }, { t:'D' + n, n, m:2, k:'d' }, { t:'T' + n, n, m:3, k:'t' });
+    }
+    if (!zavreno(25)) cile.push({ t:'25', n:25, m:1, k:'b25' }, { t:'Bull', n:25, m:2, k:'b50' });
+  }
+  box.classList.toggle('jenCil', !!cile && !kriket);
+  box.classList.toggle('kriketV', kriket);
   box.querySelectorAll('button.navic').forEach(b => b.remove());
   if (cile) cile.slice().reverse().forEach(c => {
     const b = document.createElement('button');
