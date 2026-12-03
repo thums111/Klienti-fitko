@@ -163,9 +163,9 @@
   #rychla button.b50 { background:#c8302c; color:#fff; }
   #rychla button.b25 { background:#1f8f4e; color:#fff; }
   #rychla button.s { background:#e8dcc0; color:#1a1a1a; }
-  #rychla button.b50 { grid-column:1 / span 2; grid-row:1; }
-  #rychla button.b25 { grid-column:3 / span 2; grid-row:1; }
-  #rychla button.m0 { grid-column:1 / span 4; grid-row:12; background:#2a333d; color:var(--muted); }
+  #rychla button.m0 { grid-column:1 / span 4; grid-row:1; background:#2a333d; color:var(--muted); order:-1; }   /* Mimo nahoře */
+  #rychla button.b50 { grid-column:1 / span 2; grid-row:2; }
+  #rychla button.b25 { grid-column:3 / span 2; grid-row:2; }
   #rychla button.navrh { outline:3px solid var(--acc); outline-offset:-3px; }
   #rychla button:disabled { opacity:.45; }
   #hlaska:empty { display:none; }
@@ -262,7 +262,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky – počítadlo <span class="ver">v1.36</span></h1>
+  <h1>🎯 Šipky – počítadlo <span class="ver">v1.37</span></h1>
   <div id="cisloKola"></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲ Restart</button>
@@ -419,7 +419,7 @@
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.36';
+const VERZE = '1.37';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1162,7 +1162,7 @@ function rychlaSipka(n, m) {
       tl(p + n, c, n, m);
       const b = box.lastChild;
       b.style.gridColumn = String(k * 2 + (n > 10 ? 1 : 2));
-      b.style.gridRow = String(2 + (n > 10 ? 20 - n : 10 - n));
+      b.style.gridRow = String(3 + (n > 10 ? 20 - n : 10 - n));
     }
   });
   tl('Mimo (0)', 'm0', 0, 0);
