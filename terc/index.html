@@ -168,6 +168,11 @@
   #rychla button.m0 { grid-column:1 / span 4; grid-row:12; background:#2a333d; color:var(--muted); }
   #rychla button.navrh { outline:3px solid var(--acc); outline-offset:-3px; }
   #rychla button:disabled { opacity:.45; }
+  #hlaska:empty { display:none; }
+  /* Trénink cíle: jen cíl a Mimo, velká tlačítka */
+  #rychla.jenCil { grid-template-columns:1fr; grid-template-rows:none; grid-auto-flow:row; grid-auto-rows:5em; flex:0 0 auto !important; }
+  #rychla.jenCil button { grid-column:1 / -1 !important; grid-row:auto !important; font-size:1.5em; }
+  #rychla.jenCil button.skryt { display:none; }
   @keyframes pulz { 50% { box-shadow:0 0 0 .35em rgba(232,179,60,.35); } }
 
   /* přepínač zadávání */
@@ -257,7 +262,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky – počítadlo <span class="ver">v1.33</span></h1>
+  <h1>🎯 Šipky – počítadlo <span class="ver">v1.34</span></h1>
   <div id="cisloKola"></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲ Restart</button>
@@ -374,12 +379,12 @@
   <!-- vpravo: kolo, ovládání a klávesnice -->
   <div id="pravy">
     <div id="kolo"></div>
-    <div id="psani"></div>
-    <div id="rada"></div>
-    <div id="hlaska"></div>
-    <button id="bDalsi" class="hlavni">Další hráč ➜</button>
     <button id="bRychla" title="Zobrazit / skrýt rychlou volbu triplů, doublů a bullu">🎯 Rychlá volba ▾</button>
     <div id="rychla"></div>
+    <div id="psani"></div>
+    <div id="rada" style="display:none"></div>
+    <div id="hlaska"></div>
+    <button id="bDalsi" class="hlavni">Další hráč ➜</button>
 
     <div id="napovedaBox">
       <div id="napoveda" style="display:none">
@@ -414,7 +419,7 @@
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.33';
+const VERZE = '1.34';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1136,7 +1141,7 @@ function mimo() { hod({ t:'0', b:0, n:0, m:0 }); }
 function rychlaSipka(n, m) {
   if (!stav || stav.konec || stav.koloHotovo) return;
   const s = n === 0 ? { t:'0', b:0, n:0, m:0 } : n === 25 ? (m === 2 ? { t:'Bull', b:50, n:25, m:2 } : { t:'25', b:25, n:25, m:1 })
-          : { t:(m === 3 ? 'T' : 'D') + n, b:n * m, n, m };
+          : { t:(m === 3 ? 'T' : m === 2 ? 'D' : '') + n, b:n * m, n, m };
   const misto = mistoPole(s, stav.kolo.length);
   if (misto) { s.x = misto.x; s.y = misto.y; }
   hod(s);
@@ -1167,13 +1172,26 @@ function rychlaSipka(n, m) {
   ukaz(nast.rychla !== false);
   el('bRychla').onclick = () => { nast.rychla = box.hidden; uloz(KLIC_NAST, nast); ukaz(nast.rychla); };
 })();
-// zvýraznění: první šipka z návrhu zavření (žlutý rámeček), zamčení po dohraném kole
-function kresliRychlou(rada) {
-  const prvni = (rada.match(/\b(T\d+|D\d+|Bull|25)\b/) || [])[1] || '';
+// Zamčení po dohraném kole; u Tréninku cíle jen cíl a Mimo
+function kresliRychlou() {
   const zamceno = !stav || stav.konec || stav.koloHotovo;
-  el('rychla').querySelectorAll('button').forEach(b => {
-    b.classList.toggle('navrh', b.dataset.t === prvni);
+  const t = stav && stav.typ === 'trenink' && stav.trenink === 'cil' ? stav.hraci[stav.tah].t : null;
+  const cile = !t ? null : t.cn === 25 ? ['Bull', '25'] : [cilNazev(t.cn, t.cm)];
+  const box = el('rychla');
+  box.classList.toggle('jenCil', !!cile);
+  // single (např. cíl 20) v panelu není – doplní se vlastní tlačítko
+  let navic = box.querySelector('button.navic');
+  if (!navic) {
+    navic = document.createElement('button');
+    navic.className = 'navic t';
+    box.prepend(navic);
+  }
+  const chybi = cile && !cile.every(c => box.querySelector('button:not(.navic)[data-t="' + c + '"]'));
+  navic.style.display = chybi ? '' : 'none';
+  if (chybi) { navic.textContent = navic.dataset.t = cile[0]; navic.onclick = () => rychlaSipka(t.cn, t.cm); }
+  box.querySelectorAll('button').forEach(b => {
     b.disabled = zamceno;
+    b.classList.toggle('skryt', !!cile && b.dataset.t !== 'Mimo (0)' && !cile.includes(b.dataset.t));
   });
 }   // klávesa M; myší = ťuknout do černého okraje terče
 el('bDalsi').onclick = () => dalsiHrac(false);
@@ -1956,7 +1974,7 @@ function prekresli() {
     if (n) rada = '🎯 Zavření: ' + n;
   }
   el('rada').textContent = rada;
-  kresliRychlou(rada);
+  kresliRychlou();
 
   if (stav.konec) hlaska('');
   else if (stav.rozhoz) {
