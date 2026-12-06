@@ -816,7 +816,13 @@ renderAll();
 // 13) PWA – offline režim a trvalé úložiště
 // =========================================================
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+    .then(r => r.update()).catch(() => {}));
+  // když se nainstaluje nová verze, stránka se jednou sama obnoví
+  let reloaded = false, hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !reloaded) { reloaded = true; location.reload(); }
+  });
 }
 // požádá prohlížeč, aby data aplikace nemazal při nedostatku místa
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

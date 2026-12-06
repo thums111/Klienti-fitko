@@ -1,7 +1,7 @@
 // Service worker – uloží aplikaci do mobilu, aby běžela i bez internetu.
 // Když nahraješ novou verzi aplikace, zvyš číslo verze níže (v1 -> v2),
 // jinak bude mobil dál používat starou uloženou verzi.
-const CACHE = 'fitko-v3';
+const CACHE = 'fitko-v4';
 const FILES = [
   './',
   './index.html',
@@ -13,7 +13,8 @@ const FILES = [
 
 // 1) Instalace: stáhne a uloží všechny soubory aplikace
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
+  // cache:'reload' = vždy čerstvě ze serveru, ne ze staré mezipaměti prohlížeče
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
   self.skipWaiting();
 });
 
@@ -25,9 +26,20 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
-// 3) Každý požadavek: nejdřív z uložené kopie, teprve pak z internetu
+// 3) Stránka aplikace: nejdřív z internetu (vždy nejnovější verze),
+//    bez internetu z uložené kopie. Ostatní soubory: z uložené kopie.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request, { cache: 'no-cache' }).then(res => {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy));
+        return res;
+      }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(hit => hit || caches.match('./index.html')))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(hit =>
       hit || fetch(e.request).catch(() => caches.match('./index.html'))
