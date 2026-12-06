@@ -66,8 +66,8 @@
   #cilStat .k.z { background:#3a3215; color:var(--acc); }
   #cilStat button.sm { padding:.1em .45em; font-size:.85em; }
   #cilStat .lepsi { color:#7ee08a; } #cilStat .horsi { color:#ff9a9a; }
-  #zavriNast, #cilNast { margin-top:.6em; color:var(--muted); line-height:2.4; }
-  #zavriNast select, #cilNast select { font:inherit; padding:.35em; border-radius:8px; border:1px solid #3a4652; background:#0c1014; color:var(--text); }
+  #zavriNast, #cilNast, #kolemNast, #triNast { margin-top:.6em; color:var(--muted); line-height:2.4; }
+  #zavriNast select, #cilNast select, #kolemNast select, #triNast select { font:inherit; padding:.35em; border-radius:8px; border:1px solid #3a4652; background:#0c1014; color:var(--text); }
   #zavNast input, #zavNast select { font:inherit; width:4.5em; text-align:center; padding:.35em; border-radius:8px;
                                     border:1px solid #3a4652; background:#0c1014; color:var(--text); }
   #rekordyBox { margin-top:.7em; }
@@ -168,8 +168,8 @@
   #rychla .mimoRada button { flex:1; height:100%; background:#2a333d; color:var(--muted); }
   #rychla.jenCil .mimoRada, #rychla.kriketV .mimoRada { grid-row:auto !important; }
   #rychla .mimoRada button { font-size:1rem !important; white-space:nowrap; }
-  #rychla button.b50 { grid-column:1 / span 2; grid-row:2; }
-  #rychla button.b25 { grid-column:3 / span 2; grid-row:2; }
+  #rychla button.b50 { grid-column:1; grid-row:2; }
+  #rychla button.b25 { grid-row:2; }
   #rychla button.navrh { outline:3px solid var(--acc); outline-offset:-3px; }
   #rychla button:disabled { opacity:.45; }
   #hlaska:empty { display:none; }
@@ -180,7 +180,7 @@
   /* Kriket: Mimo, pak 20–15 po řádcích (single · D · T), dole 25 a Bull */
   #rychla.kriketV { grid-template-columns:repeat(3, 1fr); grid-template-rows:none; grid-auto-flow:row; grid-auto-rows:minmax(2.4em, 1fr); }
   #rychla.kriketV button { grid-column:auto !important; grid-row:auto !important; font-size:1.15em; }
-  #rychla.kriketV button.b50 { grid-column:span 2 !important; }
+  #rychla.kriketV button.b50 { grid-column:1 / -1 !important; }
   @keyframes pulz { 50% { box-shadow:0 0 0 .35em rgba(232,179,60,.35); } }
 
   /* přepínač zadávání */
@@ -270,7 +270,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky – počítadlo <span class="ver">v1.40</span></h1>
+  <h1>🎯 Šipky – počítadlo <span class="ver">v1.41</span></h1>
   <div id="cisloKola"></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲ Restart</button>
@@ -301,6 +301,10 @@
       <button data-hra="kriket">Kriket</button>
       <input id="vlastniHra" type="number" inputmode="numeric" min="2" max="9999" placeholder="Vlastní…" title="Vlastní počet bodů (2–9999)">
     </div>
+    <div id="konecNast" class="volby" style="margin-top:.6em">
+      <button data-konec="double">Konec na double</button>
+      <button data-konec="cely">Konec jakýmkoli zásahem</button>
+    </div>
   </div>
 
   <div class="sekce">
@@ -311,11 +315,18 @@
       <button data-hra="tr-kolem">Kolem dokola</button>
       <button data-hra="tr-nahodne">Náhodné cíle</button>
       <button data-hra="tr-cil">Trénink cíle</button>
+      <button data-hra="tr-tri">Tři cíle</button>
     </div>
     <div id="popisHry"></div>
     <div id="cilNast" style="display:none">
       Cíl <select id="cilCast"><option value="3">Triple</option><option value="2">Double</option><option value="1">Single</option></select>
       <select id="cilCislo"></select>
+    </div>
+    <div id="kolemNast" style="display:none">
+      Platí <select id="kolemCast"><option value="0">kterákoli část čísla</option><option value="1">jen single</option><option value="2">jen double</option><option value="3">jen triple</option></select>
+    </div>
+    <div id="triNast" style="display:none">
+      1. šipka <select class="triSel"></select> · 2. šipka <select class="triSel"></select> · 3. šipka <select class="triSel"></select>
     </div>
     <div id="zavriNast" style="display:none">
       Číslo <select id="zavriCislo"></select>,
@@ -427,7 +438,7 @@
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.40';
+const VERZE = '1.41';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -457,7 +468,8 @@ if (nast.hra === 'tr-t20') nast.hra = 'tr-cil';         // Trénink T20 je teď 
 if (['tr-zavreni', 'tr-121', 'tr-shanghai'].includes(nast.hra)) nast.hra = '501';   // zrušené tréninky
 if (!nast.cil) nast.cil = { n:20, m:3 };
 if (nast.cil.n === 25) nast.cil.m = 0;                   // střed: 25 i Bull dohromady
-if (!nast.kolaHer) nast.kolaHer = {};                   // počet kol pro každou hru zvlášť (0 = bez omezení)                // Trénink cíle: T20
+if (!nast.kolaHer) nast.kolaHer = {};
+if (!Array.isArray(nast.tri)) nast.tri = [20, 25, 19];   // Tři cíle: 20 · střed · 19                   // počet kol pro každou hru zvlášť (0 = bez omezení)                // Trénink cíle: T20
 let stav = null;        // rozehraná hra
 let historie = [];      // pro ↶ Zpět
 
@@ -465,9 +477,6 @@ let historie = [];      // pro ↶ Zpět
 //  NASTAVENÍ
 // =====================================================================
 const POPISY = {
-  '301':'Odpočítávání z 301, zavírá se na double nebo bull.',
-  '501':'Odpočítávání z 501, zavírá se na double nebo bull.',
-  '701':'Odpočítávání z 701, zavírá se na double nebo bull.',
   'kriket':'Zavři 15–20 a bull (3 zásahy). Na zavřeném čísle sbíráš body, dokud ho soupeř nezavře.'
 };
 
@@ -483,9 +492,20 @@ function kresliNastaveni() {
   pole.classList.toggle('vybrano', vlastni);
   if (vlastni && document.activeElement !== pole) pole.value = nast.hra;
   if (!vlastni && document.activeElement !== pole) pole.value = '';
-  el('popisHry').textContent = trenink ? (trenink === 'cil' ? popisCil() : trenink === 'zavri' ? popisZavri() : TRENINKY[trenink].popis)
-    : POPISY[nast.hra] || ('Odpočítávání z ' + nast.hra + ', zavírá se na double nebo bull.');
+  el('popisHry').textContent = trenink ? (trenink === 'cil' ? popisCil() : trenink === 'zavri' ? popisZavri() : trenink === 'kolem' ? popisKolem()
+             : trenink === 'tri' ? popisTri() : TRENINKY[trenink].popis)
+    : POPISY[nast.hra] || ('Odpočítávání z ' + nast.hra + (nast.konecX01 === 'cely'
+        ? ', zavírá se jakýmkoli zásahem na přesnou nulu (straight out).' : ', zavírá se na double nebo bull (double out).'));
+  el('konecNast').style.display = (!trenink && nast.hra !== 'kriket') ? '' : 'none';
+  document.querySelectorAll('#konecNast button').forEach(b => {
+    b.classList.toggle('vybrano', b.dataset.konec === (nast.konecX01 || 'double'));
+    b.onclick = () => { nast.konecX01 = b.dataset.konec; uloz(KLIC_NAST, nast); kresliNastaveni(); };
+  });
   el('cilNast').style.display = trenink === 'cil' ? 'block' : 'none';
+  el('kolemNast').style.display = trenink === 'kolem' ? 'block' : 'none';
+  el('kolemCast').value = String(nast.kolemCast || 0);
+  el('triNast').style.display = trenink === 'tri' ? 'block' : 'none';
+  document.querySelectorAll('.triSel').forEach((sel, i) => { sel.value = String(nast.tri[i]); });
   kresliCilVolby();
   el('zavriNast').style.display = trenink === 'zavri' ? 'block' : 'none';
   el('zavriCislo').value = String(nast.zavri.n);
@@ -622,6 +642,12 @@ function ulozCil() {
   el('popisHry').textContent = popisCil();
 }
 el('cilCislo').onchange = ulozCil;
+el('kolemCast').onchange = () => { nast.kolemCast = Number(el('kolemCast').value); uloz(KLIC_NAST, nast); kresliNastaveni(); };
+document.querySelectorAll('.triSel').forEach((sel, i) => {
+  for (let n = 20; n >= 1; n--) { const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); }
+  const o = document.createElement('option'); o.value = 25; o.textContent = 'Střed (25/Bull)'; sel.appendChild(o);
+  sel.onchange = () => { nast.tri[i] = Number(sel.value); uloz(KLIC_NAST, nast); kresliNastaveni(); };
+});
 el('cilCast').onchange = ulozCil;
 
 // Trénink Zavři číslo: výběr čísla a kolikrát
@@ -672,6 +698,7 @@ function novaHra(noveNastaveni) {
     trInfo: '',
     start,
     limitKol: pocetKol(nast.hra),
+    doubleOut: nast.konecX01 !== 'cely',
     hraci: jmena.map(j => ({
       jmeno: j,
       zbyva: start,          // X01
@@ -782,13 +809,14 @@ function zpet() {
 // sipka = { t:'T20', b:60, n:20, m:3 }   (n = číslo, m = násobek; bull: n=25, m=1 nebo 2)
 function hodX01(s) {
   const h = stav.hraci[stav.tah];
-  const jeDouble = s.m === 2;
+  const dOut = stav.doubleOut !== false;          // starší uložená hra = double out
+  const jeDouble = s.m === 2 || !dOut;
   hracStat(h);
-  if (h.zbyva === 50 || (h.zbyva <= 40 && h.zbyva % 2 === 0)) h.dPokusu++;   // šipka „na double“
+  if (dOut && (h.zbyva === 50 || (h.zbyva <= 40 && h.zbyva % 2 === 0))) h.dPokusu++;   // šipka „na double“
   stav.kolo.push(s);
   h.sipek++;
   const nove = h.zbyva - s.b;
-  if (nove < 0 || nove === 1 || (nove === 0 && !jeDouble)) {
+  if (nove < 0 || (dOut && nove === 1) || (nove === 0 && !jeDouble)) {
     h.zbyva = stav.zacatek;          // přehoz: návrat na stav před kolem
     h.posledni = 0;
     stav.prehoz = true;
@@ -884,7 +912,7 @@ function klicKol(hra) { return hra.startsWith('tr-') ? hra : hra === 'kriket' ? 
 function pocetKol(hra) {
   const k = klicKol(hra), v = (nast.kolaHer || {})[k];
   if (v !== undefined) return v;
-  return { 'x01':15, 'tr-cil':10 }[k] || 0;          // výchozí: X01 15 kol, Trénink cíle 10 kol
+  return { 'x01':15, 'tr-cil':10, 'tr-tri':10 }[k] || 0;          // výchozí: X01 15 kol, Trénink cíle 10 kol
 }
 function limitKol() {
   if (stav.limitKol !== undefined) return stav.limitKol;
@@ -1087,7 +1115,7 @@ function statRadky() {
     r.push(['Ø', H.map(h => prumerX01(h))]);
     if (H.some(h => h.zapas.legy.length))
       r.push(['Ø zápas', H.map(h => { const l = vse(h); return pr(l.reduce((a, x) => a + x.body, 0), l.reduce((a, x) => a + x.sipek, 0)); })]);
-    r.push(['Double', H.map((h, i) => (stav.konec && stav.vitez === i && !stav.rozhozVyhra ? 1 : 0) + '/' + h.dPokusu)]);
+    if (stav.doubleOut !== false) r.push(['Double', H.map((h, i) => (stav.konec && stav.vitez === i && !stav.rozhozVyhra ? 1 : 0) + '/' + h.dPokusu)]);
     r.push(['Legy', H.map(h => h.legy)]);
   } else if (stav.typ === 'kriket') {
     r.push(['MPR', H.map(h => mpr(h))]);
@@ -1145,6 +1173,14 @@ function kolaHTML() {
         cls = k.p ? 'bust' : (k.b >= 100 ? 'top' : '');
         if (k.z !== undefined) zb = '<small>' + k.z + '</small>';     // kolik zbylo
       } else if (kr) { txt = k.mk + ' m'; cls = k.mk >= 5 ? 'top' : ''; }
+      else if (stav.trenink === 'tri' && h.t) {
+        const z = k.s.map((t, j) => triZasah(h.t.cile[j], t) ? '1' : '0');
+        while (z.length < 3) z.push('0');
+        const pocet = z.filter(x => x === '1').length;
+        txt = z.join(' ');
+        zb = '<small>' + pocet + '</small>';
+        if (pocet) cls = 'top';
+      }
       else if (stav.trenink === 'cil' && h.t) {
         // Trénink cíle: zapisuje se jen zásah cíle, cokoli jiného = 0
         const cil = cilNazev(h.t.cn, h.t.cm);
@@ -1174,6 +1210,10 @@ function mimo() { hod({ t:'0', b:0, n:0, m:0 }); }
 // =====================================================================
 //  RYCHLÁ VOLBA – tlačítka T20…T1, D20…D1, Bull, 25, Mimo (vpravo)
 // =====================================================================
+// stejná šipka k× za sebou (jen tolik, kolik se do kola vejde)
+function viceSipek(n, m, k) {
+  for (let i = 0; i < k; i++) { if (!stav || stav.konec || stav.koloHotovo) break; rychlaSipka(n, m); }
+}
 function rychlaSipka(n, m) {
   if (!stav || stav.konec || stav.koloHotovo) return;
   const s = n === 0 ? { t:'0', b:0, n:0, m:0 } : n === 25 ? (m === 2 ? { t:'Bull', b:50, n:25, m:2 } : { t:'25', b:25, n:25, m:1 })
@@ -1190,7 +1230,14 @@ function rychlaSipka(n, m) {
     b.onclick = () => rychlaSipka(n, m);
     box.appendChild(b);
   };
-  tl('Bull', 'b50', 25, 2); tl('25', 'b25', 25, 1);
+  tl('Bull', 'b50', 25, 2);
+  // 25: 1×, 2×, 3× zásah
+  [['25', 1], ['2× 25', 2], ['3× 25', 3]].forEach(([txt, k], i) => {
+    tl(txt, 'b25', 25, 1);
+    const b = box.lastChild;
+    b.style.gridColumn = String(2 + i);
+    b.onclick = () => viceSipek(25, 1, k);
+  });
   // 4 sloupce od největšího: T20–T11 | T10–T1 | D20–D11 | D10–D1
   [[3, 'T', 't'], [2, 'D', 'd']].forEach(([m, p, c], k) => {
     for (let n = 20; n >= 1; n--) {
@@ -1228,7 +1275,7 @@ function kresliRychlou() {
     cile = [];
     if (c && c.n === 25) {
       if (c.m !== 1) cile.push({ t:'Bull', n:25, m:2, k:'b50' });
-      if (c.m !== 2) cile.push({ t:'25', n:25, m:1, k:'b25' });
+      if (c.m !== 2) cile.push({ t:'25', n:25, m:1, k:'b25' }, { t:'2× 25', n:25, m:1, k:'b25', x:2 }, { t:'3× 25', n:25, m:1, k:'b25', x:3 });
     } else if (c) {
       if (c.m === 0 || c.m === 1) cile.push({ t:String(c.n), n:c.n, m:1, k:'s' });   // 0 = platí jakákoli část
       if (c.m === 0 || c.m === 2) cile.push({ t:'D' + c.n, n:c.n, m:2, k:'d' });
@@ -1244,7 +1291,7 @@ function kresliRychlou() {
       if (zavreno(n)) continue;
       cile.push({ t:String(n), n, m:1, k:'s' }, { t:'D' + n, n, m:2, k:'d' }, { t:'T' + n, n, m:3, k:'t' });
     }
-    if (!zavreno(25)) cile.push({ t:'25', n:25, m:1, k:'b25' }, { t:'Bull', n:25, m:2, k:'b50' });
+    if (!zavreno(25)) cile.push({ t:'25', n:25, m:1, k:'b25' }, { t:'2× 25', n:25, m:1, k:'b25', x:2 }, { t:'3× 25', n:25, m:1, k:'b25', x:3 }, { t:'Bull', n:25, m:2, k:'b50' });
   }
   box.classList.toggle('jenCil', !!cile && !kriket);
   box.classList.toggle('kriketV', kriket);
@@ -1253,7 +1300,7 @@ function kresliRychlou() {
     const b = document.createElement('button');
     b.className = 'navic ' + c.k;
     b.textContent = b.dataset.t = c.t;
-    b.onclick = () => rychlaSipka(c.n, c.m);
+    b.onclick = () => viceSipek(c.n, c.m, c.x || 1);
     box.prepend(b);
   });
   box.querySelectorAll('button').forEach(b => {
@@ -1478,12 +1525,33 @@ const TRENINKY = {
   doubly:   { nazev:'Doubly kolem dokola', kratce:'Doubly', lepsi:'min',
               popis:'D1 → D2 → … → D20 → Bull. Cíl se posune, až ho trefíš (i uprostřed kola). Počítá šipky – čím méně, tím líp.' },
   zavri:    { nazev:'Zavři číslo', kratce:'Zavři', lepsi:'min', popis:'' },   // popis podle nastavení
-  kolem:    { nazev:'Kolem dokola', kratce:'Kolem', lepsi:'min',
-              popis:'1 → 2 → … → 20 → Bull. Platí jakákoli část čísla (single, double i triple). Rozehřátí – počítá šipky.' },
+  kolem:    { nazev:'Kolem dokola', kratce:'Kolem', lepsi:'min', popis:'' },   // popis podle nastavení
   nahodne:  { nazev:'Náhodné cíle', kratce:'Náhodné', lepsi:'min',
               popis:'Appka vylosuje číslo (1–20 nebo Bull) a svítí na terči. Házíš, dokud ho netrefíš (platí single, double i triple), pak vylosuje další. Každé číslo jednou, 21 cílů. Počítá šipky – čím méně, tím líp. Kdykoli můžeš skončit tlačítkem 🏁 Konec.' },
-  cil:      { nazev:'Trénink cíle', kratce:'Cíl', lepsi:'max', popis:'' }   // cíl a popis podle nastavení
+  cil:      { nazev:'Trénink cíle', kratce:'Cíl', lepsi:'max', popis:'' },  // cíl a popis podle nastavení
+  tri:      { nazev:'Tři cíle', kratce:'Tři cíle', lepsi:'max', popis:'' }  // každá šipka svůj cíl (např. 20 · střed · 19)
 };
+
+const CAST_TXT = ['kterákoli část', 'jen single', 'jen double', 'jen triple'];
+function popisKolem() {
+  const c = nast.kolemCast || 0;
+  return '1 → 2 → … → 20 → Bull. Platí ' + (c ? CAST_TXT[c] + (c === 3 ? ' (u bullu Bull 50)' : c === 1 ? ' (u bullu 25)' : ' (u bullu Bull 50)')
+                                             : 'jakákoli část čísla (single, double i triple)') +
+         '. Cíl se posune, až ho trefíš. Počítá šipky – čím méně, tím líp. Rekord se vede zvlášť pro každou volbu.';
+}
+// Tři cíle: každá šipka v kole má svůj cíl
+function triNazev(n) { return n === 25 ? 'střed' : String(n); }
+function triPopisCile(c) { return c.map(triNazev).join(' · '); }
+function popisTri() {
+  const k = pocetKol('tr-tri');
+  return 'Každé kolo: 1. šipka na ' + triNazev(nast.tri[0]) + ', 2. na ' + triNazev(nast.tri[1]) + ', 3. na ' + triNazev(nast.tri[2]) +
+         '. Platí jakákoli část čísla (střed = 25 i Bull). ' + (k ? k + ' kol (' + k * 3 + ' šipek). ' : 'Bez omezení kol – ukončíš 🏁 Konec. ') +
+         'Počítají se zásahy, rekord = nejvíc zásahů, vede se zvlášť pro každou trojici.';
+}
+function triZasah(c, txt) {
+  const n = txt === 'Bull' || txt === '25' ? 25 : Number(String(txt).replace(/^[TD]/, ''));
+  return n > 0 && n === c;
+}
 
 function popisZavri() {
   const z = nast.zavri, c = z.n === 25 ? 'Bull' : z.n;
@@ -1591,9 +1659,16 @@ function rekId() {
   const t = stav.hraci[0].t;
   if (stav.trenink === 'zavri') return 'zavri-' + t.cislo + '-' + t.krat;
   if (stav.trenink === 'cil') return 'cil-' + t.cn + '-' + t.cm + (limitKol() !== 10 ? '-' + (limitKol() || 'x') : '');
+  if (stav.trenink === 'kolem' && t.cast) return 'kolem-' + t.cast;
+  if (stav.trenink === 'tri') return 'tri-' + t.cile.join('_') + '-' + (limitKol() || 'x');
   return stav.trenink;
 }
 function trDef(id) {
+  if (id.startsWith('kolem-')) return { ...TRENINKY.kolem, nazev: 'Kolem dokola (' + CAST_TXT[Number(id.split('-')[1])] + ')' };
+  if (id.startsWith('tri-')) {
+    const [, c, k] = id.split('-');
+    return { ...TRENINKY.tri, nazev: 'Tři cíle ' + triPopisCile(c.split('_').map(Number)) + ' (' + (k === 'x' ? 'bez limitu' : k + ' kol') + ')' };
+  }
   if (id.startsWith('cil-')) {
     const [, n, m, k] = id.split('-');
     return { ...TRENINKY.cil, nazev: 'Trénink ' + cilNazev(Number(n), Number(m)) + (k ? ' (' + (k === 'x' ? 'bez limitu' : k + ' kol') + ')' : '') };
@@ -1612,6 +1687,8 @@ function popisZavreni() {
 // Tréninky „trefuj cíl, dokud ho netrefíš“ – po řadě (doubly, kolem) nebo náhodně
 function jeCilovy(id) { return id === 'doubly' || id === 'kolem' || id === 'nahodne'; }
 function cilHrace(t) { return (t.poradi || CILE_KOLEM)[t.idx]; }
+// část čísla, která platí u Kolem dokola (0 = kterákoli); bull nemá triple → Bull 50
+function kolemM(t, c) { const k = t.cast || 0; return !k ? 0 : c === 25 ? (k === 1 ? 1 : 2) : k; }
 function zamichej(pole) {
   const a = pole.slice();
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -1627,6 +1704,8 @@ function trInit(id) {
   if (id === 'nahodne') t.poradi = zamichej(CILE_KOLEM);   // každý hráč má své náhodné pořadí
   if (id === 'zavri') Object.assign(t, { cislo: nast.zavri.n, krat: nast.zavri.krat, marky:0, zavreno:0, naZav:0, kdy:[] });
   if (id === 'cil') Object.assign(t, { zasahy:0, cn: nast.cil.n, cm: nast.cil.n === 25 ? 0 : nast.cil.m });
+  if (id === 'kolem') t.cast = nast.kolemCast || 0;
+  if (id === 'tri') Object.assign(t, { zasahy:0, cile: nast.tri.slice(), poz:[0, 0, 0] });
   if (id === 'zavreni' || id === '121') {
     Object.assign(t, { pokus:0, pokusu:10, limit: id === '121' ? 9 : Number(nast.zav.sipek),
                        uspechy:0, nejvys:0, cislo121:121 });
@@ -1674,13 +1753,14 @@ function hodTrenink(s) {
   if (jeCilovy(id)) {
     const c = cilHrace(t);
     t.naCil++;
-    const zasah = id === 'doubly' ? (s.n === c && s.m === 2) : (s.n === c && s.m >= 1);
+    const cm = kolemM(t, c);   // u Kolem dokola volitelná část (0 = kterákoli)
+    const zasah = id === 'doubly' ? (s.n === c && s.m === 2) : cm ? (s.n === c && s.m === cm) : (s.n === c && s.m >= 1);
     if (zasah) {
       t.zaznam.push(t.naCil);
       t.naCil = 0;
       t.idx++;
       if (t.idx >= CILE_KOLEM.length) t.hotovo = true;
-      stav.trInfo = '✔ Trefa ' + cilText(id, c) + (t.hotovo ? ' – hotovo!' : ' → další cíl ' + cilText(id, cilHrace(t)));
+      stav.trInfo = '✔ Trefa ' + cilText(id, c, t) + (t.hotovo ? ' – hotovo!' : ' → další cíl ' + cilText(id, cilHrace(t), t));
     }
   } else if (id === 'zavri') {
     t.naZav++;
@@ -1695,6 +1775,9 @@ function hodTrenink(s) {
         if (t.zavreno >= t.krat) { t.hotovo = true; t.marky = 0; }
       }
     }
+  } else if (id === 'tri') {
+    const i = stav.kolo.length - 1;
+    if (triZasah(t.cile[i], s.t)) { t.zasahy++; t.poz[i]++; }
   } else if (id === 'cil') {
     if (t.cn === 25) { if (s.n === 25) t.zasahy += s.m; }      // střed: 25 = 1, Bull = 2
     else if (s.n === t.cn && s.m === t.cm) t.zasahy++;
@@ -1737,7 +1820,7 @@ function trKonecKola(p, chybi) {
   const lim = limitKol();
   if (lim && t.kola >= lim && !t.hotovo) {
     t.hotovo = true;
-    if (id !== 'cil') t.limitKonec = true;   // cíl nestihl – výsledek se nezapočítá
+    if (id !== 'cil' && id !== 'tri') t.limitKonec = true;   // cíl nestihl – výsledek se nezapočítá
   }
 }
 
@@ -1752,21 +1835,25 @@ function trDalsiHrac() {
 }
 
 // ---------- texty ----------
-function cilText(id, n) {
-  if (n === 25) return 'Bull';
-  return (id === 'doubly' ? 'D' : '') + n;
+function cilText(id, n, t) {
+  const m = id === 'doubly' ? 2 : id === 'kolem' && t ? kolemM(t, n) : 0;
+  if (n === 25) return m === 1 ? '25' : 'Bull';
+  return (m === 3 ? 'T' : m === 2 ? 'D' : '') + n;
 }
 
 // Výsledná hodnota pro porovnání a rekordy
 function trHodnota(h) {
   const id = stav.trenink, t = h.t;
   if (jeCilovy(id) || id === 'zavri') return h.sipek;
-  if (id === 'cil') return t.zasahy;
+  if (id === 'cil' || id === 'tri') return t.zasahy;
   return t.body;
 }
 
 function trText(id, v) {
   if (v === null || v === undefined) return '–';
+  if (id.startsWith('kolem-')) id = 'kolem';
+  if (id.startsWith('tri-')) id = 'tri';
+  if (id === 'tri') return v + (v === 1 ? ' zásah' : v >= 2 && v <= 4 ? ' zásahy' : ' zásahů');
   if (jeCilovy(id) || id.startsWith('zavri-') || id === 'zavri') return v + ' šipek';
   if (id === 'cil' || id.startsWith('cil-')) return v + (v === 1 ? ' zásah' : v >= 2 && v <= 4 ? ' zásahy' : ' zásahů');
   return v + ' b.';
@@ -1778,6 +1865,8 @@ function trDetail(h) {
   const id = stav.trenink, t = h.t;
   if (jeCilovy(id)) return ' (' + (h.sipek ? Math.round(t.zaznam.length / h.sipek * 100) : 0) + ' %)';
   if (id === 'zavri') return ' (' + t.kola + ' ' + (t.kola === 1 ? 'kolo' : t.kola < 5 ? 'kola' : 'kol') + (t.krat > 1 ? '; po zavřeních ' + t.kdy.join(', ') : '') + ')';
+  if (id === 'tri') return ' z ' + t.kola * 3 + ' šipek (' + Math.round(t.zasahy / Math.max(1, t.kola * 3) * 100) + ' %; ' +
+                           t.cile.map((c, i) => triNazev(c) + ' ' + t.poz[i] + '×').join(', ') + ')';
   if (id === 'cil') return t.cn === 25 ? ' (' + t.kola * 3 + ' šipek)' : ' z ' + t.kola * 3 + ' šipek (' + Math.round(t.zasahy / Math.max(1, t.kola * 3) * 100) + ' %)';
   return '';
 }
@@ -1787,7 +1876,7 @@ function trKarta(h) {
   const id = stav.trenink, t = h.t;
   if (jeCilovy(id)) {
     const usp = h.sipek ? Math.round(t.zaznam.length / h.sipek * 100) : 0;
-    return { velke: t.hotovo ? '✔' : cilText(id, cilHrace(t)),
+    return { velke: t.hotovo ? '✔' : cilText(id, cilHrace(t), t),
              stat: t.zaznam.length + '/21 · šipek ' + h.sipek + ' · na cíl ' + t.naCil + ' · ' + usp + ' %' };
   }
   if (id === 'zavri') {
@@ -1795,6 +1884,11 @@ function trKarta(h) {
     return { velke: t.hotovo ? '✔' : zn[t.marky],
              stat: 'cíl ' + zavriText(t) + ' · zavřeno ' + t.zavreno + '/' + t.krat + ' · šipek ' + h.sipek +
                    (t.kdy.length ? ' · zavřeno za ' + t.kdy.join(', ') + ' šipek' : '') };
+  }
+  if (id === 'tri') {
+    const lim = limitKol();
+    return { velke: t.zasahy, stat: triPopisCile(t.cile) + ' · kolo ' + (lim ? Math.min(t.kola + 1, lim) + '/' + lim : t.kola + 1) +
+             ' · ' + t.cile.map((c, i) => triNazev(c) + ': ' + t.poz[i]).join(' · ') };
   }
   if (id === 'cil') {
     const hozeno = h.sipek;
@@ -1811,7 +1905,8 @@ function trKarta(h) {
 // Úkol pro hlášku „Hází …“
 function trUkol(h) {
   const id = stav.trenink, t = h.t;
-  if (jeCilovy(id)) return 'cíl ' + cilText(id, cilHrace(t));
+  if (jeCilovy(id)) return 'cíl ' + cilText(id, cilHrace(t), t);
+  if (id === 'tri') return (stav.kolo.length + 1) + '. šipka na ' + triNazev(t.cile[Math.min(stav.kolo.length, 2)]);
   if (id === 'zavri') return 'zavři ' + (t.cislo === 25 ? 'Bull' : t.cislo) + ' – chybí ' + (3 - t.marky) + ' ' + (3 - t.marky === 1 ? 'zásah' : 'zásahy');
   if (id === 'cil') return 'miř na ' + cilNazev(t.cn, t.cm);
   return 'zavři ' + t.zbyva;
@@ -1822,7 +1917,9 @@ function trCilTerce(h) {
   const id = stav.trenink, t = h.t;
   if (t.hotovo) return null;
   if (id === 'doubly') return { n: CILE_KOLEM[t.idx], m: 2 };
-  if (id === 'kolem' || id === 'nahodne') return { n: cilHrace(t), m: 0 };
+  if (id === 'kolem') return { n: cilHrace(t), m: kolemM(t, cilHrace(t)) };
+  if (id === 'nahodne') return { n: cilHrace(t), m: 0 };
+  if (id === 'tri') return stav.koloHotovo ? null : { n: t.cile[Math.min(stav.kolo.length, 2)], m: 0 };
   if (id === 'zavri') return { n: t.cislo, m: 0 };
   if (id === 'cil') return { n: t.cn, m: t.cm };
   return null;
