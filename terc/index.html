@@ -270,7 +270,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky – počítadlo <span class="ver">v1.39</span></h1>
+  <h1>🎯 Šipky – počítadlo <span class="ver">v1.40</span></h1>
   <div id="cisloKola"></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲ Restart</button>
@@ -427,7 +427,7 @@
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.39';
+const VERZE = '1.40';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -951,8 +951,34 @@ function zrusAutoDalsi() {
   ukazOdpocet();
 }
 function ukazOdpocet() {
+  if (stav && stav.konec && stav.vysledekUkazan === false) {
+    const z = Math.max(0, Math.ceil((vyslKonec - Date.now()) / 1000));
+    el('bDalsi').textContent = vyslTimer ? 'Výsledek ➜ (' + z + ' s)' : 'Výsledek ➜';
+    return;
+  }
   const zb = Math.max(0, Math.ceil((autoKonec - Date.now()) / 1000));
   el('bDalsi').textContent = autoDalsi ? 'Další hráč ➜ (' + zb + ' s)' : 'Další hráč ➜';
+}
+
+// Konec hry/tréninku: výsledek se ukáže po stejné prodlevě jako přepnutí hráče (ručně = tlačítkem).
+// Mezitím jde poslední šipku ještě opravit tlačítkem Zpět.
+let vyslTimer = null, vyslTik = null, vyslKonec = 0;
+function naplanujVysledek() {
+  if (vyslTimer || !nast.prodleva) return;
+  vyslKonec = Date.now() + nast.prodleva;
+  vyslTimer = setTimeout(zobrazVysledekTed, nast.prodleva);
+  vyslTik = setInterval(ukazOdpocet, 200);
+}
+function zrusVysledek() {
+  if (vyslTimer) { clearTimeout(vyslTimer); vyslTimer = null; }
+  if (vyslTik) { clearInterval(vyslTik); vyslTik = null; }
+}
+function zobrazVysledekTed() {
+  zrusVysledek();
+  if (!stav || !stav.konec) return;
+  stav.vysledekUkazan = true;
+  ulozStav();
+  prekresli();
 }
 
 function dalsiHrac(uzZapamatovano) {
@@ -1005,6 +1031,7 @@ function dalsiHrac(uzZapamatovano) {
 function vyhra(rozhozem) {
   const h = stav.hraci[stav.tah];
   stav.konec = true;
+  stav.vysledekUkazan = false;          // výsledek se ukáže až po prodlevě (jako přepnutí hráče)
   stav.vitez = stav.tah;
   h.legy++;
   stav.koloHotovo = true;
@@ -1234,7 +1261,7 @@ function kresliRychlou() {
     b.classList.toggle('skryt', !!cile && !b.classList.contains('navic') && !b.classList.contains('m0'));
   });
 }   // klávesa M; myší = ťuknout do černého okraje terče
-el('bDalsi').onclick = () => dalsiHrac(false);
+el('bDalsi').onclick = () => (stav && stav.konec && stav.vysledekUkazan === false) ? zobrazVysledekTed() : dalsiHrac(false);
 el('bDalsiLeg').onclick = () => novaHra(false);
 el('bNastaveniVysl').onclick = () => { el('vysledek').classList.remove('vidit'); kresliNastaveni(); ukazObrazovku('nastaveni'); };
 
@@ -1826,6 +1853,7 @@ function kresliCil() {
 
 // ---------- konec tréninku a rekordy ----------
 function trDokonci(predcasne) {
+  stav.vysledekUkazan = false;
   const tr = TRENINKY[stav.trenink];
   if (stav.hraci.some(h => h.t.limitKonec)) predcasne = true;   // došla kola dřív, než byl cíl splněn
   stav.konec = true;
@@ -1853,6 +1881,7 @@ el('bUkoncit').onclick = () => {
   zrusAutoDalsi();
   zapamatuj();
   trDokonci(true);
+  stav.vysledekUkazan = true;           // ruční Konec → výsledek hned
   ulozStav();
   prekresli();
 };
@@ -2029,7 +2058,8 @@ function prekresli() {
   else if (stav.koloHotovo) hlaska(autoDalsi ? '✔ Kolo hotovo – další hráč…' : 'Kolo hotovo. Pokračuj tlačítkem Další hráč (mezerník), nebo opravuj ↶ Zpět.');
   else hlaska('');
 
-  el('bDalsi').style.display = (stav.koloHotovo && !stav.konec) ? 'block' : 'none';
+  const cekaVysl = stav.konec && stav.vysledekUkazan === false;
+  el('bDalsi').style.display = ((stav.koloHotovo && !stav.konec) || cekaVysl) ? 'block' : 'none';
   ukazOdpocet();
   kresliStatistiku();
   el('bDalsi').classList.toggle('pulz', true);
@@ -2037,7 +2067,9 @@ function prekresli() {
 
   ukazDisplej();
   kresliZnacky();
-  if (stav.konec) ukazVysledek(); else el('vysledek').classList.remove('vidit');
+  if (cekaVysl) { naplanujVysledek(); ukazOdpocet(); el('vysledek').classList.remove('vidit'); }
+  else if (stav.konec) { zrusVysledek(); ukazVysledek(); }
+  else { zrusVysledek(); el('vysledek').classList.remove('vidit'); }
 }
 
 function kresliTabuliX01() {
@@ -2170,7 +2202,7 @@ document.addEventListener('keydown', e => {
   } else if (k === 'Escape') {
     psaniSmaz(); ukazDisplej();
   } else if (k === ' ') {
-    e.preventDefault(); if (stav && !stav.konec) { psaniSmaz(); dalsiHrac(false); }
+    e.preventDefault(); if (stav && stav.konec && stav.vysledekUkazan === false) zobrazVysledekTed(); else if (stav && !stav.konec) { psaniSmaz(); dalsiHrac(false); }
   } else if (k === 'z' || k === 'Z') {
     zpet();
   } else if (k === 'f' || k === 'F') {
