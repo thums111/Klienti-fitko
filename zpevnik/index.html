@@ -77,6 +77,10 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
 .sheet{font-family:var(--mono);font-size:var(--song-size);line-height:1.35;padding-block:12px 360px;overflow-x:auto}
 /* ozvučení */
 .cp{cursor:pointer;border-radius:4px;transition:background .15s}
+/* v6.0: počet dob u akordu (A:8) a odpočet dob v doprovodu */
+.cp sup.db{font-size:.6em;margin-left:1px;opacity:.7;font-weight:600}
+.dleft{letter-spacing:2px;font-size:1.1em;margin-left:6px}
+.dleft .off{opacity:.3}
 .cp.on{background:var(--chord);color:var(--bg)}
 .dg{cursor:pointer;transition:box-shadow .15s}
 .dg.on{border-color:var(--chord);box-shadow:0 0 0 2px var(--chord)}
@@ -273,7 +277,7 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
 
 <!-- ===== Seznam ===== -->
 <section id="vList">
-  <div class="top"><header><h1>Můj zpěvník <small class="ver">v5.9</small></h1><button class="primary" id="newBtn">+ Nová</button></header></div>
+  <div class="top"><header><h1>Můj zpěvník <small class="ver">v6.0</small></h1><button class="primary" id="newBtn">+ Nová</button></header></div>
   <div class="tools">
     <button id="jamBtn">🎸 Jamování</button>
     <button id="trainBtn">🎯 Trenažér</button>
@@ -465,6 +469,7 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
     <div class="help">
       Akordy piš <b>nad text</b> (řádek, na kterém jsou jen akordy), nebo <b>přímo do textu</b> v hranatých závorkách: <code>[G]Skákal pes [D]přes oves</code>.
       Řádky jako <code>[Ref]</code> nebo <code>R:</code> se zobrazí jako nadpis části. Funguje i <code>Ami</code>, <code>Hm</code>, <code>C/G</code>.
+      Délka akordu v dobách: připiš dvojtečku a číslo, např. <code>Emi D A:8</code> (A se drží 8 dob) nebo <code>D:2</code> (rychlý přechod). Bez čísla platí výchozí délka z Doprovodu.
       Text zkopírovaný z webu se zpěvníky stačí vložit.
     </div>
     <div class="btns">
@@ -507,7 +512,9 @@ const NAMES={cz:['C','C#','D','Eb','E','F','F#','G','G#','A','B','H'],en:['C','C
 const SUF='(?:maj7|maj9|maj|mi7|min7|mi|min|m7|m|dim7|dim|aug|\\+|sus2|sus4|sus|add9|add11|add2|7|9|6|11|13|5)*';
 const RE=new RegExp('^([A-H])([#b]?)('+SUF+')(?:\\/([A-H])([#b]?))?$');
 function pcOf(l,a){let p=l==='B'?(st.notation==='cz'?10:11):BASE[l];if(a==='#')p++;if(a==='b')p--;return (p+12)%12;}
-function parseChord(t){const m=RE.exec(t);if(!m)return null;return{pc:pcOf(m[1],m[2]),suf:m[3],bass:m[4]?pcOf(m[4],m[5]):null};}
+// v6.0: za akordem může být počet dob, např. A:8 (8 dob) nebo D:2 (rychlý přechod)
+function parseChord(t){let beats=0;const d=/^(.+):(\d{1,2})$/.exec(t);if(d&&+d[2]>0){t=d[1];beats=+d[2];}
+  const m=RE.exec(t);if(!m)return null;return{pc:pcOf(m[1],m[2]),suf:m[3],bass:m[4]?pcOf(m[4],m[5]):null,beats};}
 const EXTRA=/^(\|\|?|:\|\|?|\|\|?:|-+|\(?\d?[x×]\d?\)?|\(|\)|N\.?C\.?|\/|%)$/i;
 function chordLine(line){const tk=line.trim().split(/\s+/);let n=0;for(const t of tk){if(parseChord(t))n++;else if(!EXTRA.test(t))return false;}return n>0;}
 function itemsOf(line){const out=[],re=/\S+/g;let m;while((m=re.exec(line)))out.push({col:m.index,raw:m[0],c:parseChord(m[0])});return out;}
@@ -832,7 +839,7 @@ function renderList(){
 
 /* ---------- píseň ---------- */
 function renderSong(){
-  const s=cur,tr=s.transpose||0,capo=s.capo||0,t=tr-capo,lines=parseSong(s.text),used=[];let kk=0;ytOcc=[];
+  const s=cur,tr=s.transpose||0,capo=s.capo||0,t=tr-capo,lines=parseSong(s.text),used=[];let kk=0;ytOcc=[];occBeats=[];
   $('songTitle').textContent=s.title;
   $('favBtn').textContent=s.fav?'★':'☆';$('favBtn').setAttribute('aria-pressed',!!s.fav);
   $('tVal').innerHTML=`<small>Tónina</small>${tr>0?'+'+tr:tr}`;
@@ -848,7 +855,9 @@ function renderSong(){
     let str='',cursor=0;
     for(const it of l.items){let txt,html;
       if(it.c){txt=nameOf(it.c,t);let ui=used.findIndex(u=>u.n===txt);if(ui<0){used.push({n:txt,c:it.c});ui=used.length-1;}
-        ytOcc.push(ui);html=`<span class="cp" data-u="${ui}" data-k="${kk++}">${esc(txt)}</span>`;}
+        ytOcc.push(ui);occBeats.push(it.c.beats||0);
+        html=`<span class="cp" data-u="${ui}" data-k="${kk++}">${esc(txt)}${it.c.beats?`<sup class="db">${it.c.beats}</sup>`:''}</span>`;
+        if(it.c.beats)txt+=':'+it.c.beats;}
       else{txt=it.raw;html=esc(txt);}
       const col=Math.max(it.col,cursor);str+=' '.repeat(col-cursor)+html+' ';cursor=col+txt.length+1;}
     return`<div class="ln ch">${str.replace(/ $/,'')}</div>`;
@@ -1178,7 +1187,7 @@ $('ttTun').onclick=()=>trainTab('tun');$('ttChg').onclick=()=>trainTab('chg');$(
 /* ---------- video z YouTube: akordy pod písní ---------- */
 // Video hraje přes oficiální přehrávač YouTube. Akordy se rozsvěcují podle časování,
 // které si jednou nahraješ ťukáním při každé změně akordu.
-let yt={song:null,player:null,ready:false,timer:null,rec:null,a:null,b:null,rate:1,small:false},ytOcc=[],ytLastK=-2,ytApi=null;
+let yt={song:null,player:null,ready:false,timer:null,rec:null,a:null,b:null,rate:1,small:false},ytOcc=[],occBeats=[],ytLastK=-2,ytApi=null;
 function ytId(u){u=(u||'').trim();if(/^[\w-]{11}$/.test(u))return u;
   const m=u.match(/(?:[?&]v=|youtu\.be\/|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);return m?m[1]:null;}
 function ytLoadApi(){
@@ -1310,11 +1319,13 @@ $('ytBtn').onclick=()=>{
 let dop={on:false,k:0,pos:0,next:0},dt=null;
 const later=(t,fn)=>setTimeout(fn,Math.max(0,(t-actx.currentTime)*1000));
 function dopLen(k){
+  if(occBeats[k]>0)return occBeats[k];                 // v6.0: počet dob napsaný v textu (A:8) má přednost
   if(cur.len&&cur.len[k]>0)return cur.len[k];
   const sy=cur.sync||[];if(sy[k]!=null&&sy[k+1]!=null)return Math.max(1,Math.round((sy[k+1]-sy[k])/(60/bpm())));
   return Math.max(1,Math.round((cur.bars||1)*sty().beats));
 }
 function dopSrc(){
+  if(occBeats.some(b=>b>0))return 'Délky akordů: podle počtu dob v textu (např. A:8), ostatní '+(cur.len&&cur.len.length?'naťukané.':'po výchozí délce.');
   if(cur.len&&cur.len.length)return 'Délky akordů: naťukané (uložené u písně).';
   if((cur.sync||[]).filter(x=>x!=null).length>1)return 'Délky akordů: podle načasování videa.';
   return 'Délky akordů: každý akord stejně dlouho. Přesnější to bude, když délky jednou naťukáš.';
@@ -1329,8 +1340,10 @@ function dopStep(t){   // volá se každou šestnáctinu z rytmu
     if(st.sound==='organ')later(t,()=>{if(dop.on)organ(notes);});
     else if(!st.auto)strum(notes,'down',t,1);
     later(t,()=>{if(dop.on){markPads(ui);dopPaint(k);}});
-    dop.next+=dopLen(k)*4;dop.k++;
+    dop.len=dopLen(k);dop.start=dop.pos;dop.next+=dop.len*4;dop.k++;
   }
+  const el=dop.pos-dop.start;                     // v6.0: odpočet dob do další změny akordu
+  if(el%4===0&&dop.len){const left=dop.len-el/4;later(t,()=>{const D=$('dopLeft');if(dop.on&&D)D.innerHTML=dopDots(left,dop.len);});}
   dop.pos++;
 }
 function dopStart(k0){
@@ -1349,8 +1362,10 @@ function dopPaint(k){
     if(r.top<top+8||r.bottom>bottom-40)window.scrollBy({top:r.top-top-40,behavior:'smooth'});}
   const N=$('dopNow');if(!N)return;
   const u=usedNow[ytOcc[k]],nu=ytOcc[k+1]!=null?usedNow[ytOcc[k+1]]:null;
-  N.innerHTML=`<span>Teď <b>${esc(u.n)}</b></span>${nu?`<span class="nx">· další <b>${esc(nu.n)}</b></span>`:'<span class="nx">· poslední akord</span>'}<span class="nx">· ${dopLen(k)} ${dopLen(k)===1?'doba':dopLen(k)<5?'doby':'dob'}</span>`;
+  N.innerHTML=`<span>Teď <b>${esc(u.n)}</b></span>${nu?`<span class="nx">· další <b>${esc(nu.n)}</b></span>`:'<span class="nx">· poslední akord</span>'}<span class="nx">· ${dopLen(k)} ${dopLen(k)===1?'doba':dopLen(k)<5?'doby':'dob'}</span><span class="dleft" id="dopLeft"></span>`;
 }
+// zbývající doby jako tečky: ● ještě zbývá, ○ už odehráno (víc než 16 dob = číslo)
+function dopDots(left,len){return len>16?`<b>${left}</b>`:'●'.repeat(left)+'<span class="off">'+'○'.repeat(len-left)+'</span>';}
 // naťukání délek: běží metronom, na každou změnu akordu ťukneš
 function dtPlay(k){const ui=ytOcc[k],notes=dopNotes(k);if(st.sound==='organ')organ(notes);else strum(notes,'down',0,1);curIdx=ui;markPads(ui);dopPaint(k);}
 function dtStart(){
