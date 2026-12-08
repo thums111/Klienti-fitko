@@ -90,6 +90,7 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
 .pad:active{transform:scale(.95)}
 .mrow{display:flex;align-items:center;gap:10px;padding:4px 12px;color:var(--muted);font-size:.9rem}
 .mrow input{flex:1;max-width:240px;accent-color:var(--chord)}
+.jvol{margin:10px 0}.jvol summary{cursor:pointer;color:var(--muted);font-size:.9rem;padding:6px 0}
 .rhy{flex-wrap:nowrap}
 #rPlay{display:flex;align-items:center;gap:8px;white-space:nowrap;font-weight:600}
 #rPlay[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
@@ -277,7 +278,7 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
 
 <!-- ===== Seznam ===== -->
 <section id="vList">
-  <div class="top"><header><h1>Můj zpěvník <small class="ver">v6.3</small></h1><button class="primary" id="newBtn">+ Nová</button></header></div>
+  <div class="top"><header><h1>Můj zpěvník <small class="ver">v6.4</small></h1><button class="primary" id="newBtn">+ Nová</button></header></div>
   <div class="tools">
     <button id="jamBtn">🎸 Jamování</button>
     <button id="trainBtn">🎯 Trenažér</button>
@@ -334,7 +335,10 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
       <button id="plBtn"></button>
       <button id="stripBtn"></button>
       <button id="padsBtn"></button>
-      <label class="mrow">Hlasitost nástroje <input type="range" id="volIn" min="0" max="1" step="0.05"></label>
+      <label class="mrow">🎸 Kytara <input type="range" id="vol_guitar" min="0" max="2" step="0.05"></label>
+      <label class="mrow">🎹 Varhany <input type="range" id="vol_organ" min="0" max="2" step="0.05"></label>
+      <label class="mrow">🎻 Smyčce <input type="range" id="vol_strings" min="0" max="2" step="0.05"></label>
+      <label class="mrow">Celková hlasitost <input type="range" id="volIn" min="0" max="1" step="0.05"></label>
       <label class="mrow">Hlasitost bicích <input type="range" id="dVol" min="0" max="1" step="0.05"></label>
       <label class="mrow">Hlasitost basy <input type="range" id="bVol" min="0" max="1" step="0.05"></label>
       <button id="editBtn">Upravit píseň</button>
@@ -407,6 +411,11 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
         <button class="danger" id="recClear">Vymazat</button>
       </div>
     </div>
+    <details class="jvol"><summary>🔊 Hlasitost nástrojů</summary>
+      <label class="mrow">🎸 Kytara <input type="range" id="jvol_guitar" min="0" max="2" step="0.05"></label>
+      <label class="mrow">🎹 Varhany <input type="range" id="jvol_organ" min="0" max="2" step="0.05"></label>
+      <label class="mrow">🎻 Smyčce <input type="range" id="jvol_strings" min="0" max="2" step="0.05"></label>
+    </details>
     <p class="jnote" id="jNote"></p>
   </div>
   <div class="bar">
@@ -660,6 +669,14 @@ function release(rel,at){
   (g._osc||[]).forEach(o=>{try{o.stop(now+rel+.05);}catch(e){}});
   setTimeout(()=>{try{g.disconnect();}catch(e){}},(now-actx.currentTime+rel+.3)*1000);
 }
+// v6.4: každý nástroj má vlastní hlasitost (0–2, 1 = původní); smyčce standardně hlasitější
+const IVOL={guitar:1,organ:1,strings:1.6};
+const ivol=n=>{if(!st.ivol)st.ivol={};return st.ivol[n]!=null?st.ivol[n]:IVOL[n];};
+const ibusN={};
+function ibus(n){if(!ibusN[n]){ibusN[n]=actx.createGain();ibusN[n].gain.value=ivol(n);ibusN[n].connect(master);}return ibusN[n];}
+function ivolSet(n,v){if(!st.ivol)st.ivol={};st.ivol[n]=v;if(ibusN[n])ibusN[n].gain.value=v;
+  ['vol_','jvol_'].forEach(pre=>{const el=$(pre+n);if(el&&+el.value!==v)el.value=v;});save();}
+function ivolUI(){['guitar','organ','strings'].forEach(n=>['vol_','jvol_'].forEach(pre=>{const el=$(pre+n);if(el)el.value=ivol(n);}));}
 // v6.2: nástroje jdou zapnout zároveň: kytara, varhany, smyčce (st.inst)
 function inst(){if(!st.inst)st.inst={guitar:st.sound!=='organ',organ:st.sound==='organ',strings:false};return st.inst;}
 // varhany a smyčce drží tón, každé mají svůj kanál (hold), aby je kytara neztlumila
@@ -678,7 +695,7 @@ function organ(notes){
   if(!organWave){   // rejstříky jako táhla Hammondu: základ, oktáva, kvinta, 2 oktávy…
     const amp=[0,1,.75,.45,.35,.1,.2,0,.12];
     organWave=actx.createPeriodicWave(new Float32Array(amp.length),new Float32Array(amp));
-    trem=actx.createGain();trem.gain.value=.85;trem.connect(master);           // "Leslie" – jemné chvění
+    trem=actx.createGain();trem.gain.value=.85;trem.connect(ibus('organ'));           // "Leslie" – jemné chvění
     const lfo=actx.createOscillator(),lg=actx.createGain();lfo.frequency.value=5.6;lg.gain.value=.12;
     lfo.connect(lg);lg.connect(trem.gain);lfo.start();
   }
@@ -708,8 +725,8 @@ function strings(notes){
     const body=actx.createBiquadFilter();body.type='peaking';body.frequency.value=1100;body.Q.value=.8;body.gain.value=4;  // "tělo" houslí
     const air=actx.createBiquadFilter();air.type='peaking';air.frequency.value=3200;air.Q.value=1;air.gain.value=3;        // šustění smyčce
     strBus.connect(hp);hp.connect(body);body.connect(air);
-    const dry=actx.createGain();dry.gain.value=.8;air.connect(dry);dry.connect(master);
-    const rv=hall(),wet=actx.createGain();wet.gain.value=.45;air.connect(rv);rv.connect(wet);wet.connect(master);
+    const dry=actx.createGain();dry.gain.value=.8;air.connect(dry);dry.connect(ibus('strings'));
+    const rv=hall(),wet=actx.createGain();wet.gain.value=.45;air.connect(rv);rv.connect(wet);wet.connect(ibus('strings'));
   }
   relHold('strings',1.1);                                   // starý akord pomalu doznívá, nový nabíhá
   const now=actx.currentTime+.01,g=actx.createGain();
@@ -742,7 +759,7 @@ function strum(notes,dir,at,vel){
   if(!dir){dir=st.strum;if(dir==='alt'){dir=altUp?'up':'down';altUp=!altUp;}}
   const ord=dir==='up'?notes.slice().reverse():notes,now=at||actx.currentTime+.01;
   release(.08,now);                                                   // ztlumit předchozí
-  const g=actx.createGain();g.connect(master);curGain=g;
+  const g=actx.createGain();g.connect(ibus('guitar'));curGain=g;
   const gap=dir==='up'?.018:.028;                                    // rozestup strun při úderu
   ord.forEach((m,i)=>{const s=actx.createBufferSource();s.buffer=pluck(m);const ng=actx.createGain();
     ng.gain.value=(vel||1)*(dir==='up'?.7:1)*(1-i*.04);s.connect(ng);ng.connect(g);s.start(now+i*gap);});
@@ -937,7 +954,7 @@ function renderSong(){
   $('strumBtn').textContent=STRUM[st.strum];$('strumBtn').hidden=!inst().guitar;
   if(curIdx>=0&&(curGain||holdOn()||rhy.on))markPads(curIdx);
   rhyUI();
-  $('volIn').value=st.vol;
+  $('volIn').value=st.vol;ivolUI();
   $('capNote').hidden=!capo;
   if(capo){const N=NAMES[st.notation];$('capNote').innerHTML=`Kapodastr na ${capo}. pražci. Akordy jsou hmaty, zní o ${capo} ${capo===1?'půltón':capo<5?'půltóny':'půltónů'} výš. <button type="button" id="capFix" style="min-height:30px;padding:2px 10px;font-size:.8rem;margin-left:4px">Nehraju s kapodastrem</button>`;
     $('capFix').onclick=()=>{cur.transpose=wrap12((cur.transpose||0)-capo);cur.capo=0;silence();save();renderSong();if(!$('fromPanel').hidden)renderFrom();};}
@@ -1002,7 +1019,7 @@ function jamChords(){
   return M.deg.map(d=>[d,0]).concat(M.ext.map(d=>[d,1])).map(([d,x])=>{const pc=(J.key+d[0])%12;
     return{n:N[pc]+(d[1]==='m'?minS():d[1]),c:{pc,suf:d[1],bass:null},rn:d[2],x};});
 }
-function renderJam(){
+function renderJam(){ivolUI();
   const J=st.jam,N=NAMES[st.notation];cur=J;usedNow=jamChords();curIdx=-1;
   $('keys').innerHTML=N.map((n,i)=>`<button type="button" data-k="${i}" aria-pressed="${i===J.key}">${n}${J.mode==='moll'?minS():''}</button>`).join('');
   {const k=$('keys'),b=k.querySelector('[aria-pressed="true"]');if(b)k.scrollLeft=b.offsetLeft-k.clientWidth/2+b.offsetWidth/2;}
@@ -1553,6 +1570,7 @@ $('bVol').addEventListener('input',e=>{st.bvol=+e.target.value;save();});
 $('dVol').addEventListener('input',e=>{st.dvol=+e.target.value;if(dbus)dbus.gain.value=st.dvol;save();});
 ['guitar','organ','strings'].forEach(n=>$('snd_'+n).onclick=()=>{instToggle(n);renderSong();});
 $('strumBtn').onclick=()=>{st.strum=st.strum==='down'?'up':st.strum==='up'?'alt':'down';altUp=false;save();renderSong();};
+['guitar','organ','strings'].forEach(n=>['vol_','jvol_'].forEach(pre=>$(pre+n).addEventListener('input',e=>ivolSet(n,+e.target.value))));
 $('volIn').addEventListener('input',e=>{st.vol=+e.target.value;if(master)master.gain.value=st.vol;save();});
 // klávesnice v PC: 1–9 zahraje 1.–9. akord písně
 document.addEventListener('keydown',e=>{
