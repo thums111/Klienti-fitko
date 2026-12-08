@@ -277,7 +277,7 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
 
 <!-- ===== Seznam ===== -->
 <section id="vList">
-  <div class="top"><header><h1>Můj zpěvník <small class="ver">v6.2</small></h1><button class="primary" id="newBtn">+ Nová</button></header></div>
+  <div class="top"><header><h1>Můj zpěvník <small class="ver">v6.3</small></h1><button class="primary" id="newBtn">+ Nová</button></header></div>
   <div class="tools">
     <button id="jamBtn">🎸 Jamování</button>
     <button id="trainBtn">🎯 Trenažér</button>
@@ -690,24 +690,52 @@ function organ(notes){
     o.setPeriodicWave(organWave);o.frequency.value=440*Math.pow(2,(m-69)/12);
     ng.gain.value=1/notes.length;o.connect(ng);ng.connect(g);o.start(now);g._osc.push(o);});
 }
-// smyčce: pomalý náběh, každý tón 3 mírně rozladěné pily (jako víc houslí), jemné vibrato
+// smyčce (v6.3): zvuk smyčcového orchestru, aby se nepletl s varhanami
+//  - pomalý náběh smyčce a "otevírání" barvy (filtr), dlouhé doznění
+//  - každý tón 4 rozladěné hlasy (sekce houslí), každý s vlastním vibratem, které přijde až po náběhu
+//  - hlasy rozložené do stereo, ozvěna sálu (dozvuk); housle výš, k tomu violoncello na základním tónu
 let strBus=null;
+function hall(){   // umělý dozvuk sálu: šum, který exponenciálně slábne (~2,5 s)
+  const sr=actx.sampleRate,len=Math.floor(sr*2.6),b=actx.createBuffer(2,len,sr);
+  for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);}
+  const cv=actx.createConvolver();cv.buffer=b;return cv;
+}
 function strings(notes){
   if(!audio())return;
-  if(!strBus){strBus=actx.createBiquadFilter();strBus.type='lowpass';strBus.frequency.value=2200;strBus.Q.value=.5;strBus.connect(master);}
-  relHold('strings',.6);                                    // starý akord doznívá, nový nabíhá (plynulý přechod)
+  if(!strBus){
+    strBus=actx.createGain();
+    const hp=actx.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;        // bez dunění
+    const body=actx.createBiquadFilter();body.type='peaking';body.frequency.value=1100;body.Q.value=.8;body.gain.value=4;  // "tělo" houslí
+    const air=actx.createBiquadFilter();air.type='peaking';air.frequency.value=3200;air.Q.value=1;air.gain.value=3;        // šustění smyčce
+    strBus.connect(hp);hp.connect(body);body.connect(air);
+    const dry=actx.createGain();dry.gain.value=.8;air.connect(dry);dry.connect(master);
+    const rv=hall(),wet=actx.createGain();wet.gain.value=.45;air.connect(rv);rv.connect(wet);wet.connect(master);
+  }
+  relHold('strings',1.1);                                   // starý akord pomalu doznívá, nový nabíhá
   const now=actx.currentTime+.01,g=actx.createGain();
-  g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.26,now+.45);
-  g.connect(strBus);g._osc=[];hold.strings=g;
-  const ns=[...new Set(notes.map(m=>m<48?m+12:m))];         // hluboké tóny o oktávu výš, ať to nebručí
-  const vib=actx.createOscillator(),vg=actx.createGain();vib.frequency.value=5;vg.gain.value=6;   // vibrato ±6 centů
-  vib.connect(vg);vib.start(now);g._osc.push(vib);
-  ns.forEach(m=>{[-8,0,8].forEach(dt=>{const o=actx.createOscillator(),ng=actx.createGain();
-    o.type='sawtooth';o.frequency.value=440*Math.pow(2,(m-69)/12);o.detune.value=dt;vg.connect(o.detune);
-    ng.gain.value=1/(ns.length*3);o.connect(ng);ng.connect(g);o.start(now);g._osc.push(o);});});
+  g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.2,now+.8);           // náběh smyčce
+  g.gain.linearRampToValueAtTime(.17,now+1.6);                                       // po nátlaku se uklidní
+  const lp=actx.createBiquadFilter();lp.type='lowpass';lp.Q.value=.7;
+  lp.frequency.setValueAtTime(500,now);lp.frequency.exponentialRampToValueAtTime(4200,now+.9);   // barva se otevírá
+  lp.connect(g);g.connect(strBus);g._osc=[];hold.strings=g;
+  // housle: tóny akordu v horní poloze (bez basového tónu kytary), cello: základní tón dole
+  const top=[...new Set(notes.slice(notes.length>3?1:0).map(m=>{while(m<55)m+=12;return m;}))];
+  const vo=top.map(m=>({m,n:4,v:1})).concat([{m:(()=>{let r=notes[0];while(r<43)r+=12;while(r>50)r-=12;return r;})(),n:2,v:1.3}]);
+  const tot=vo.reduce((a,x)=>a+x.n*x.v,0);
+  const pan=actx.createStereoPanner?true:false;
+  vo.forEach(({m,n,v})=>{for(let j=0;j<n;j++){
+    const o=actx.createOscillator(),ng=actx.createGain();
+    o.type='sawtooth';o.frequency.value=440*Math.pow(2,(m-69)/12);
+    o.detune.value=(j-(n-1)/2)*9+(Math.random()*4-2);                              // sekce = víc hráčů, každý trochu jinak
+    const lfo=actx.createOscillator(),lg=actx.createGain();lfo.frequency.value=4.6+Math.random()*1.3;
+    lg.gain.setValueAtTime(0,now);lg.gain.linearRampToValueAtTime(9,now+.9);        // vibrato až po náběhu
+    lfo.connect(lg);lg.connect(o.detune);lfo.start(now+Math.random()*.2);
+    ng.gain.value=v/tot;o.connect(ng);
+    if(pan){const pn=actx.createStereoPanner();pn.pan.value=((j%2?1:-1)*(.25+.4*Math.random()));ng.connect(pn);pn.connect(lp);}else ng.connect(lp);
+    o.start(now);g._osc.push(o,lfo);}});
 }
 // zahraje držené nástroje (varhany, smyčce), které jsou zapnuté
-function playHold(notes){const I=inst();if(I.organ)organ(notes);else relHold('organ',.12);if(I.strings)strings(notes);else relHold('strings',.3);}
+function playHold(notes){const I=inst();if(I.organ)organ(notes);else relHold('organ',.12);if(I.strings)strings(notes);else relHold('strings',.5);}
 // úder přes struny; dir/at/vel posílá rytmus, při ručním hraní se berou z nastavení
 function strum(notes,dir,at,vel){
   if(!audio())return;
@@ -721,7 +749,7 @@ function strum(notes,dir,at,vel){
 }
 let usedNow=[],curIdx=-1;
 function markPads(i){document.querySelectorAll('#pads .pad,#strip .dg,#jPads .jpad').forEach(el=>el.classList.toggle('on',+el.dataset.u===i));}
-function silence(){release(.25);relHold('organ',.25);relHold('strings',.7);curIdx=-1;markPads(-1);}
+function silence(){release(.25);relHold('organ',.25);relHold('strings',1.2);curIdx=-1;markPads(-1);}
 function playUsed(i){
   const u=usedNow[i];if(!u)return;
   const I=inst(),autoOn=rhy.on&&st.auto&&I.guitar;
