@@ -277,7 +277,7 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
 
 <!-- ===== Seznam ===== -->
 <section id="vList">
-  <div class="top"><header><h1>Můj zpěvník <small class="ver">v6.0</small></h1><button class="primary" id="newBtn">+ Nová</button></header></div>
+  <div class="top"><header><h1>Můj zpěvník <small class="ver">v6.1</small></h1><button class="primary" id="newBtn">+ Nová</button></header></div>
   <div class="tools">
     <button id="jamBtn">🎸 Jamování</button>
     <button id="trainBtn">🎯 Trenažér</button>
@@ -327,6 +327,7 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
       <button class="ghost" id="backBtn" aria-label="Zpět na seznam">←</button>
       <h1 id="songTitle"></h1>
       <button class="ghost star" id="favBtn" aria-label="Oblíbená">☆</button>
+      <button class="ghost" id="editTop" aria-label="Upravit píseň" title="Upravit píseň">✎</button>
       <button class="ghost" id="menuBtn" aria-expanded="false" aria-label="Další volby">⋯</button>
     </header>
     <div class="menu" id="menu" hidden>
@@ -1456,6 +1457,7 @@ $('menuBtn').onclick=()=>{const m=$('menu');m.hidden=!m.hidden;$('menuBtn').setA
 $('plBtn').onclick=()=>{const i=st.playlist.indexOf(cur.id);if(i>=0)st.playlist.splice(i,1);else st.playlist.push(cur.id);save();$('menu').hidden=true;renderSong();};
 $('stripBtn').onclick=()=>{st.showStrip=!st.showStrip;save();$('menu').hidden=true;renderSong();};
 $('editBtn').onclick=()=>openEdit(cur);
+$('editTop').onclick=()=>openEdit(cur);   // v6.1: úprava písně rovnou z hlavičky
 const wrap=v=>v>6?v-12:v<-6?v+12:v;
 $('tUp').onclick=()=>{cur.transpose=wrap((cur.transpose||0)+1);save();renderSong();};
 $('tDown').onclick=()=>{cur.transpose=wrap((cur.transpose||0)-1);save();renderSong();};
