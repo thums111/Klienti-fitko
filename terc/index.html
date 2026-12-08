@@ -55,7 +55,18 @@
   #volbaTrenink button { font-size:.9em; padding:.7em .5em; }
   #popisHry { color:var(--muted); font-size:.85em; margin:.6em 0 0; padding:.6em .8em; background:var(--panel); border-radius:10px; }
   #zavNast { margin-top:.6em; color:var(--muted); line-height:2.4; }
-  #cilStatBox, #rekordyBox { margin-top:.8em; }
+  #cilStatBox, #rekordyBox, #bilanceBox { margin-top:.8em; }
+  #bilance { font-size:.9em; }
+  #bilance select { font:inherit; padding:.3em; border-radius:8px; border:1px solid #3a4652; background:#0c1014; color:var(--text); margin:.4em 0; }
+  #bilance .duel { display:flex; align-items:center; justify-content:center; gap:.6em; background:#0c1014; border-radius:10px; padding:.5em; margin:.4em 0; font-size:1.15em; }
+  #bilance .duel b { font-size:1.6em; color:var(--acc); font-variant-numeric:tabular-nums; }
+  #bilance .duel .jm { min-width:5em; text-align:center; }
+  #bilance .forma { text-align:center; color:var(--muted); font-size:.85em; margin-bottom:.6em; }
+  #bilance table { width:100%; border-collapse:collapse; margin:.3em 0 .6em; }
+  #bilance td, #bilance th { padding:.25em .35em; border-top:1px solid #2c3640; text-align:left; }
+  #bilance th { color:var(--muted); font-weight:normal; border-top:0; }
+  #bilance button.sm { padding:.1em .45em; font-size:.85em; }
+  #bilance .zaloha { display:flex; gap:.5em; flex-wrap:wrap; margin-top:.6em; }
   #cilStat { font-size:.85em; }
   #cilStat select { font:inherit; padding:.3em; border-radius:8px; border:1px solid #3a4652; background:#0c1014; color:var(--text); margin:.4em 0; }
   #cilStat table { width:100%; border-collapse:collapse; margin:.3em 0 .8em; font-variant-numeric:tabular-nums; }
@@ -276,7 +287,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky – počítadlo <span class="ver">v1.43</span></h1>
+  <h1>🎯 Šipky – počítadlo <span class="ver">v1.44</span></h1>
   <div id="cisloKola"></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲ Restart</button>
@@ -337,6 +348,10 @@
       Číslo <select id="zavriCislo"></select>,
       zavřít <select id="zavriKrat"><option value="1">1×</option><option value="3">3× po sobě</option><option value="5">5× po sobě</option><option value="10">10× po sobě</option></select>
     </div>
+    <details id="bilanceBox">
+      <summary>🏆 Dlouhodobá bilance zápasů</summary>
+      <div id="bilance"></div>
+    </details>
     <details id="cilStatBox">
       <summary>📊 Statistiky Tréninku cíle</summary>
       <div id="cilStat"></div>
@@ -443,7 +458,7 @@
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.43';
+const VERZE = '1.44';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -453,6 +468,103 @@ const KRIKET_CISLA = [20,19,18,17,16,15,25];
 const el = id => document.getElementById(id);
 
 // ---------- ukládání ----------
+// =====================================================================
+//  DLOUHODOBÁ BILANCE – každý dohraný zápas (leg) ve 2+ hráčích = bod pro vítěze
+// =====================================================================
+const KLIC_ZAP = 'terc_zapasy';
+function nazevHry() {
+  return stav.typ === 'kriket' ? 'Kriket' : String(stav.start) + (stav.doubleOut === false ? ' bez double' : '');
+}
+function ulozZapas(vitez) {
+  if (!stav || stav.typ === 'trenink' || stav.hraci.length < 2) return;
+  let z = nacti(KLIC_ZAP, []);
+  z = z.filter(x => x.id !== stav.idHry);             // po Zpět a nové výhře se nezapíše dvakrát
+  z.push({ id: stav.idHry, d: Date.now(), hra: nazevHry(), hraci: stav.hraci.map(h => h.jmeno), v: vitez });
+  uloz(KLIC_ZAP, z);
+}
+function smazZapas(id) {
+  const z = nacti(KLIC_ZAP, []);
+  const n = z.filter(x => x.id !== id);
+  if (n.length !== z.length) uloz(KLIC_ZAP, n);
+}
+let bilDvojice = '', bilHra = '';
+function kresliBilanci() {
+  const box = el('bilance');
+  if (!box) return;
+  const vse = nacti(KLIC_ZAP, []);
+  if (!vse.length) { box.innerHTML = '<div class="prazdne">Zatím žádný zápas. Každý dohraný leg ve dvou a více hráčích se sem zapíše jako bod pro vítěze.</div>'; kresliZalohu(box); return; }
+  const hry = [...new Set(vse.map(x => x.hra))];
+  if (bilHra && !hry.includes(bilHra)) bilHra = '';
+  const zap = vse.filter(x => !bilHra || x.hra === bilHra);
+  // dvojice (zápasy ve dvou)
+  const klic = x => x.hraci.slice().sort((a, b) => a.localeCompare(b, 'cs')).join(' × ');
+  const dvojice = [...new Set(zap.filter(x => x.hraci.length === 2).map(klic))];
+  if (!dvojice.includes(bilDvojice)) bilDvojice = dvojice[0] || '';
+  let html = 'Hra: <select id="bilHra"><option value="">všechny</option>' + hry.map(h => '<option' + (h === bilHra ? ' selected' : '') + '>' + esc(h) + '</option>').join('') + '</select> ';
+  if (dvojice.length) {
+    html += ' Dvojice: <select id="bilDvojice">' + dvojice.map(d => '<option' + (d === bilDvojice ? ' selected' : '') + '>' + esc(d) + '</option>').join('') + '</select>';
+    const [a, b] = bilDvojice.split(' × ');
+    const zz = zap.filter(x => x.hraci.length === 2 && klic(x) === bilDvojice);
+    const va = zz.filter(x => x.v === a).length, vb = zz.filter(x => x.v === b).length;
+    html += '<div class="duel"><span class="jm">' + esc(a) + '</span><b>' + va + '</b> : <b>' + vb + '</b><span class="jm">' + esc(b) + '</span></div>';
+    const posl = zz.slice(-10).map(x => x.v === a ? esc(a[0]) : esc(b[0])).join(' ');
+    const dnes = new Date().toDateString();
+    const zDnes = zz.filter(x => new Date(x.d).toDateString() === dnes);
+    html += '<div class="forma">Odehráno ' + zz.length + ' zápasů' + (zDnes.length ? ' · dnes ' + zDnes.filter(x => x.v === a).length + ' : ' + zDnes.filter(x => x.v === b).length : '') +
+            (posl ? ' · posledních 10: ' + posl : '') + '</div>';
+  }
+  // všichni hráči: výhry / zápasy
+  const jm = [...new Set(zap.flatMap(x => x.hraci))];
+  html += '<table><tr><th>Hráč</th><th>Zápasů</th><th>Výher</th><th>%</th></tr>' + jm.map(j => {
+    const hral = zap.filter(x => x.hraci.includes(j)), vyhral = hral.filter(x => x.v === j).length;
+    return [j, hral.length, vyhral];
+  }).sort((x, y) => y[2] - x[2]).map(([j, n, v]) => '<tr><td>' + esc(j) + '</td><td>' + n + '</td><td>' + v + '</td><td>' + Math.round(v / n * 100) + ' %</td></tr>').join('') + '</table>';
+  // poslední zápasy
+  html += '<table><tr><th>Datum</th><th>Hra</th><th>Hráči</th><th>Vítěz</th><th></th></tr>';
+  for (const x of zap.slice(-15).reverse()) {
+    const dt = new Date(x.d);
+    html += '<tr><td>' + dt.getDate() + '. ' + (dt.getMonth() + 1) + '. ' + dt.getFullYear() + '</td><td>' + esc(x.hra) + '</td><td>' + esc(x.hraci.join(', ')) +
+            '</td><td>🏆 ' + esc(x.v) + '</td><td><button class="sm" data-zid="' + esc(x.id) + '" title="Smazat zápas">✕</button></td></tr>';
+  }
+  html += '</table>';
+  box.innerHTML = html;
+  el('bilHra').onchange = e => { bilHra = e.target.value; kresliBilanci(); };
+  if (el('bilDvojice')) el('bilDvojice').onchange = e => { bilDvojice = e.target.value; kresliBilanci(); };
+  box.querySelectorAll('button[data-zid]').forEach(b => b.onclick = () => {
+    if (!confirm('Smazat tento zápas z bilance?')) return;
+    smazZapas(b.dataset.zid); kresliBilanci();
+  });
+  kresliZalohu(box);
+}
+// Záloha všech dat appky (bilance, rekordy, statistiky, hráči) do souboru a obnova
+function kresliZalohu(box) {
+  const d = document.createElement('div');
+  d.className = 'zaloha';
+  d.innerHTML = '<button class="sm" id="bZaloha">💾 Zálohovat do souboru</button><button class="sm" id="bObnova">📂 Obnovit ze zálohy</button>' +
+                '<input type="file" id="fObnova" accept=".json,application/json" hidden>';
+  box.appendChild(d);
+  el('bZaloha').onclick = () => {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('terc')) data[k] = localStorage.getItem(k); }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type:'application/json' }));
+    const dt = new Date();
+    a.download = 'sipky-zaloha-' + dt.getFullYear() + '-' + (dt.getMonth() + 1) + '-' + dt.getDate() + '.json';
+    a.click();
+  };
+  el('bObnova').onclick = () => el('fObnova').click();
+  el('fObnova').onchange = e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    f.text().then(t => {
+      const data = JSON.parse(t);
+      if (!confirm('Obnovit data ze zálohy? Současná data appky se nahradí.')) return;
+      Object.entries(data).forEach(([k, v]) => { if (k.startsWith('terc')) localStorage.setItem(k, v); });
+      location.reload();
+    }).catch(() => alert('Soubor se nepodařilo načíst.'));
+  };
+}
+
 function nacti(klic, vychozi) {
   try { const v = localStorage.getItem(klic); return v === null ? vychozi : JSON.parse(v); }
   catch (e) { return vychozi; }
@@ -530,6 +642,7 @@ function kresliNastaveni() {
     : 'Když po ' + kol + '. kole nikdo nezavře, rozhoduje rozhoz na střed.';
   if (trenink === 'cil') el('popisHry').textContent = popisCil();
   kresliCilStat();
+  kresliBilanci();
   document.querySelectorAll('#volbaProdleva button').forEach(b => {
     b.classList.toggle('vybrano', Number(b.dataset.ms) === nast.prodleva);
     b.onclick = () => { nast.prodleva = Number(b.dataset.ms); uloz(KLIC_NAST, nast); kresliNastaveni(); };
@@ -802,6 +915,7 @@ function zpet() {
   zrusAutoDalsi();
   if (!historie.length) return;
   stav = JSON.parse(historie.pop());
+  if (stav && !stav.konec) smazZapas(stav.idHry);     // výhra vrácena Zpět → zápas se z bilance odebere
   if (stav) { nast.jmena = stav.hraci.map(h => h.jmeno); uloz(KLIC_NAST, nast); }
   psaniSmaz();
   el('vysledek').classList.remove('vidit');
@@ -1065,6 +1179,7 @@ function dalsiHrac(uzZapamatovano) {
 function vyhra(rozhozem) {
   const h = stav.hraci[stav.tah];
   stav.konec = true;
+  ulozZapas(h.jmeno);
   stav.vysledekUkazan = false;          // výsledek se ukáže až po prodlevě (jako přepnutí hráče)
   stav.vitez = stav.tah;
   h.legy++;
