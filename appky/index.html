@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moje appky</title>
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root { --bg:#0f172a; --karta:#1e293b; --karta2:#273449; --text:#f1f5f9; --sede:#94a3b8; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { padding: max(16px, env(safe-area-inset-top)) 16px 32px; }
+  header { max-width:1100px; margin:0 auto 18px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  h1 { margin:0; font-size:clamp(26px, 4vw, 40px); }
+  .ver { color:var(--sede); font-size:15px; }
+  .hodiny { margin-left:auto; color:var(--sede); font-size:clamp(15px, 2vw, 20px); }
+  main { max-width:1100px; margin:0 auto; }
+  h2 { font-size:15px; text-transform:uppercase; letter-spacing:.08em; color:var(--sede); margin:22px 4px 10px; }
+  .mrizka { display:grid; gap:12px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+  a.app { display:flex; align-items:center; gap:14px; padding:14px; border-radius:18px;
+    background:var(--karta); color:inherit; text-decoration:none; border:2px solid transparent;
+    border-left:6px solid var(--barva); transition:background .15s, transform .1s; min-height:84px; }
+  a.app:hover, a.app:focus-visible { background:var(--karta2); outline:none; border-color:var(--barva); }
+  a.app:active { transform:scale(.98); }
+  a.app img { width:56px; height:56px; border-radius:14px; flex:none; background:#0b1120; }
+  .nazev { font-size:19px; font-weight:650; }
+  .popis { font-size:14px; color:var(--sede); margin-top:2px; }
+  .verze { font-size:13px; margin-top:4px; color:var(--barva); min-height:1em; }
+  footer { max-width:1100px; margin:26px auto 0; color:var(--sede); font-size:14px; line-height:1.5; }
+  @media (min-width:1200px) { .nazev{font-size:22px} a.app img{width:68px;height:68px} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Moje appky</h1><span class="ver">v1.0</span>
+  <span class="hodiny" id="hodiny"></span>
+</header>
+<main id="obsah"></main>
+<footer>
+  Verze u každé appky se načítá přímo z GitHubu, takže hned vidíš, co je na webu nahoře.<br>
+  Důchod, Šaton a Výbrus máš jen jako soubory v PC, proto tu nejsou.
+</footer>
+
+<script>
+const SKUPINY = [
+  { nazev: 'Fitko a trénink', appky: [
+    { n:'Fitko', p:'Evidence klientů, platby a dluhy', u:'../', i:'../icon-192.png', b:'#22c55e' },
+    { n:'Tabata', p:'Časovač s rádiem a videi cviků', u:'../tabata/', i:'../tabata/ikona-192.png', b:'#f59e0b' },
+    { n:'Trenažér', p:'Kolo a běh přes Bluetooth', u:'../trenazer/', i:'../trenazer/ikona-192.png', b:'#0ea5e9' },
+    { n:'Běžecký pás – test', p:'Zkouška spojení s pásem', u:'../beh/', i:'../beh/ikona-192.png', b:'#14b8a6' },
+  ]},
+  { nazev: 'Zábava a hudba', appky: [
+    { n:'Šipky – počítadlo', p:'X01 a kriket, hráči z fitka', u:'../terc/', i:'../terc/ikona-192.png', b:'#ef4444' },
+    { n:'Zpěvník', p:'Písně, akordy a trenažér kytary', u:'../zpevnik/', i:'../zpevnik/ikona-192.png', b:'#2dd4bf' },
+    { n:'Rádio', p:'Internetová rádia do fitka', u:'../radio/', i:'../radio/ikona-192.png', b:'#a855f7' },
+    { n:'Sudoku', p:'Bez reklam, vždy nové zadání', u:'../../sudoku/', i:'../../sudoku/icon-192.png', b:'#eab308' },
+  ]},
+  { nazev: 'Pokusy', appky: [
+    { n:'Šipky – kamera', p:'Čtení šipek kamerou mobilu', u:'../sipky/', i:'../sipky/ikona-192.png', b:'#ec4899' },
+    { n:'VibroMorse', p:'Morseovka vibracemi pro hluchoslepé', u:'../../Vibromorse/', i:'../../Vibromorse/icon-192.png', b:'#64748b' },
+  ]},
+];
+
+const obsah = document.getElementById('obsah');
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+for (const s of SKUPINY) {
+  const h = document.createElement('h2'); h.textContent = s.nazev; obsah.appendChild(h);
+  const m = document.createElement('div'); m.className = 'mrizka'; obsah.appendChild(m);
+  for (const a of s.appky) {
+    const el = document.createElement('a');
+    el.className = 'app'; el.href = a.u; el.style.setProperty('--barva', a.b);
+    el.innerHTML = `<img src="${esc(a.i)}" alt="" onerror="this.style.visibility='hidden'">
+      <div><div class="nazev">${esc(a.n)}</div><div class="popis">${esc(a.p)}</div><div class="verze"></div></div>`;
+    m.appendChild(el);
+    nactiVerzi(a.u, el.querySelector('.verze'));
+  }
+}
+
+// Zjistí číslo verze přímo ze stránky appky na GitHubu
+async function nactiVerzi(url, kam) {
+  try {
+    const r = await fetch(url + '?nocache=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const html = await r.text();
+    const m = html.match(/class="ver"[^>]*>\s*v?\s*([0-9][0-9.]*)/i)
+           || html.match(/verze\s*v?\s*([0-9]+\.[0-9.]*[0-9])/i)
+           || html.match(/\bv([0-9]+\.[0-9]+(?:\.[0-9]+)?)\b/);
+    if (m) kam.textContent = 'verze ' + m[1];
+  } catch (e) { /* bez internetu verzi neukážeme */ }
+}
+
+function hodiny() {
+  const d = new Date();
+  document.getElementById('hodiny').textContent =
+    d.toLocaleDateString('cs-CZ', { weekday:'long', day:'numeric', month:'numeric' }) + ' · ' +
+    d.toLocaleTimeString('cs-CZ', { hour:'2-digit', minute:'2-digit' });
+}
+hodiny(); setInterval(hodiny, 10000);
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http'))
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
