@@ -119,7 +119,7 @@
 <body>
 <div class="app">
   <header>
-    <h1>💪 Fitko <span>evidence</span> <small style="font-size:12px;color:#888;font-weight:600">v2.3</small></h1>
+    <h1>💪 Fitko <span>evidence</span> <small style="font-size:12px;color:#888;font-weight:600">v2.4</small></h1>
     <button class="icon-btn" id="btnSettings" aria-label="Nastavení">⚙️</button>
   </header>
 
@@ -135,9 +135,8 @@
       <button id="mPrev">‹</button><h2 id="mTitle"></h2><button id="mNext">›</button>
     </div>
     <div class="stats">
-      <div class="stat hl"><div class="num" id="sEarned">0</div><div class="lbl">vybráno za měsíc</div></div>
+      <div class="stat hl wide"><div class="num" id="sEarned">0</div><div class="lbl">vybráno za měsíc</div></div>
       <div class="stat"><div class="num" id="sCount">0</div><div class="lbl">návštěv za měsíc</div></div>
-      <div class="stat"><div class="num" id="sHours">0</div><div class="lbl">odcvičeno za měsíc</div></div>
       <div class="stat"><div class="num" id="sClients">0</div><div class="lbl">různých klientů</div></div>
       <div class="stat debt"><div class="num" id="sDebt">0 Kč</div><div class="lbl">dluží celkem</div></div>
       <div class="stat credit"><div class="num" id="sCredit">0 Kč</div><div class="lbl">předplaceno (kredit)</div></div>
@@ -183,28 +182,17 @@
   <div class="field"><label>Klient</label><select id="vClient"></select></div>
   <div class="row">
     <div><label>Datum</label><input type="date" id="vDate"></div>
-    <div><label>Čas</label><input type="time" id="vTime"></div>
-  </div>
-  <div class="row">
-    <div><label>Doba cvičení (min)</label><input type="number" inputmode="numeric" id="vDuration" min="0" step="5"></div>
     <div><label>Cena (Kč)</label><input type="number" inputmode="numeric" id="vPrice" min="0" step="10"></div>
   </div>
   <div class="field"><label>Platba</label>
     <div class="chips" id="vPaid">
-      <button class="chip green" data-v="1">✅ Zaplaceno</button>
-      <button class="chip red" data-v="0">⏳ Dluží</button>
-    </div>
-  </div>
-  <div class="field" id="vMethodWrap"><label>Způsob platby</label>
-    <div class="chips" id="vMethod">
-      <button class="chip" data-v="Hotově">💵 Hotově</button>
-      <button class="chip" data-v="Převod">🏦 Převod</button>
-      <button class="chip" data-v="Karta">💳 Karta</button>
-      <button class="chip" data-v="Kredit">🎟️ Z kreditu</button>
+      <button class="chip green" data-v="paid">✅ Zaplaceno</button>
+      <button class="chip green" data-v="kredit">🎟️ Z kreditu</button>
+      <button class="chip red" data-v="owe">⏳ Dluží</button>
     </div>
     <p class="hint" id="vCreditHint" style="margin-top:6px"></p>
   </div>
-  <div class="field"><label>Poznámka (co se cvičilo, váhy…)</label><textarea id="vNote"></textarea></div>
+  <div class="field"><label>Poznámka</label><textarea id="vNote"></textarea></div>
   <button class="btn primary" id="vSave">Uložit</button>
   <button class="btn danger" id="vDelete">Smazat návštěvu</button>
   <button class="btn ghost" data-close>Zrušit</button>
@@ -215,11 +203,8 @@
   <h3 id="clientTitle">Nový klient</h3>
   <div class="field"><label>Jméno a příjmení</label><input id="cName" autocomplete="off"></div>
   <div class="field"><label>Telefon</label><input type="tel" id="cPhone"></div>
-  <div class="row">
-    <div><label>Běžná cena (Kč)</label><input type="number" inputmode="numeric" id="cPrice" min="0" step="10"></div>
-    <div><label>Běžná doba (min)</label><input type="number" inputmode="numeric" id="cDuration" min="0" step="5"></div>
-  </div>
-  <p class="hint">Cena a doba se pak automaticky předvyplní u každé nové návštěvy tohoto klienta.</p>
+  <div class="field"><label>Běžná cena (Kč)</label><input type="number" inputmode="numeric" id="cPrice" min="0" step="10"></div>
+  <p class="hint">Cena se pak automaticky předvyplní u každé nové návštěvy tohoto klienta.</p>
   <div class="field"><label>Poznámka (cíl, zdravotní omezení…)</label><textarea id="cNote"></textarea></div>
   <button class="btn primary" id="cSave">Uložit klienta</button>
   <button class="btn ghost" data-close>Zrušit</button>
@@ -250,13 +235,6 @@
   <div class="row">
     <div><label>Částka (Kč)</label><input type="number" inputmode="numeric" id="pAmount" min="0" step="10"></div>
     <div><label>Datum</label><input type="date" id="pDate"></div>
-  </div>
-  <div class="field"><label>Způsob platby</label>
-    <div class="chips" id="pMethod">
-      <button class="chip" data-v="Hotově">💵 Hotově</button>
-      <button class="chip" data-v="Převod">🏦 Převod</button>
-      <button class="chip" data-v="Karta">💳 Karta</button>
-    </div>
   </div>
   <div class="field"><label>Poznámka</label><input id="pNote" placeholder="např. permanentka 10 vstupů"></div>
   <p class="hint">Peníze se nejdřív použijí na zaplacení dluhů (od nejstaršího). Co zbude, zůstane klientovi jako kredit a odečítá se z dalších návštěv.</p>
@@ -365,11 +343,11 @@ function visitRow(v, showClient = true) {
   return `<div class="item" data-visit="${v.id}">
     <div class="main">
       <div class="t1">${showClient ? esc(clientName(v.clientId)) : fmtDate(v.date)}</div>
-      <div class="t2">${showClient ? fmtDate(v.date) + ' · ' : ''}${esc(v.time || '')} · ${dur(v.duration)}${v.note ? ' · ' + esc(v.note) : ''}</div>
+      <div class="t2">${[showClient && fmtDate(v.date), v.note && esc(v.note)].filter(Boolean).join(' · ')}</div>
     </div>
     <div class="right">
       <div class="price">${money(v.price)}</div>
-      <button class="badge ${v.paid ? (v.method === 'Kredit' ? 'kredit' : 'paid') : 'owe'}" data-toggle="${v.id}">${v.paid ? (v.method === 'Kredit' ? '🎟️ z kreditu' : '✓ ' + esc(v.method || 'zaplaceno')) : 'dluží'}</button>
+      <button class="badge ${v.paid ? (v.method === 'Kredit' ? 'kredit' : 'paid') : 'owe'}" data-toggle="${v.id}">${v.paid ? (v.method === 'Kredit' ? '🎟️ z kreditu' : '✓ zaplaceno') : 'dluží'}</button>
     </div>
   </div>`;
 }
@@ -386,7 +364,6 @@ function renderOverview() {
 
   $('sEarned').textContent = money(mv.filter(v => v.paid).reduce((s, v) => s + (Number(v.price) || 0), 0));
   $('sCount').textContent = mv.length;
-  $('sHours').textContent = dur(mv.reduce((s, v) => s + (Number(v.duration) || 0), 0));
   $('sClients').textContent = new Set(mv.map(v => v.clientId)).size;
   $('sDebt').textContent = money(db.clients.reduce((s, c) => s + debtOf(c.id), 0));
   $('sCredit').textContent = money(db.clients.reduce((s, c) => s + creditLeft(c.id), 0));
@@ -553,7 +530,7 @@ function payAll(cid) {
   let split;
   if (creditOf(cid) > 0) {
     // část pokryje kredit, zbytek doplatil – zapíše se jako platba a vše se vyrovná
-    const pay = { id: newId(), clientId: cid, date: ymd(new Date()), amount: debt, method: 'Hotově', note: 'doplatek dluhu' };
+    const pay = { id: newId(), clientId: cid, date: ymd(new Date()), amount: debt, note: 'doplatek dluhu' };
     db.payments.push(pay);
     split = pay.split = splitByMonth(settleWithCredit(cid));
   } else {
@@ -569,23 +546,25 @@ function payAll(cid) {
 // =========================================================
 // 8) FORMULÁŘ NÁVŠTĚVY
 // =========================================================
-let editVisitId = null, vPaid = true, vMethod = 'Hotově';
+let editVisitId = null, vPaid = true, vMethod = 'Hotově';   // vMethod: 'Hotově' = zaplaceno, 'Kredit' = z kreditu
 
 function setChips(wrapId, value) {
   $(wrapId).querySelectorAll('.chip').forEach(c => c.classList.toggle('sel', c.dataset.v === String(value)));
 }
 function updatePayUI() {
-  setChips('vPaid', vPaid ? '1' : '0');
-  setChips('vMethod', vMethod);
-  $('vMethodWrap').style.display = vPaid ? '' : 'none';
+  setChips('vPaid', !vPaid ? 'owe' : vMethod === 'Kredit' ? 'kredit' : 'paid');
   // kolik má klient kreditu (u upravované návštěvy z kreditu přičteme její cenu zpět)
   const cid = $('vClient').value;
   let cr = creditOf(cid);
   const ev = editVisitId && db.visits.find(v => v.id === editVisitId);
   if (ev && ev.paid && ev.method === 'Kredit' && ev.clientId === cid) cr += Number(ev.price) || 0;
-  $('vCreditHint').textContent = cr > 0 ? `Klient má kredit ${money(cr)}.` : 'Klient nemá žádný kredit.';
-  $('vCreditHint').style.color = vMethod === 'Kredit' && cr < (Number($('vPrice').value) || 0) ? 'var(--danger)' : '';
-  if (vMethod === 'Kredit' && cr < (Number($('vPrice').value) || 0)) $('vCreditHint').textContent += ' Nestačí na tuto cenu!';
+  const malo = vPaid && vMethod === 'Kredit' && cr < (Number($('vPrice').value) || 0);
+  $('vCreditHint').textContent = (cr > 0 ? `Klient má kredit ${money(cr)}.` : 'Klient nemá žádný kredit.') + (malo ? ' Nestačí na tuto cenu!' : '');
+  $('vCreditHint').style.color = malo ? 'var(--danger)' : '';
+  // „Z kreditu“ jen když klient nějaký kredit má
+  const bez = cr <= 0 && vMethod !== 'Kredit';
+  $('vPaid').querySelector('[data-v=kredit]').style.display = bez ? 'none' : '';
+  $('vCreditHint').style.display = bez ? 'none' : '';
 }
 // výchozí platba nové návštěvy: když má klient dost kreditu, platí se z kreditu
 function defaultPay() {
@@ -593,14 +572,17 @@ function defaultPay() {
   vPaid = true; vMethod = pr > 0 && creditOf(cid) >= pr ? 'Kredit' : 'Hotově';
 }
 $('vPrice').addEventListener('input', () => updatePayUI());
-$('vPaid').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; vPaid = b.dataset.v === '1'; updatePayUI(); });
-$('vMethod').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; vMethod = b.dataset.v; updatePayUI(); });
+$('vPaid').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  vPaid = b.dataset.v !== 'owe'; vMethod = b.dataset.v === 'kredit' ? 'Kredit' : 'Hotově';
+  updatePayUI();
+});
 
 // při výběru klienta předvyplnit jeho běžnou cenu a dobu
 $('vClient').addEventListener('change', () => {
   if (editVisitId) return;
   const c = client($('vClient').value);
-  if (c) { $('vPrice').value = c.price || ''; $('vDuration').value = c.duration || ''; }
+  if (c) { $('vPrice').value = c.price || ''; }
   defaultPay(); updatePayUI();
 });
 
@@ -618,10 +600,9 @@ function openVisitForm(id = null, presetClient = null) {
     $('visitTitle').textContent = 'Upravit návštěvu';
     if (!client(v.clientId)) $('vClient').insertAdjacentHTML('afterbegin', `<option value="${v.clientId}">(smazaný klient)</option>`);
     $('vClient').value = v.clientId;
-    $('vDate').value = v.date; $('vTime').value = v.time || '';
-    $('vDuration').value = v.duration ?? ''; $('vPrice').value = v.price ?? '';
+    $('vDate').value = v.date; $('vPrice').value = v.price ?? '';
     $('vNote').value = v.note || '';
-    vPaid = !!v.paid; vMethod = v.method || 'Hotově';
+    vPaid = !!v.paid; vMethod = v.method === 'Kredit' ? 'Kredit' : 'Hotově';
     $('vDelete').style.display = '';
   } else {
     const now = new Date();
@@ -631,8 +612,7 @@ function openVisitForm(id = null, presetClient = null) {
     $('vClient').value = presetClient || (client(lastClient) ? lastClient : sorted[0].id);
     const c = client($('vClient').value);
     $('vDate').value = ymd(now);
-    $('vTime').value = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
-    $('vDuration').value = c?.duration || 60; $('vPrice').value = c?.price || '';
+    $('vPrice').value = c?.price || '';
     $('vNote').value = '';
     defaultPay();
     $('vDelete').style.display = 'none';
@@ -648,8 +628,8 @@ $('vSave').addEventListener('click', () => {
   const data = {
     clientId: $('vClient').value,
     date: $('vDate').value,
-    time: $('vTime').value,
-    duration: Number($('vDuration').value) || 0,
+    // čas se neukazuje, slouží jen k seřazení návštěv v rámci dne
+    time: (editVisitId && db.visits.find(v => v.id === editVisitId)?.time) || `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`,
     price: Number($('vPrice').value) || 0,
     paid: vPaid,
     method: vPaid ? vMethod : '',
@@ -677,15 +657,14 @@ function openClientForm(id = null) {
   const c = id ? client(id) : {};
   $('clientTitle').textContent = id ? 'Upravit klienta' : 'Nový klient';
   $('cName').value = c.name || ''; $('cPhone').value = c.phone || '';
-  $('cPrice').value = c.price ?? ''; $('cDuration').value = c.duration ?? 60;
+  $('cPrice').value = c.price ?? '';
   $('cNote').value = c.note || '';
   openSheet('sheetClient');
 }
 $('cSave').addEventListener('click', () => {
   const name = $('cName').value.trim();
   if (!name) { toast('Vyplň jméno', true); return; }
-  const data = { name, phone: $('cPhone').value.trim(), price: Number($('cPrice').value) || 0,
-    duration: Number($('cDuration').value) || 0, note: $('cNote').value.trim() };
+  const data = { name, phone: $('cPhone').value.trim(), price: Number($('cPrice').value) || 0, note: $('cNote').value.trim() };
   if (editClientId) Object.assign(client(editClientId), data);
   else db.clients.push({ id: newId(), ...data });
   save(); closeSheets(); renderAll(); toast('Klient uložen');
@@ -702,16 +681,14 @@ function renderDetail() {
   const debt = debtOf(c.id), credit = creditLeft(c.id);
   const ps = [...db.payments.filter(p => p.clientId === c.id)].sort((a, b) => b.date.localeCompare(a.date));
   const paidSum = sumPrice(vs.filter(v => v.paid && v.method !== 'Kredit')) + ps.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-  const minutes = vs.reduce((s, v) => s + (Number(v.duration) || 0), 0);
   $('dName').textContent = c.name;
-  $('dInfo').innerHTML = [c.phone && '📞 ' + esc(c.phone), c.price && 'běžně ' + money(c.price) + ' / ' + dur(c.duration), c.note && esc(c.note)]
+  $('dInfo').innerHTML = [c.phone && '📞 ' + esc(c.phone), c.price && 'běžná cena ' + money(c.price), c.note && esc(c.note)]
     .filter(Boolean).join('<br>') || 'Bez dalších údajů';
   $('dStats').innerHTML = `
     <div><b>${vs.length}</b><small>návštěv</small></div>
-    <div><b>${dur(minutes)}</b><small>celkem</small></div>
     ${credit ? `<div class="green"><b>+${money(credit)}</b><small>kredit</small></div>`
              : `<div class="${debt ? 'red' : ''}"><b>${money(debt)}</b><small>dluží</small></div>`}
-    <div style="grid-column:span 3"><b>${money(paidSum)}</b><small>zaplaceno celkem</small></div>`;
+    <div><b>${money(paidSum)}</b><small>zaplaceno celkem</small></div>`;
   $('dCall').style.display = c.phone ? '' : 'none';
   $('dCall').href = 'tel:' + (c.phone || '').replace(/\s+/g, '');
   $('dPayAll').style.display = debt ? '' : 'none';
@@ -720,7 +697,7 @@ function renderDetail() {
   $('dPayTitle').style.display = ps.length ? '' : 'none';
   $('dPayments').innerHTML = ps.map(p => `<div class="item" data-payment="${p.id}">
       <div class="main"><div class="t1">${fmtDate(p.date)}</div>
-        <div class="t2">${esc(p.method || '')}${p.note ? ' · ' + esc(p.note) : ''}</div>
+        ${p.note ? `<div class="t2">${esc(p.note)}</div>` : ''}
         ${p.split && Object.keys(p.split).length ? `<div class="t2" style="color:var(--ok);white-space:normal">${esc(splitText(p.split, (Number(p.amount) || 0) - Object.values(p.split).reduce((a, b) => a + b, 0)))}</div>` : ''}</div>
       <div class="right"><div class="credit-amt">+${money(p.amount)}</div></div>
     </div>`).join('');
@@ -729,20 +706,17 @@ function renderDetail() {
 // =========================================================
 // 10b) PLATBA PŘEDEM / PŘEPLATEK
 // =========================================================
-let pMethod = 'Hotově';
-$('pMethod').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; pMethod = b.dataset.v; setChips('pMethod', pMethod); });
 $('dPayment').addEventListener('click', () => {
   const c = client(detailId), debt = debtOf(detailId), cr = creditLeft(detailId);
   $('pInfo').textContent = c.name + (debt ? ` – teď dluží ${money(debt)}.` : cr ? ` – teď má kredit ${money(cr)}.` : ' – nic nedluží.');
   $('pAmount').value = debt || ''; $('pDate').value = ymd(new Date()); $('pNote').value = '';
-  pMethod = 'Hotově'; setChips('pMethod', pMethod);
   openSheet('sheetPayment');
 });
 $('pBack').addEventListener('click', () => { openSheet('sheetDetail'); renderDetail(); });
 $('pSave').addEventListener('click', () => {
   const amount = Number($('pAmount').value) || 0;
   if (amount <= 0) { toast('Zadej částku', true); return; }
-  const pay = { id: newId(), clientId: detailId, date: $('pDate').value || ymd(new Date()), amount, method: pMethod, note: $('pNote').value.trim() };
+  const pay = { id: newId(), clientId: detailId, date: $('pDate').value || ymd(new Date()), amount, note: $('pNote').value.trim() };
   db.payments.push(pay);
   pay.split = splitByMonth(settleWithCredit(detailId));
   const used = Object.values(pay.split).reduce((a, b) => a + b, 0);
@@ -787,11 +761,11 @@ $('btnExport').addEventListener('click', () => {
 });
 $('btnCsv').addEventListener('click', () => {
   const q = s => '"' + String(s ?? '').replace(/"/g, '""') + '"';
-  const rows = [['Klient','Datum','Čas','Doba (min)','Cena (Kč)','Zaplaceno','Způsob platby','Poznámka']];
-  sortVisits(db.visits).reverse().forEach(v => rows.push([clientName(v.clientId), v.date, v.time, v.duration, v.price, v.paid ? 'ano' : 'ne', v.method, v.note]));
+  const rows = [['Klient','Datum','Cena (Kč)','Zaplaceno','Poznámka']];
+  sortVisits(db.visits).reverse().forEach(v => rows.push([clientName(v.clientId), v.date, v.price, v.paid ? (v.method === 'Kredit' ? 'z kreditu' : 'ano') : 'ne', v.note]));
   if (db.payments.length) {
-    rows.push([], ['Klient','Datum','','','Platba předem (Kč)','','Způsob platby','Poznámka']);
-    [...db.payments].sort((a, b) => a.date.localeCompare(b.date)).forEach(p => rows.push([clientName(p.clientId), p.date, '', '', p.amount, '', p.method, p.note]));
+    rows.push([], ['Klient','Datum','Přijatá platba (Kč)','','Poznámka']);
+    [...db.payments].sort((a, b) => a.date.localeCompare(b.date)).forEach(p => rows.push([clientName(p.clientId), p.date, p.amount, '', p.note]));
   }
   // středník + BOM, aby to české Excel otevřel správně
   download(`fitko-navstevy-${ymd(new Date())}.csv`, '\uFEFF' + rows.map(r => r.map(q).join(';')).join('\r\n'), 'text/csv');
