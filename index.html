@@ -111,14 +111,15 @@
   .detail-stats .red b { color:var(--danger); }
 
   .toast { position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 14px); transform:translateX(-50%) translateY(-160%);
-    background:var(--ok); color:#0f1115; font-weight:700; padding:12px 20px; border-radius:14px; transition:transform .25s; z-index:30; }
+    background:var(--ok); color:#0f1115; font-weight:700; padding:12px 20px; border-radius:14px; transition:transform .25s; z-index:30;
+    white-space:pre-line; text-align:center; width:max-content; max-width:92vw; }
   .toast.show { transform:translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <h1>💪 Fitko <span>evidence</span> <small style="font-size:12px;color:#888;font-weight:600">v2.2</small></h1>
+    <h1>💪 Fitko <span>evidence</span> <small style="font-size:12px;color:#888;font-weight:600">v2.3</small></h1>
     <button class="icon-btn" id="btnSettings" aria-label="Nastavení">⚙️</button>
   </header>
 
@@ -235,7 +236,7 @@
   <button class="btn primary" id="dAddVisit">+ Návštěva pro tohoto klienta</button>
   <div class="sec-title">Historie návštěv</div>
   <div id="dHistory"></div>
-  <div class="sec-title" id="dPayTitle">Přijaté platby předem</div>
+  <div class="sec-title" id="dPayTitle">Přijaté platby</div>
   <div id="dPayments"></div>
   <button class="btn ghost" id="dEdit">✏️ Upravit klienta</button>
   <button class="btn danger" id="dDelete">Smazat klienta</button>
@@ -335,10 +336,27 @@ const creditLeft = cid => Math.max(0, balanceOf(cid));
 // Kredit použije na nezaplacené návštěvy (od nejstarší), dokud stačí
 function settleWithCredit(cid) {
   let credit = creditOf(cid);
+  const done = [];
   sortVisits(db.visits.filter(v => v.clientId === cid && !v.paid)).reverse().forEach(v => {
     const pr = Number(v.price) || 0;
-    if (credit >= pr) { v.paid = true; v.method = 'Kredit'; credit -= pr; }
+    if (credit >= pr) { v.paid = true; v.method = 'Kredit'; credit -= pr; done.push(v); }
   });
+  return done;
+}
+// Rozdělí zaplacené návštěvy po měsících: { '2026-11': 300, '2026-12': 700 }
+function splitByMonth(visits) {
+  const m = {};
+  visits.forEach(v => { const k = v.date.slice(0, 7); m[k] = (m[k] || 0) + (Number(v.price) || 0); });
+  return m;
+}
+// Text typu „300 Kč → listopad 2026, 700 Kč → prosinec 2026“
+function splitText(split, rest, sep = ', ') {
+  const parts = Object.keys(split || {}).sort().map(k => {
+    const [y, mo] = k.split('-').map(Number);
+    return `${money(split[k])} → ${MONTHS[mo - 1]} ${y}`;
+  });
+  if (rest > 0) parts.push(`${money(rest)} → kredit`);
+  return parts.join(sep);
 }
 const sortVisits = arr => [...arr].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
 
@@ -532,14 +550,20 @@ function payAll(cid) {
   const debt = debtOf(cid);
   if (!debt) return;
   if (!confirm(`${clientName(cid)} zaplatil(a) celý dluh ${money(debt)}?`)) return;
+  let split;
   if (creditOf(cid) > 0) {
     // část pokryje kredit, zbytek doplatil – zapíše se jako platba a vše se vyrovná
-    db.payments.push({ id: newId(), clientId: cid, date: ymd(new Date()), amount: debt, method: 'Hotově', note: 'doplatek dluhu' });
-    settleWithCredit(cid);
+    const pay = { id: newId(), clientId: cid, date: ymd(new Date()), amount: debt, method: 'Hotově', note: 'doplatek dluhu' };
+    db.payments.push(pay);
+    split = pay.split = splitByMonth(settleWithCredit(cid));
   } else {
-    db.visits.forEach(v => { if (v.clientId === cid && !v.paid) { v.paid = true; v.method = 'Hotově'; } });
+    const done = db.visits.filter(v => v.clientId === cid && !v.paid);
+    done.forEach(v => { v.paid = true; v.method = 'Hotově'; });
+    split = splitByMonth(done);
   }
-  save(); renderAll(); toast('Dluh vyrovnán ✓'); nabidniZalohuFitka('Dluh vyrovnán.');
+  save(); renderAll();
+  toast('Dluh vyrovnán ✓\n' + splitText(split, 0, '\n'), false, 5000);
+  nabidniZalohuFitka('Dluh vyrovnán.');
 }
 
 // =========================================================
@@ -696,7 +720,8 @@ function renderDetail() {
   $('dPayTitle').style.display = ps.length ? '' : 'none';
   $('dPayments').innerHTML = ps.map(p => `<div class="item" data-payment="${p.id}">
       <div class="main"><div class="t1">${fmtDate(p.date)}</div>
-        <div class="t2">${esc(p.method || '')}${p.note ? ' · ' + esc(p.note) : ''}</div></div>
+        <div class="t2">${esc(p.method || '')}${p.note ? ' · ' + esc(p.note) : ''}</div>
+        ${p.split && Object.keys(p.split).length ? `<div class="t2" style="color:var(--ok);white-space:normal">${esc(splitText(p.split, (Number(p.amount) || 0) - Object.values(p.split).reduce((a, b) => a + b, 0)))}</div>` : ''}</div>
       <div class="right"><div class="credit-amt">+${money(p.amount)}</div></div>
     </div>`).join('');
 }
@@ -717,11 +742,14 @@ $('pBack').addEventListener('click', () => { openSheet('sheetDetail'); renderDet
 $('pSave').addEventListener('click', () => {
   const amount = Number($('pAmount').value) || 0;
   if (amount <= 0) { toast('Zadej částku', true); return; }
-  db.payments.push({ id: newId(), clientId: detailId, date: $('pDate').value || ymd(new Date()), amount, method: pMethod, note: $('pNote').value.trim() });
-  settleWithCredit(detailId);
+  const pay = { id: newId(), clientId: detailId, date: $('pDate').value || ymd(new Date()), amount, method: pMethod, note: $('pNote').value.trim() };
+  db.payments.push(pay);
+  pay.split = splitByMonth(settleWithCredit(detailId));
+  const used = Object.values(pay.split).reduce((a, b) => a + b, 0);
   save(); renderAll(); openSheet('sheetDetail'); renderDetail();
   const cr = creditLeft(detailId), debt = debtOf(detailId);
-  toast(cr ? `Uloženo – kredit ${money(cr)}` : debt ? `Uloženo – ještě dluží ${money(debt)}` : 'Uloženo – vyrovnáno ✓');
+  const kam = splitText(pay.split, Math.max(0, amount - used), '\n');
+  toast((cr ? `Uloženo – kredit ${money(cr)}` : debt ? `Uloženo – ještě dluží ${money(debt)}` : 'Uloženo – vyrovnáno ✓') + (kam ? '\n' + kam : ''), false, 5000);
   nabidniZalohuFitka('Platba uložena.');
 });
 function deletePayment(id) {
@@ -800,14 +828,14 @@ $('btnClear').addEventListener('click', () => {
 // 12) OZNÁMENÍ (toast)
 // =========================================================
 let toastTimer;
-function toast(msg, err) {
+function toast(msg, err, ms = 2200) {
   const t = $('toast');
   t.textContent = msg;
   t.style.background = err ? 'var(--danger)' : 'var(--ok)';
   t.style.color = err ? '#fff' : '#0f1115';
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  toastTimer = setTimeout(() => t.classList.remove('show'), ms);
 }
 
 renderAll();
