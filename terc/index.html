@@ -280,7 +280,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky – počítadlo <span class="ver">v1.45</span></h1>
+  <h1>🎯 Šipky – počítadlo <span class="ver">v1.46</span></h1>
   <div id="cisloKola"></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲ Restart</button>
@@ -447,7 +447,7 @@
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.45';
+const VERZE = '1.46';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1281,6 +1281,7 @@ function kolaHTML() {
     if (popis === null) { html += '<tr class="oddil"><td colspan="' + (H.length + 1) + '">' + esc(hodnoty) + '</td></tr>'; continue; }
     html += '<tr class="st"><td class="c">' + esc(popis) + '</td>' + hodnoty.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>';
   }
+  if (stav.typ === 'trenink' && stav.trenink === 'kolem') return html + kolemRadky(H) + '</table>';
   if (pocet) html += '<tr class="predel"><td colspan="' + (H.length + 1) + '"></td></tr>';
   for (let r = od; r < pocet; r++) {
     html += '<tr' + (r === pocet - 1 ? ' class="ted"' : '') + '><td class="c">' + (r + 1) + '.</td>';
@@ -1328,6 +1329,24 @@ function kolaHTML() {
     html += '</tr>';
   }
   return html + '</table>';
+}
+
+// Kolem dokola: místo kol řádek pro každý cíl = kolik šipek bylo potřeba, než padl zásah
+function kolemRadky(H) {
+  const n = Math.max(0, ...H.map(h => h.t.zaznam.length + (h.t.hotovo ? 0 : 1)));
+  const od = Math.max(0, n - 15);
+  let html = n ? '<tr class="predel"><td colspan="' + (H.length + 1) + '"></td></tr>' : '';
+  for (let r = od; r < n; r++) {
+    html += '<tr' + (r === n - 1 ? ' class="ted"' : '') + '><td class="c">' + esc(cilText('kolem', CILE_KOLEM[r], H[0].t)) + '</td>';
+    H.forEach(h => {
+      const t = h.t;
+      if (r < t.zaznam.length) html += '<td class="' + (t.zaznam[r] <= 3 ? 'top' : '') + '">' + t.zaznam[r] + '<small>šip.</small></td>';
+      else if (r === t.zaznam.length && !t.hotovo) html += '<td class="ziv">' + (t.naCil || '·') + '<small>…</small></td>';
+      else html += '<td></td>';
+    });
+    html += '</tr>';
+  }
+  return html;
 }
 
 function kresliStatistiku() {
