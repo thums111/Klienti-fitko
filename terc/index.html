@@ -280,7 +280,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky – počítadlo <span class="ver">v1.47</span></h1>
+  <h1>🎯 Šipky – počítadlo <span class="ver">v1.48</span></h1>
   <div id="cisloKola"></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲ Restart</button>
@@ -447,7 +447,7 @@
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.47';
+const VERZE = '1.48';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1692,8 +1692,8 @@ const TRENINKY = {
 const CAST_TXT = ['kterákoli část', 'jen single', 'jen double', 'jen triple'];
 function popisKolem() {
   const c = nast.kolemCast || 0;
-  return '1 → 2 → … → 20 → střed. Platí ' + (c ? CAST_TXT[c] : 'jakákoli část čísla (single, double i triple)') +
-         '. Střed se počítá celý: 25 = 1, Bull 50 = 2, potřebuješ 2. Cíl se posune, až ho trefíš. Počítá šipky – čím méně, tím líp. Rekord se vede zvlášť pro každou volbu.';
+  return '1 → 2 → … → 20 → Bull. Platí ' + (c ? CAST_TXT[c] : 'jakákoli část čísla (single, double i triple)') +
+         '. Na konci platí jen Bull (50), 25 se nepočítá. Cíl se posune, až ho trefíš. Počítá šipky – čím méně, tím líp. Rekord se vede zvlášť pro každou volbu.';
 }
 // Tři cíle: každá šipka v kole má svůj cíl
 function triNazev(n) { return n === 25 ? 'střed' : String(n); }
@@ -1779,7 +1779,7 @@ function popisZavreni() {
 function jeCilovy(id) { return id === 'doubly' || id === 'kolem' || id === 'nahodne'; }
 function cilHrace(t) { return (t.poradi || CILE_KOLEM)[t.idx]; }
 // část čísla, která platí u Kolem dokola (0 = kterákoli); bull nemá triple → Bull 50
-function kolemM(t, c) { return c === 25 ? 0 : (t.cast || 0); }   // střed vždy celý: 25 = 1, Bull = 2, potřeba 2
+function kolemM(t, c) { return c === 25 ? 2 : (t.cast || 0); }   // střed: platí jen Bull (50)
 function zamichej(pole) {
   const a = pole.slice();
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -1846,11 +1846,6 @@ function hodTrenink(s) {
     t.naCil++;
     const cm = kolemM(t, c);   // u Kolem dokola volitelná část (0 = kterákoli)
     let zasah = id === 'doubly' ? (s.n === c && s.m === 2) : cm ? (s.n === c && s.m === cm) : (s.n === c && s.m >= 1);
-    if (id === 'kolem' && c === 25) {               // střed: 25 = 1, Bull = 2, hotovo při 2
-      if (s.n === 25) t.stred = (t.stred || 0) + s.m;
-      zasah = (t.stred || 0) >= 2;
-      if (s.n === 25 && !zasah) stav.trInfo = '25 – na střed chybí ještě 1';
-    }
     s.z = zasah ? 1 : 0;
     if (zasah) {
       t.zaznam.push(t.naCil);
@@ -1935,7 +1930,7 @@ function trDalsiHrac() {
 // ---------- texty ----------
 function cilText(id, n, t) {
   const m = id === 'doubly' ? 2 : id === 'kolem' && t ? kolemM(t, n) : 0;
-  if (n === 25) return m === 0 ? 'střed' : m === 1 ? '25' : 'Bull';
+  if (n === 25) return m === 1 ? '25' : 'Bull';
   return (m === 3 ? 'T' : m === 2 ? 'D' : '') + n;
 }
 
