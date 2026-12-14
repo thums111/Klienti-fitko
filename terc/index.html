@@ -280,7 +280,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky – počítadlo <span class="ver">v1.49</span></h1>
+  <h1>🎯 Šipky – počítadlo <span class="ver">v1.50</span></h1>
   <div id="cisloKola"></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲ Restart</button>
@@ -460,7 +460,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.49';
+const VERZE = '1.50';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -712,6 +712,7 @@ function kresliNastaveni() {
   el('pocetSeznam').textContent = nast.seznam.length;
 
   el('bStart').disabled = nast.jmena.length === 0;
+  if (!nast.jmena.length) el('bStart').textContent = '👇 Nejdřív přidej hráče (dole v „Hrají“)';
   el('bPokracovat').style.display = (stav && !stav.konec) ? 'block' : 'none';
 }
 
