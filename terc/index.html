@@ -67,6 +67,11 @@
   #bilance th { color:var(--muted); font-weight:normal; border-top:0; }
   #bilance button.sm { padding:.1em .45em; font-size:.85em; }
   #bilance .zaloha { display:flex; gap:.5em; flex-wrap:wrap; margin-top:.6em; }
+  .mrz { display:grid; gap:.35em; margin:.3em 0 .7em; line-height:1.2; }
+  .mrz button { padding:.55em .3em; font-size:1em; }
+  .mrz button.vybrano { background:var(--acc); color:#1a1300; font-weight:bold; }
+  .mrz button.siroke { grid-column:1 / -1; }
+  .mrz .prazdne { grid-column:1 / -1; }
   #cilMrizka { display:grid; grid-template-columns:repeat(7, 1fr); gap:.35em; margin-top:.4em; line-height:1.2; }
   #cilMrizka button { padding:.55em 0; font-size:1.05em; }
   #cilMrizka button.stred { grid-column:span 7; }
@@ -284,7 +289,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky – počítadlo <span class="ver">v1.51</span></h1>
+  <h1>🎯 Šipky – počítadlo <span class="ver">v1.52</span></h1>
   <div id="cisloKola"></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲ Restart</button>
@@ -332,19 +337,21 @@
     </div>
     <div id="popisHry"></div>
     <div id="cilNast" style="display:none">
-      Cíl <select id="cilCast"><option value="3">Triple</option><option value="2">Double</option><option value="1">Single</option></select>
+      <div>Cíl</div><select id="cilCast" data-m><option value="3">Triple</option><option value="2">Double</option><option value="1">Single</option></select>
       <select id="cilCislo" hidden></select>
       <div id="cilMrizka"></div>
     </div>
     <div id="kolemNast" style="display:none">
-      Platí <select id="kolemCast"><option value="0">kterákoli část čísla</option><option value="1">jen single</option><option value="2">jen double</option><option value="3">jen triple</option></select>
+      <div>Platí</div><select id="kolemCast" data-m><option value="0">kterákoli část čísla</option><option value="1">jen single</option><option value="2">jen double</option><option value="3">jen triple</option></select>
     </div>
     <div id="triNast" style="display:none">
-      Cíle: <select class="triSel"></select> · <select class="triSel"></select> · <select class="triSel"></select> (pořadí si při hře volíš sám)
+      <div>Vyber 3 cíle (ťuknutím na další nahradíš nejstarší). Pořadí si při hře volíš sám.</div>
+      <select class="triSel" hidden></select><select class="triSel" hidden></select><select class="triSel" hidden></select>
+      <div id="triMrizka" class="mrz" style="grid-template-columns:repeat(7,minmax(0,1fr))"></div>
     </div>
     <div id="zavriNast" style="display:none">
-      Číslo <select id="zavriCislo"></select>,
-      zavřít <select id="zavriKrat"><option value="1">1×</option><option value="3">3× po sobě</option><option value="5">5× po sobě</option><option value="10">10× po sobě</option></select>
+      <div>Číslo</div><select id="zavriCislo" data-m></select>
+      <div>Zavřít</div><select id="zavriKrat" data-m><option value="1">1×</option><option value="3">3× po sobě</option><option value="5">5× po sobě</option><option value="10">10× po sobě</option></select>
     </div>
     <details id="bilanceBox">
       <summary>🏆 Dlouhodobá bilance zápasů</summary>
@@ -382,7 +389,7 @@
   <div class="sekce">
     <h2>Hrají (v tomto pořadí)</h2>
     <div id="hraciSeznam"></div>
-    <select id="vyberHrace"></select>
+    <select id="vyberHrace" data-m data-bez-prazdne></select>
     <div class="novyRadek">
       <input id="novyHrac" placeholder="Nový hráč – napiš jméno…" maxlength="20">
       <button id="bNovy">+ Přidat</button>
@@ -465,7 +472,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.51';
+const VERZE = '1.52';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -507,9 +514,9 @@ function kresliBilanci() {
   const klic = x => x.hraci.slice().sort((a, b) => a.localeCompare(b, 'cs')).join(' × ');
   const dvojice = [...new Set(zap.filter(x => x.hraci.length === 2).map(klic))];
   if (!dvojice.includes(bilDvojice)) bilDvojice = dvojice[0] || '';
-  let html = 'Hra: <select id="bilHra"><option value="">všechny</option>' + hry.map(h => '<option' + (h === bilHra ? ' selected' : '') + '>' + esc(h) + '</option>').join('') + '</select> ';
+  let html = 'Hra: <select id="bilHra" data-m><option value="">všechny</option>' + hry.map(h => '<option' + (h === bilHra ? ' selected' : '') + '>' + esc(h) + '</option>').join('') + '</select> ';
   if (dvojice.length) {
-    html += ' Dvojice: <select id="bilDvojice">' + dvojice.map(d => '<option' + (d === bilDvojice ? ' selected' : '') + '>' + esc(d) + '</option>').join('') + '</select>';
+    html += 'Dvojice: <select id="bilDvojice" data-m>' + dvojice.map(d => '<option' + (d === bilDvojice ? ' selected' : '') + '>' + esc(d) + '</option>').join('') + '</select>';
     const [a, b] = bilDvojice.split(' × ');
     const zz = zap.filter(x => x.hraci.length === 2 && klic(x) === bilDvojice);
     const va = zz.filter(x => x.v === a).length, vb = zz.filter(x => x.v === b).length;
@@ -542,6 +549,7 @@ function kresliBilanci() {
     smazZapas(b.dataset.zid); kresliBilanci();
   });
   kresliZalohu(box);
+  mrizky(box);
 }
 // Záloha všech dat appky (bilance, rekordy, statistiky, hráči) do souboru a obnova
 function kresliZalohu(box) {
@@ -719,6 +727,47 @@ function kresliNastaveni() {
   el('bStart').disabled = nast.jmena.length === 0;
   if (!nast.jmena.length) el('bStart').textContent = '👇 Nejdřív přidej hráče (dole v „Hrají“)';
   el('bPokracovat').style.display = (stav && !stav.konec) ? 'block' : 'none';
+  mrizky(el('nastaveni'));
+}
+
+// Místo rozbalovacích nabídek tlačítka: každý <select data-m> se skryje a vedle něj se ukážou
+// všechny volby najednou. Ťuknutí nastaví hodnotu a spustí stejné ukládání jako dřív.
+function mrizky(root) {
+  root.querySelectorAll('select[data-m]').forEach(sel => {
+    let m = sel.nextElementSibling;
+    if (!m || !m.classList.contains('mrz')) { m = document.createElement('div'); m.className = 'mrz'; sel.after(m); }
+    sel.hidden = true;
+    m.style.display = sel.style.display === 'none' ? 'none' : '';
+    const opts = [...sel.options].filter(o => !(o.value === '' && sel.hasAttribute('data-bez-prazdne')));
+    const sl = opts.length <= 4 ? opts.length : opts.length > 12 ? 7 : 3;
+    m.style.gridTemplateColumns = 'repeat(' + Math.max(sl, 1) + ', minmax(0, 1fr))';
+    m.innerHTML = opts.length ? '' : '<div class="prazdne">Všichni ze seznamu už hrají.</div>';
+    for (const o of opts) {
+      const b = document.createElement('button');
+      b.textContent = o.textContent;
+      if (sl === 7 && o.textContent.length > 4) b.classList.add('siroke');
+      if (o.value === sel.value && !sel.hasAttribute('data-bez-prazdne')) b.classList.add('vybrano');
+      b.onclick = () => { sel.value = o.value; sel.dispatchEvent(new Event('change')); mrizky(root); };
+      m.appendChild(b);
+    }
+  });
+  // Tři cíle: jedna mřížka, vybrané jsou 3 čísla
+  const tm = root.querySelector('#triMrizka');
+  if (tm) {
+    tm.innerHTML = '';
+    [...Array.from({ length:20 }, (_, i) => 20 - i), 25].forEach(n => {
+      const b = document.createElement('button');
+      b.textContent = n === 25 ? 'Střed (25/Bull)' : n;
+      if (n === 25) b.classList.add('siroke');
+      if (nast.tri.includes(n)) b.classList.add('vybrano');
+      b.onclick = () => {
+        if (nast.tri.includes(n)) return;
+        nast.tri = nast.tri.slice(1).concat(n);        // nejstarší výběr vypadne
+        uloz(KLIC_NAST, nast); kresliNastaveni();
+      };
+      tm.appendChild(b);
+    });
+  }
 }
 
 function ulozNast() { uloz(KLIC_NAST, nast); kresliNastaveni(); }
