@@ -280,7 +280,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky – počítadlo <span class="ver">v1.48</span></h1>
+  <h1>🎯 Šipky – počítadlo <span class="ver">v1.49</span></h1>
   <div id="cisloKola"></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲ Restart</button>
@@ -444,10 +444,23 @@
 </div>
 
 <script>
+// Kdyby appka narazila na chybu, ukáže ji dole na obrazovce (stačí poslat fotku) místo tichého zaseknutí
+window.addEventListener('error', e => ukazChybu(e.message + ' (ř. ' + e.lineno + ':' + e.colno + ')'));
+function ukazChybu(txt) {
+  let b = document.getElementById('chybaBar');
+  if (!b) {
+    b = document.createElement('div');
+    b.id = 'chybaBar';
+    b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#b00020;color:#fff;padding:.7em 1em;font:14px/1.4 sans-serif';
+    b.onclick = () => b.remove();
+    document.body.appendChild(b);
+  }
+  b.textContent = '⚠ Chyba v appce (v' + (typeof VERZE !== 'undefined' ? VERZE : '?') + '): ' + txt + ' – ťukni pro zavření';
+}
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.48';
+const VERZE = '1.49';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -771,7 +784,11 @@ function ulozZavri() {
 el('zavriCislo').onchange = ulozZavri;
 el('zavriKrat').onchange = ulozZavri;
 
-el('bStart').onclick = () => { novaHra(true); };
+el('bStart').onclick = () => {
+  if (!nast.jmena || !nast.jmena.length) { alert('Nejdřív zaškrtni aspoň jednoho hráče.'); return; }
+  try { novaHra(true); }
+  catch (e) { ukazChybu(e.message + ' | ' + String(e.stack || '').split('\n').slice(1, 3).join(' ')); }
+};
 el('bPokracovat').onclick = () => ukazObrazovku('hra');
 el('bMenu').onclick = () => { kresliNastaveni(); ukazObrazovku('nastaveni'); };
 
