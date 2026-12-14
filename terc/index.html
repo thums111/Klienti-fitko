@@ -67,6 +67,10 @@
   #bilance th { color:var(--muted); font-weight:normal; border-top:0; }
   #bilance button.sm { padding:.1em .45em; font-size:.85em; }
   #bilance .zaloha { display:flex; gap:.5em; flex-wrap:wrap; margin-top:.6em; }
+  #cilMrizka { display:grid; grid-template-columns:repeat(7, 1fr); gap:.35em; margin-top:.4em; line-height:1.2; }
+  #cilMrizka button { padding:.55em 0; font-size:1.05em; }
+  #cilMrizka button.stred { grid-column:span 7; }
+  #cilMrizka button.vybrano { background:var(--acc); color:#1a1300; font-weight:bold; }
   #zavriNast, #cilNast, #kolemNast, #triNast { margin-top:.6em; color:var(--muted); line-height:2.4; }
   #zavriNast select, #cilNast select, #kolemNast select, #triNast select { font:inherit; padding:.35em; border-radius:8px; border:1px solid #3a4652; background:#0c1014; color:var(--text); }
   #zavNast input, #zavNast select { font:inherit; width:4.5em; text-align:center; padding:.35em; border-radius:8px;
@@ -280,7 +284,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky – počítadlo <span class="ver">v1.50</span></h1>
+  <h1>🎯 Šipky – počítadlo <span class="ver">v1.51</span></h1>
   <div id="cisloKola"></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲ Restart</button>
@@ -329,7 +333,8 @@
     <div id="popisHry"></div>
     <div id="cilNast" style="display:none">
       Cíl <select id="cilCast"><option value="3">Triple</option><option value="2">Double</option><option value="1">Single</option></select>
-      <select id="cilCislo"></select>
+      <select id="cilCislo" hidden></select>
+      <div id="cilMrizka"></div>
     </div>
     <div id="kolemNast" style="display:none">
       Platí <select id="kolemCast"><option value="0">kterákoli část čísla</option><option value="1">jen single</option><option value="2">jen double</option><option value="3">jen triple</option></select>
@@ -460,7 +465,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.50';
+const VERZE = '1.51';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -752,6 +757,17 @@ function kresliCilVolby() {
   el('cilCast').value = String(c.m || 3);
   el('cilCast').style.display = c.n === 25 ? 'none' : '';      // u středu se část nevolí
   sel.value = String(c.n);
+  // všechna čísla najednou jako tlačítka – bez rolování v rozbalovací nabídce
+  const mr = el('cilMrizka');
+  mr.innerHTML = '';
+  [...Array.from({ length:20 }, (_, i) => 20 - i), 25].forEach(n => {
+    const b = document.createElement('button');
+    b.textContent = n === 25 ? 'Střed (25 = 1, Bull = 2)' : n;
+    if (n === 25) b.className = 'stred';
+    b.classList.toggle('vybrano', n === c.n);
+    b.onclick = () => { sel.value = String(n); ulozCil(); };
+    mr.appendChild(b);
+  });
 }
 function ulozCil() {
   let n = Number(el('cilCislo').value), m = Number(el('cilCast').value);
