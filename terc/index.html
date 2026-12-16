@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="icon" type="image/png" href="favicon.png?v=1">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
-<title>Šipky – počítadlo</title>
+<title>Šipky</title>
 <style>
   :root {
     --bg:#101418; --panel:#1a2027; --panel2:#222a33; --text:#eef2f5; --muted:#8a96a3;
@@ -39,6 +39,9 @@
   #radioStav { min-width:8em; white-space:nowrap; }
   #radioHlasitost { width:8em; accent-color:#c8302c; }
   header button { padding:.4em .7em; }
+  #bRestart, #bUkoncit, #bZpet, #bRadio, #bCela, #bMenu { min-width:2.4em; padding:.3em .5em; font-size:1.05em; }
+  /* hodnota poslední šipky nad terčem (T20 = 60) */
+  #hodnota { font-size:2.6em; font-weight:800; color:var(--acc); line-height:1; height:1em; text-align:center; font-variant-numeric:tabular-nums; }
 
   .obrazovka { display:none; }
   .obrazovka.vidit { display:block; }
@@ -289,15 +292,15 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky – počítadlo <span class="ver">v1.52</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.53</span></h1>
   <div id="cisloKola"></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
-  <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲ Restart</button>
-  <button id="bUkoncit" style="display:none" title="Ukončit trénink teď (výsledek se nezapočítá do rekordů)">🏁 Konec</button>
-  <button id="bZpet" title="Vrátit poslední krok">↶ Zpět</button>
+  <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
+  <button id="bUkoncit" style="display:none" title="Ukončit trénink teď (výsledek se nezapočítá do rekordů)">🏁</button>
+  <button id="bZpet" title="Vrátit poslední krok">↶</button>
   <button id="bRadio" title="Rádio Evropa 2 (klávesa R)">📻</button>
   <button id="bCela" title="Celá obrazovka (klávesa F)">⛶</button>
-  <button id="bMenu" title="Nastavení hry">☰ Menu</button>
+  <button id="bMenu" title="Nastavení hry">☰</button>
   <!-- Rádio: malý panel pod hlavičkou -->
   <div id="radioPanel" hidden>
     <button id="radioPlay">▶</button>
@@ -413,6 +416,7 @@
 
   <!-- uprostřed: terč (pořád vidět) -->
   <div id="stred">
+    <div id="hodnota"></div>
     <div id="tercBox"><svg id="terc" viewBox="-228 -228 456 456" aria-label="Terč"></svg></div>
   </div>
 
@@ -472,7 +476,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.52';
+const VERZE = '1.53';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -2312,14 +2316,10 @@ function prekresli() {
   const sipkyText = stav.konec ? '' : zbyva === 0 ? ' · hotovo' : zbyva === 1 ? ' · 1 šipka' : ' · ' + zbyva + ' šipky';
   const x01 = stav.typ === 'x01', tren = stav.typ === 'trenink';
   el('bUkoncit').style.display = (tren && !stav.konec && el('hra').classList.contains('vidit')) ? 'inline-block' : 'none';
-  if (tren) {
-    const t = stav.hraci[stav.tah].t, max = limitKol();
-    el('cisloKola').textContent = TRENINKY[stav.trenink].kratce + ' · Kolo ' + (max ? Math.min(t.kola + 1, max) : t.kola + 1) + sipkyText;
-  } else {
-    const lim = limitKol();
-    el('cisloKola').textContent = stav.rozhoz && !stav.konec ? 'Leg ' + (stav.cisloLegu || 1) + ' · 🎯 Rozhoz na střed'
-      : 'Leg ' + (stav.cisloLegu || 1) + ' · Kolo ' + Math.min(stav.cisloKola || 1, lim || 9999) + (lim ? '/' + lim : '') + sipkyText;
-  }
+  // v hlavičce už jen rozhoz; nad terčem hodnota poslední šipky v čísle (T20 = 60)
+  el('cisloKola').textContent = !tren && stav.rozhoz && !stav.konec ? '🎯 Rozhoz na střed' : '';
+  const posl = stav.kolo[stav.kolo.length - 1];
+  el('hodnota').textContent = posl && !stav.konec ? String(posl.b || 0) : '';
 
   // levý sloupec
   if (x01) kresliTabuliX01(); else if (tren) kresliTrenink(); else kresliKriket();
