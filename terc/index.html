@@ -43,6 +43,14 @@
   /* šipky kola v hlavičce uprostřed – hodnota v číslech (T20 = 60) */
   #stredHlavicky { flex:1; min-width:0; display:flex; align-items:center; justify-content:center; gap:.8em; }
   header #kolo { width:min(20em, 100%); }
+  /* na šířku: přesně uprostřed obrazovky = nad středem terče (2. šipka nad dvacítkou) */
+  @media (orientation: landscape) {
+    #stredHlavicky { position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); width:min(20em, 34vw); flex:none; pointer-events:none; }
+    #stredHlavicky > * { pointer-events:auto; }
+    header #kolo { width:100%; }
+    #cisloKola { position:absolute; left:100%; margin-left:.8em; white-space:nowrap; }
+    header h1 { margin-right:auto; }               /* tlačítka zůstanou vpravo */
+  }
   header .sipka { font-size:1.35em; padding:.15em .1em; color:var(--acc); font-variant-numeric:tabular-nums; }
   header .sipka.prazdna { color:#4a5562; font-size:1.1em; }
 
@@ -296,7 +304,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.54</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.55</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -478,7 +486,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.54';
+const VERZE = '1.55';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
