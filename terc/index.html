@@ -25,7 +25,7 @@
   header { display:flex; align-items:center; gap:.6em; padding:.35em .7em; background:var(--panel); }
   header { position:relative; }
   header h1 { font-size:1.1em; margin:0; flex:none; white-space:nowrap; }
-  #cisloKola { flex:1; min-width:0; text-align:center; font-size:1.35em; font-weight:800;
+  #cisloKola { flex:none; min-width:0; text-align:center; font-size:1.35em; font-weight:800;
                color:var(--acc); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
   .ver { font-size:.7em; color:var(--muted); font-weight:normal; }
 
@@ -40,8 +40,11 @@
   #radioHlasitost { width:8em; accent-color:#c8302c; }
   header button { padding:.4em .7em; }
   #bRestart, #bUkoncit, #bZpet, #bRadio, #bCela, #bMenu { min-width:2.4em; padding:.3em .5em; font-size:1.05em; }
-  /* hodnota poslední šipky nad terčem (T20 = 60) */
-  #hodnota { font-size:2.6em; font-weight:800; color:var(--acc); line-height:1; height:1em; text-align:center; font-variant-numeric:tabular-nums; }
+  /* šipky kola v hlavičce uprostřed – hodnota v číslech (T20 = 60) */
+  #stredHlavicky { flex:1; min-width:0; display:flex; align-items:center; justify-content:center; gap:.8em; }
+  header #kolo { width:min(20em, 100%); }
+  header .sipka { font-size:1.35em; padding:.15em .1em; color:var(--acc); font-variant-numeric:tabular-nums; }
+  header .sipka.prazdna { color:#4a5562; font-size:1.1em; }
 
   .obrazovka { display:none; }
   .obrazovka.vidit { display:block; }
@@ -284,7 +287,8 @@
     header h1 { font-size:.85em; }
     header .ver { font-size:.65em; }
     header button { padding:.3em .5em; font-size:.85em; }
-    #cisloKola { position:static; transform:none; order:10; width:100%; text-align:center; font-size:1.05em; }
+    #cisloKola { position:static; transform:none; text-align:center; font-size:1.05em; }
+    #stredHlavicky { order:10; width:100%; flex:none; }
     #tercBox { height:min(92vw, 60vh); flex:none; }
     .hrac .zb { font-size:2.1em; }
   }
@@ -292,8 +296,8 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.53</span></h1>
-  <div id="cisloKola"></div>
+  <h1>🎯 Šipky <span class="ver">v1.54</span></h1>
+  <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
   <button id="bUkoncit" style="display:none" title="Ukončit trénink teď (výsledek se nezapočítá do rekordů)">🏁</button>
@@ -416,13 +420,11 @@
 
   <!-- uprostřed: terč (pořád vidět) -->
   <div id="stred">
-    <div id="hodnota"></div>
     <div id="tercBox"><svg id="terc" viewBox="-228 -228 456 456" aria-label="Terč"></svg></div>
   </div>
 
   <!-- vpravo: kolo, ovládání a klávesnice -->
   <div id="pravy">
-    <div id="kolo"></div>
     <button id="bRychla" title="Zobrazit / skrýt rychlou volbu triplů, doublů a bullu">🎯 Rychlá volba ▾</button>
     <div id="rychla"></div>
     <div id="psani"></div>
@@ -476,7 +478,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.53';
+const VERZE = '1.54';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -869,6 +871,7 @@ function ukazObrazovku(id) {
   el('bRestart').style.display = id === 'hra' ? 'inline-block' : 'none';
   if (id !== 'hra') el('bUkoncit').style.display = 'none';
   el('cisloKola').style.display = id === 'hra' ? 'block' : 'none';
+  el('kolo').style.display = id === 'hra' ? '' : 'none';
   if (id === 'hra') prekresli();
 }
 
@@ -2318,8 +2321,6 @@ function prekresli() {
   el('bUkoncit').style.display = (tren && !stav.konec && el('hra').classList.contains('vidit')) ? 'inline-block' : 'none';
   // v hlavičce už jen rozhoz; nad terčem hodnota poslední šipky v čísle (T20 = 60)
   el('cisloKola').textContent = !tren && stav.rozhoz && !stav.konec ? '🎯 Rozhoz na střed' : '';
-  const posl = stav.kolo[stav.kolo.length - 1];
-  el('hodnota').textContent = posl && !stav.konec ? String(posl.b || 0) : '';
 
   // levý sloupec
   if (x01) kresliTabuliX01(); else if (tren) kresliTrenink(); else kresliKriket();
@@ -2331,7 +2332,8 @@ function prekresli() {
     const s = stav.kolo[i];
     const d = document.createElement('div');
     d.className = 'sipka' + (s ? '' : ' prazdna');
-    d.textContent = s ? s.t : (i + 1) + '.';
+    d.textContent = s ? String(s.b || 0) : (i + 1) + '.';     // v číslech: T20 = 60
+    if (s) d.title = s.t;
     kolo.appendChild(d);
   }
 
