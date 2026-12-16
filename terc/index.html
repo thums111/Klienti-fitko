@@ -308,7 +308,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.59</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.60</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -492,7 +492,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.59';
+const VERZE = '1.60';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1227,7 +1227,6 @@ function dalsiHrac(uzZapamatovano) {
   if (!stav || stav.konec) return;
   if (!uzZapamatovano) zapamatuj();
   const h = stav.hraci[stav.tah];
-  stav.predKolo = stav.kolo.length ? stav.kolo.slice() : null;   // nához zůstane vidět, dokud další nehodí
   if (stav.rozhoz) {
     if (!stav.koloHotovo) hodRozhoz({ t:'0', b:0, n:0, m:0 });   // nehodil = mimo
     dalsiRozhoz();
@@ -2338,7 +2337,9 @@ function prekresli() {
   el('cisloKola').textContent = !tren && stav.rozhoz && !stav.konec ? '🎯 Rozhoz na střed' : '';
   {                                                  // aktuální kolo nad tabulkou výsledků
     const max = limitKol();
-    const k = tren ? stav.hraci[stav.tah].t.kola + 1 : (stav.cisloKola || 1);
+    // po poslední šipce posledního hráče v pořadí se číslo kola přepne hned (hráč se přepne až po prodlevě)
+    const k = tren ? stav.hraci[stav.tah].t.kola + 1
+      : (stav.cisloKola || 1) + (stav.koloHotovo && (stav.tah + 1) % stav.hraci.length === stav.zacinal ? 1 : 0);
     el('koloInfo').textContent = stav.konec ? '' : !tren && stav.rozhoz ? '🎯 Rozhoz na střed'
       : 'Kolo ' + (max ? Math.min(k, max) + ' / ' + max : k);
   }
@@ -2349,8 +2350,7 @@ function prekresli() {
   // šipky kola
   const kolo = el('kolo');
   kolo.innerHTML = '';
-  const pred = !stav.kolo.length && stav.predKolo && !stav.konec;   // nové kolo: ukaž předchozí nához
-  const ukaz = pred ? stav.predKolo : stav.kolo;
+  const pred = false, ukaz = stav.kolo;
   for (let i = 0; i < 3; i++) {
     const s = ukaz[i];
     const d = document.createElement('div');
