@@ -36,7 +36,7 @@
 </head>
 <body>
 <header>
-  <h1>Moje appky</h1><span class="ver">v1.1</span>
+  <h1>Moje appky</h1><span class="ver">v1.2</span>
   <span class="hodiny" id="hodiny"></span>
 </header>
 <main id="obsah"></main>
@@ -76,12 +76,25 @@ for (const s of SKUPINY) {
     el.className = 'app'; el.href = a.u; el.style.setProperty('--barva', a.b);
     // každá appka ve vlastním okně → víc appek najednou (třeba tabata na TV a šipky na dotykáči);
     // opakované ťuknutí přepne do už otevřeného okna té appky
-    el.target = 'appka-' + a.u.replace(/[^a-z]/gi, '');
+    el.onclick = e => { e.preventDefault(); otevri(a.u); };
     el.innerHTML = `<img src="${esc(a.i)}" alt="" onerror="this.style.visibility='hidden'">
       <div><div class="nazev">${esc(a.n)}</div><div class="popis">${esc(a.p)}</div><div class="verze"></div></div>`;
     m.appendChild(el);
     nactiVerzi(a.u, el.querySelector('.verze'));
   }
+}
+
+// Otevře appku ve vlastním okně přes celou obrazovku (bez lišty prohlížeče).
+// Když už okno té appky běží, jen ho přenese dopředu – nic se nenačítá znovu.
+const okna = {};
+function otevri(url) {
+  const w = okna[url];
+  if (w && !w.closed) { w.focus(); return; }
+  const sir = screen.availWidth, vys = screen.availHeight;
+  const nove = window.open(url, 'appka-' + url.replace(/[^a-z]/gi, ''),
+    'popup,left=' + (screen.availLeft || 0) + ',top=' + (screen.availTop || 0) + ',width=' + sir + ',height=' + vys);
+  if (nove) { okna[url] = nove; nove.focus(); }
+  else location.href = url;                       // kdyby prohlížeč nové okno zablokoval
 }
 
 // Zjistí číslo verze přímo ze stránky appky na GitHubu
