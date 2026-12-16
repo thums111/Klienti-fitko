@@ -307,7 +307,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.57</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.58</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -397,6 +397,7 @@
   <div class="sekce">
     <h2>⏱ Po 3. šipce přepnout na dalšího hráče</h2>
     <div class="volby" id="volbaProdleva">
+      <button data-ms="1">ihned</button>
       <button data-ms="1500">za 1,5 s</button>
       <button data-ms="3000">za 3 s</button>
       <button data-ms="5000">za 5 s</button>
@@ -490,7 +491,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.57';
+const VERZE = '1.58';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
