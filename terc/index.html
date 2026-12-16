@@ -43,6 +43,9 @@
   /* šipky kola v hlavičce uprostřed – hodnota v číslech (T20 = 60) */
   #stredHlavicky { flex:1; min-width:0; display:flex; align-items:center; justify-content:center; gap:.8em; }
   header #kolo { width:min(20em, 100%); }
+  /* aktuální kolo nad tabulkou výsledků */
+  #koloInfo { text-align:center; font-size:1.35em; font-weight:800; color:var(--acc); margin-top:.5em; }
+  #koloInfo:empty { display:none; }
   /* na šířku: přesně uprostřed obrazovky = nad středem terče (2. šipka nad dvacítkou) */
   @media (orientation: landscape) {
     #stredHlavicky { position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); width:min(20em, 34vw); flex:none; pointer-events:none; }
@@ -304,7 +307,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.55</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.56</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -422,6 +425,7 @@
   <!-- vlevo: hráči -->
   <div id="levy">
     <div id="tabule"></div>
+    <div id="koloInfo"></div>
     <table id="kriket" style="display:none"></table>
     <div id="statKola"></div>
   </div>
@@ -486,7 +490,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.55';
+const VERZE = '1.56';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -2329,6 +2333,12 @@ function prekresli() {
   el('bUkoncit').style.display = (tren && !stav.konec && el('hra').classList.contains('vidit')) ? 'inline-block' : 'none';
   // v hlavičce už jen rozhoz; nad terčem hodnota poslední šipky v čísle (T20 = 60)
   el('cisloKola').textContent = !tren && stav.rozhoz && !stav.konec ? '🎯 Rozhoz na střed' : '';
+  {                                                  // aktuální kolo nad tabulkou výsledků
+    const max = limitKol();
+    const k = tren ? stav.hraci[stav.tah].t.kola + 1 : (stav.cisloKola || 1);
+    el('koloInfo').textContent = stav.konec ? '' : !tren && stav.rozhoz ? '🎯 Rozhoz na střed'
+      : 'Kolo ' + (max ? Math.min(k, max) + ' / ' + max : k);
+  }
 
   // levý sloupec
   if (x01) kresliTabuliX01(); else if (tren) kresliTrenink(); else kresliKriket();
