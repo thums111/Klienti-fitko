@@ -56,6 +56,7 @@
   }
   header .sipka { font-size:1.35em; padding:.15em .1em; color:#fff; font-variant-numeric:tabular-nums; }
   header .sipka.prazdna { color:#4a5562; font-size:1.1em; }
+  header .sipka.pred { opacity:.75; }
 
   .obrazovka { display:none; }
   .obrazovka.vidit { display:block; }
@@ -307,7 +308,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.58</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.59</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -491,7 +492,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.58';
+const VERZE = '1.59';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1226,6 +1227,7 @@ function dalsiHrac(uzZapamatovano) {
   if (!stav || stav.konec) return;
   if (!uzZapamatovano) zapamatuj();
   const h = stav.hraci[stav.tah];
+  stav.predKolo = stav.kolo.length ? stav.kolo.slice() : null;   // nához zůstane vidět, dokud další nehodí
   if (stav.rozhoz) {
     if (!stav.koloHotovo) hodRozhoz({ t:'0', b:0, n:0, m:0 });   // nehodil = mimo
     dalsiRozhoz();
@@ -2347,10 +2349,12 @@ function prekresli() {
   // šipky kola
   const kolo = el('kolo');
   kolo.innerHTML = '';
+  const pred = !stav.kolo.length && stav.predKolo && !stav.konec;   // nové kolo: ukaž předchozí nához
+  const ukaz = pred ? stav.predKolo : stav.kolo;
   for (let i = 0; i < 3; i++) {
-    const s = stav.kolo[i];
+    const s = ukaz[i];
     const d = document.createElement('div');
-    d.className = 'sipka' + (s ? '' : ' prazdna');
+    d.className = 'sipka' + (s ? '' : ' prazdna') + (pred ? ' pred' : '');
     d.textContent = s ? String(s.b || 0) : (i + 1) + '.';     // v číslech: T20 = 60
     if (s) d.title = s.t;
     kolo.appendChild(d);
