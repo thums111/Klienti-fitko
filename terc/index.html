@@ -325,7 +325,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.70</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.71</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -524,7 +524,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.70';
+const VERZE = '1.71';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1405,6 +1405,10 @@ function hlasHodu(s, h, bylRozhoz) {
   if (!bylRozhoz) t.push(sipkaSlovy(s));
   if (stav.konec) {
     if (stav.typ !== 'trenink' && stav.vitez !== undefined) t.push('Vyhrává ' + stav.hraci[stav.vitez].jmeno);
+  } else if (stav.typ === 'x01' && !stav.koloHotovo && !stav.rozhoz && !bylRozhoz && (s.b || 0) > 0) {
+    // během kola: šipka tě srazila na číslo, které zavřeš jedním doublem → hned poradí (121 → 21, 60 → „hraj dabl dvacet“)
+    const dbl = stav.doubleOut !== false && zavreniKonec(h.zbyva, true);
+    if (dbl) t.push('hraj ' + tipSlovy(dbl[0]));
   } else if (stav.koloHotovo && !stav.rozhoz) {
     if (stav.typ === 'x01') {
       const sum = stav.kolo.reduce((a, x) => a + (x.b || 0), 0);
