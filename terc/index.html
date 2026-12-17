@@ -309,7 +309,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.63</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.64</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -503,7 +503,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.63';
+const VERZE = '1.64';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1224,6 +1224,15 @@ function hlasHodu(s, h, bylRozhoz) {
     if (stav.typ === 'kriket') { const z = (h.body || 0) - (stav.bodyNaZacatku || 0); if (z > 0) t.push('plus ' + cisloSlovy(z) + ' bodů'); }
   }
   if (t.length) rekni(t.join('. '));
+}
+// „Nový rekord“ – zazní až po šipce a vítězi (setTimeout = zařadí se na konec fronty řeči)
+function hlasRekordu(seznam) {
+  if (!nast.hlas) return;
+  const nove = seznam.filter(r => r.x && r.x.novy);
+  if (!nove.length) return;
+  const vic = stav.hraci.length > 1;
+  const t = nove.map(r => 'Nový rekord' + (vic ? ', ' + r.j : '') + ', ' + String(trText(r.id, r.x.nej)).replace(/[·|]/g, ',')).join('. ');
+  setTimeout(() => rekni(t), 0);
 }
 function ceskyHlas() {
   if (!('speechSynthesis' in window)) return null;
@@ -2238,6 +2247,7 @@ function trDokonci(predcasne) {
   stav.vitez = nej;
   // Ukončený trénink se do rekordů nezapisuje (nedohraný výsledek by je zkreslil)
   stav.rekordy = predcasne ? zjistiRekordy() : ulozRekordy();
+  if (!predcasne) hlasRekordu(Object.entries(stav.rekordy).map(([j, x]) => ({ j, x, id: rekId() })));
 }
 
 // Jen přečte dosavadní rekordy (bez zápisu) – pro ukončený trénink
@@ -2310,6 +2320,7 @@ function ulozRekordyHry(rozhozem) {
   });
   uloz(KLIC_REK, rek);
   stav.rekordyHry = vysl;
+  hlasRekordu(vysl);
 }
 function rekordyHryHTML() {
   const r = Array.isArray(stav.rekordyHry) ? stav.rekordyHry : [];
