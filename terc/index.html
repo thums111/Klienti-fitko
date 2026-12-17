@@ -325,7 +325,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.71</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.72</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -524,7 +524,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.71';
+const VERZE = '1.72';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -688,10 +688,12 @@ function zalohaLista(text, sOtazkou) {
   l.innerHTML = '<span>' + text + '</span>' + (sOtazkou ? '<button class="ano">💾 Ano</button><button class="ne">Teď ne</button>' : '');
   l.hidden = false;
   const zavri = () => { l.hidden = true; };
+  clearTimeout(zalohaLista.cas);
+  zalohaLista.cas = setTimeout(zavri, 5000);        // nabídka po 5 s sama zmizí
   if (sOtazkou) {
     l.querySelector('.ano').onclick = async () => { if (await zalohujDnes(false)) { kresliZalohuDnes(); zalohaLista('✅ Záloha uložena.'); } };
     l.querySelector('.ne').onclick = zavri;
-  } else setTimeout(zavri, 2500);
+  }
 }
 // Po každé dohrané hře / tréninku: když to jde, záloha proběhne sama; jinak se zeptá
 function poHre() {
