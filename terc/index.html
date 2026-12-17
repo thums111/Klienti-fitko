@@ -325,7 +325,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.67</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.68</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -524,7 +524,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.67';
+const VERZE = '1.68';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1430,8 +1430,25 @@ function ceskyHlas() {
   const h = speechSynthesis.getVoices().filter(v => /^cs/i.test(v.lang));
   return h.find(v => /natural|online/i.test(v.name)) || h[0] || null;   // přirozenější hlas má přednost
 }
+// Řeč se nejdřív krátce posbírá (třeba 3× mimo) a pak řekne vcelku – rychle za sebou
+// zadané věty by jinak první slovo „polkly“ (hlavně přes Bluetooth repráček, který se probouzí).
+let hlasFronta = [], hlasCas = null;
 function rekni(text, o) {
   if (!('speechSynthesis' in window)) return;
+  hlasFronta.push({ text, o: o || {} });
+  clearTimeout(hlasCas);
+  hlasCas = setTimeout(rekniTed, 350);
+}
+function rekniTed() {
+  const f = hlasFronta; hlasFronta = [];
+  const kusy = [];                                  // stejné nastavení hlasu → jedna věta
+  for (const x of f) {
+    const p = kusy[kusy.length - 1];
+    if (p && p.o.pitch === x.o.pitch && p.o.rate === x.o.rate) p.text += '. ' + x.text; else kusy.push({ ...x });
+  }
+  kusy.forEach((k, i) => rekniJedno((i === 0 ? ', ' : '') + k.text, k.o));   // čárka na začátek = krátký nádech
+}
+function rekniJedno(text, o) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'cs-CZ'; u.rate = (o && o.rate) || 1.1; u.pitch = (o && o.pitch) || 1;
   const v = ceskyHlas(); if (v) u.voice = v;
