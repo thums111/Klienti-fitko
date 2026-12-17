@@ -309,7 +309,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.62</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.63</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -503,7 +503,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.62';
+const VERZE = '1.63';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1183,12 +1183,14 @@ function dalsiRozhoz() {
 }
 function hod(s) {
   if (!stav || stav.konec || stav.koloHotovo) return;
-  if (nast.hlas && !stav.rozhoz) rekni(sipkaSlovy(s));
   zapamatuj();
+  const h = stav.hraci[stav.tah], bylRozhoz = stav.rozhoz;
+  if (!stav.kolo.length) stav.bodyNaZacatku = h.body || 0;     // kriket: kolik bodů hráč v kole přidal
   if (stav.rozhoz) hodRozhoz(s);
   else if (stav.typ === 'x01') hodX01(s);
   else if (stav.typ === 'trenink') hodTrenink(s);
   else hodKriket(s);
+  if (nast.hlas) hlasHodu(s, h, bylRozhoz);
   ulozStav();
   if (stav.koloHotovo && !stav.konec) spustAutoDalsi();
   prekresli();
@@ -1210,6 +1212,18 @@ function sipkaSlovy(s) {
   if (!s.n) return 'mimo';
   if (s.n === 25) return s.m === 2 ? 'bul' : 'dvacet pět';
   return (s.m === 3 ? 'tripl ' : s.m === 2 ? 'dabl ' : '') + cisloSlovy(s.n);
+}
+// šipka + po 3. šipce součet kola (X01) / získané body (kriket) + na konci vítěz
+function hlasHodu(s, h, bylRozhoz) {
+  const t = [];
+  if (!bylRozhoz) t.push(sipkaSlovy(s));
+  if (stav.konec) {
+    if (stav.typ !== 'trenink' && stav.vitez !== undefined) t.push('Vyhrává ' + stav.hraci[stav.vitez].jmeno);
+  } else if (stav.koloHotovo && !stav.rozhoz) {
+    if (stav.typ === 'x01') t.push(stav.prehoz ? 'přehoz' : 'celkem ' + cisloSlovy(stav.kolo.reduce((a, x) => a + (x.b || 0), 0)));
+    if (stav.typ === 'kriket') { const z = (h.body || 0) - (stav.bodyNaZacatku || 0); if (z > 0) t.push('plus ' + cisloSlovy(z) + ' bodů'); }
+  }
+  if (t.length) rekni(t.join('. '));
 }
 function ceskyHlas() {
   if (!('speechSynthesis' in window)) return null;
