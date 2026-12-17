@@ -79,7 +79,12 @@
   .hracRadek button.naskok.vybrano { background:var(--acc); color:#1a1300; font-weight:bold; }
   .hrac .tip { font-size:1.05em; font-weight:700; color:#7ee787; margin-top:.15em; }
   #zalohaDnes { display:flex; align-items:center; gap:.6em; flex-wrap:wrap; background:#1b2a1f; border:1px solid #2f6b3a; border-radius:12px; padding:.6em .8em; margin:.6em 0; }
-  #zalohaDnes button { font-weight:bold; }
+  #zalohaDnes { background:#161d24; border-color:#2c3640; padding:.4em .7em; font-size:.95em; }
+  #zalohaDnes button { font-weight:bold; padding:.35em .8em; }
+  #zalohaLista { position:fixed; left:50%; bottom:1em; transform:translateX(-50%); z-index:500; display:flex; align-items:center; gap:.7em; flex-wrap:wrap;
+                 background:#1b2a1f; border:1px solid #2f6b3a; color:#fff; border-radius:14px; padding:.7em 1em; box-shadow:0 6px 24px #000a; font-size:1.05em; }
+  #zalohaLista[hidden] { display:none; }
+  #zalohaLista button { font-weight:bold; padding:.45em 1em; }
   .forma { margin:.3em 0 .8em; }
   .forma .fr { display:flex; align-items:center; gap:.6em; margin:.25em 0; font-size:.9em; }
   .forma svg { flex:1; height:42px; background:#0c1014; border-radius:6px; }
@@ -320,7 +325,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.66</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.67</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -519,7 +524,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.66';
+const VERZE = '1.67';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -553,7 +558,7 @@ function kresliBilanci() {
   const box = el('bilance');
   if (!box) return;
   const vse = nacti(KLIC_ZAP, []);
-  if (!vse.length) { box.innerHTML = '<div class="prazdne">Zatím žádný zápas. Každý dohraný leg ve dvou a více hráčích se sem zapíše jako bod pro vítěze.</div>'; kresliZalohu(box); return; }
+  if (!vse.length) { box.innerHTML = '<div class="prazdne">Zatím žádný zápas. Každý dohraný leg ve dvou a více hráčích se sem zapíše jako bod pro vítěze.</div>'; return; }
   const hry = [...new Set(vse.map(x => x.hra))];
   if (bilHra && !hry.includes(bilHra)) bilHra = '';
   const zap = vse.filter(x => !bilHra || x.hra === bilHra);
@@ -595,7 +600,6 @@ function kresliBilanci() {
     if (!confirm('Smazat tento zápas z bilance?')) return;
     smazZapas(b.dataset.zid); kresliBilanci();
   });
-  kresliZalohu(box);
   mrizky(box);
 }
 // 💾 Denní záloha: pořád stejný soubor (sipky-zaloha.json) se jen přepíše → vždy jedna aktuální záloha.
@@ -607,6 +611,10 @@ function dataZalohy() {
   return JSON.stringify(data);
 }
 function idb(akce, hodnota) {                       // malé úložiště pro „odkaz na soubor zálohy“
+  const limit = new Promise((_, chyba) => setTimeout(() => chyba(new Error('idb timeout')), 2000));
+  return Promise.race([idbRaw(akce, hodnota), limit]);
+}
+function idbRaw(akce, hodnota) {
   return new Promise((ok, chyba) => {
     const r = indexedDB.open('terc', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('kv');
@@ -622,7 +630,7 @@ const dnes = () => new Date().toLocaleDateString('cs-CZ');
 async function zapisZalohu(soubor) {
   const w = await soubor.createWritable();
   await w.write(dataZalohy()); await w.close();
-  localStorage.setItem(KLIC_ZAL_DEN, dnes());
+  localStorage.setItem(KLIC_ZAL_DEN, new Date().toISOString());
 }
 async function zalohujDnes(tichy) {               // tichy = bez ťuknutí (jen když už je povolení trvalé)
   try {
@@ -631,7 +639,7 @@ async function zalohujDnes(tichy) {               // tichy = bez ťuknutí (jen 
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([dataZalohy()], { type:'application/json' }));
       a.download = 'sipky-zaloha.json'; a.click();
-      localStorage.setItem(KLIC_ZAL_DEN, dnes());
+      localStorage.setItem(KLIC_ZAL_DEN, new Date().toISOString());
       return true;
     }
     let soubor = await idb('get').catch(() => null);
@@ -643,43 +651,59 @@ async function zalohujDnes(tichy) {               // tichy = bez ťuknutí (jen 
     }
     if (tichy) return false;
     soubor = await showSaveFilePicker({ suggestedName:'sipky-zaloha.json', types:[{ description:'Záloha Šipek', accept:{ 'application/json':['.json'] } }] });
-    await idb('put', soubor);
     await zapisZalohu(soubor);
+    await idb('put', soubor).catch(() => {});      // příště stejný soubor (když to zařízení umí)
     return true;
   } catch (e) { return false; }                   // zrušeno nebo nepovoleno
 }
+// Řádek „💾 Záloha“ v nastavení: kdy byla poslední + Zálohovat / Načíst zálohu
+function kdyZaloha() {
+  const v = localStorage.getItem(KLIC_ZAL_DEN);
+  if (!v || !/T/.test(v)) return 'ještě nebyla';
+  const d = new Date(v), cas = d.toLocaleTimeString('cs-CZ', { hour:'2-digit', minute:'2-digit' });
+  return d.toDateString() === new Date().toDateString() ? 'dnes ' + cas : d.toLocaleDateString('cs-CZ') + ' ' + cas;
+}
 function kresliZalohuDnes() {
   const b = el('zalohaDnes'); if (!b) return;
-  const hotovo = localStorage.getItem(KLIC_ZAL_DEN) === dnes();
-  b.hidden = hotovo;
-  if (hotovo) return;
-  b.innerHTML = '<span>💾 Dnešní záloha ještě není.</span><button>Zálohovat</button>';
-  b.querySelector('button').onclick = async () => { if (await zalohujDnes(false)) kresliZalohuDnes(); };
-}
-// při otevření appky: když už je povolení trvalé, záloha proběhne sama bez ťuknutí
-setTimeout(() => { if (localStorage.getItem(KLIC_ZAL_DEN) !== dnes()) zalohujDnes(true).then(ok => { if (ok) kresliZalohuDnes(); }); }, 1500);
-
-// Záloha všech dat appky (bilance, rekordy, statistiky, hráči) do souboru a obnova
-function kresliZalohu(box) {
-  const d = document.createElement('div');
-  d.className = 'zaloha';
-  d.innerHTML = '<button class="sm" id="bZaloha">💾 Zálohovat do souboru</button><button class="sm" id="bObnova">📂 Obnovit ze zálohy</button>' +
+  b.hidden = false;
+  b.innerHTML = '<span>💾 Poslední záloha: <b>' + kdyZaloha() + '</b></span><button id="bZalTed">Zálohovat</button><button id="bZalNacti">📂 Načíst zálohu</button>' +
                 '<input type="file" id="fObnova" accept=".json,application/json" hidden>';
-  box.appendChild(d);
-  el('bZaloha').onclick = async () => { if (await zalohujDnes(false)) { kresliZalohuDnes(); alert('Záloha uložena.'); } };
-  el('bObnova').onclick = () => el('fObnova').click();
+  el('bZalTed').onclick = async () => { if (await zalohujDnes(false)) { kresliZalohuDnes(); zalohaLista('✅ Záloha uložena.'); } };
+  el('bZalNacti').onclick = () => el('fObnova').click();
   el('fObnova').onchange = e => {
     const f = e.target.files[0];
     if (!f) return;
     f.text().then(t => {
       const data = JSON.parse(t);
-      if (!confirm('Obnovit data ze zálohy? Současná data appky se nahradí.')) return;
+      if (!confirm('Načíst data ze zálohy? Současná data appky (hráči, rekordy, bilance) se nahradí zálohou.')) return;
       Object.entries(data).forEach(([k, v]) => { if (k.startsWith('terc')) localStorage.setItem(k, v); });
       location.reload();
-    }).catch(() => alert('Soubor se nepodařilo načíst.'));
+    }).catch(() => alert('Soubor se nepodařilo načíst – je to záloha Šipek (.json)?'));
   };
 }
+// Lišta dole – jako ve Fitku: po dohrané hře „Uložit zálohu? Ano / Teď ne“
+function zalohaLista(text, sOtazkou) {
+  let l = el('zalohaLista');
+  if (!l) { l = document.createElement('div'); l.id = 'zalohaLista'; document.body.appendChild(l); }
+  l.innerHTML = '<span>' + text + '</span>' + (sOtazkou ? '<button class="ano">💾 Ano</button><button class="ne">Teď ne</button>' : '');
+  l.hidden = false;
+  const zavri = () => { l.hidden = true; };
+  if (sOtazkou) {
+    l.querySelector('.ano').onclick = async () => { if (await zalohujDnes(false)) { kresliZalohuDnes(); zalohaLista('✅ Záloha uložena.'); } };
+    l.querySelector('.ne').onclick = zavri;
+  } else setTimeout(zavri, 2500);
+}
+// Po každé dohrané hře / tréninku: když to jde, záloha proběhne sama; jinak se zeptá
+function poHre() {
+  if (!stav || stav.zalohaPo === stav.idHry) return;
+  stav.zalohaPo = stav.idHry; ulozStav();
+  zalohujDnes(true).then(ok => {
+    if (ok) { kresliZalohuDnes(); zalohaLista('✅ Hra uložená, záloha aktualizována.'); }
+    else zalohaLista('💾 Hra uložená. Uložit zálohu?', true);
+  });
+}
 
+// Záloha všech dat appky (bilance, rekordy, statistiky, hráči) do souboru a obnova
 // Přejmenování hráče: změní jméno všude – seznam, kdo hraje, rekordy, dlouhodobá bilance i rozehraná hra
 function prejmenujHrace(stare, nove) {
   const zmen = a => [...new Set(a.map(x => x === stare ? nove : x))];
@@ -2798,6 +2822,7 @@ function ukazVysledek() {
     el('vysledekTab').innerHTML = html;
     el('vysledekStat').innerHTML = '';
     el('vysledek').classList.add('vidit');
+    if (!uk) poHre();
     return;
   }
   el('vitezJm').textContent = v.jmeno + (stav.rozhozVyhra ? ' vyhrál/a leg rozhozem na střed!'
@@ -2811,6 +2836,7 @@ function ukazVysledek() {
   el('vysledekTab').innerHTML = html;
   el('vysledekStat').innerHTML = rekordyHryHTML() + (x01 ? statTabulkaHTML() : '');
   el('vysledek').classList.add('vidit');
+  poHre();
 }
 
 // =====================================================================
