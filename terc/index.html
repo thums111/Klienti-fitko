@@ -325,7 +325,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.68</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.69</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -524,7 +524,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.68';
+const VERZE = '1.69';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1409,8 +1409,10 @@ function hlasHodu(s, h, bylRozhoz) {
     if (stav.typ === 'x01') {
       const sum = stav.kolo.reduce((a, x) => a + (x.b || 0), 0);
       if (stav.prehoz) t.push('přehoz');
-      else if (sum === 180) { rekni(t.join('. ')); rekni('Sto osmdesát!', { pitch: 1.4, rate: .9 }); t.length = 0; t.push('zbývá ' + cisloSlovy(h.zbyva)); }
-      else t.push('celkem ' + cisloSlovy(sum) + '. zbývá ' + cisloSlovy(h.zbyva));
+      else if (sum === 180) { rekni(t.join('. ')); rekni('Sto osmdesát!', { pitch: 1.4, rate: .9 }); t.length = 0; }
+      else t.push(cisloSlovy(sum));                     // jen číslo náhozu
+      const tip = zavreniTip(h.zbyva, 3, stav.doubleOut !== false);   // dá se zavřít? → „hraj dabl dvacet“
+      if (tip) t.push('hraj ' + tip.map(tipSlovy).join(', '));
     }
     if (stav.typ === 'kriket') { const z = (h.body || 0) - (stav.bodyNaZacatku || 0); if (z > 0) t.push('plus ' + cisloSlovy(z) + ' bodů'); }
   }
@@ -1424,6 +1426,11 @@ function hlasRekordu(seznam) {
   const vic = stav.hraci.length > 1;
   const t = nove.map(r => 'Nový rekord' + (vic ? ', ' + r.j : '') + ', ' + String(trText(r.id, r.x.nej)).replace(/[·|]/g, ',')).join('. ');
   setTimeout(() => rekni(t), 0);
+}
+function tipSlovy(x) {                              // 'T20' → tripl dvacet, 'D18' → dabl osmnáct, 'Bull' → bul
+  if (x === 'Bull') return 'bul';
+  if (x === '25') return 'dvacet pět';
+  return (x[0] === 'T' ? 'tripl ' : x[0] === 'D' ? 'dabl ' : '') + cisloSlovy(Number(x.replace(/^[TD]/, '')));
 }
 function ceskyHlas() {
   if (!('speechSynthesis' in window)) return null;
