@@ -309,7 +309,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.64</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.65</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -503,7 +503,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.64';
+const VERZE = '1.65';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -609,6 +609,29 @@ function kresliZalohu(box) {
       location.reload();
     }).catch(() => alert('Soubor se nepodařilo načíst.'));
   };
+}
+
+// Přejmenování hráče: změní jméno všude – seznam, kdo hraje, rekordy, dlouhodobá bilance i rozehraná hra
+function prejmenujHrace(stare, nove) {
+  const zmen = a => [...new Set(a.map(x => x === stare ? nove : x))];
+  nast.seznam = zmen(nast.seznam).sort((a, b) => a.localeCompare(b, 'cs'));
+  nast.jmena = zmen(nast.jmena);
+  uloz(KLIC_NAST, nast);
+  const rek = nacti(KLIC_REK, {});
+  for (const id in rek) {
+    const r = rek[id];
+    if (!r || !r[stare]) continue;
+    const tr = trDef(id);
+    if (!tr || !r[nove]) r[nove] = r[stare];                          // stará data se jen přesunou
+    else { const a = normRek(r[stare], tr), b = normRek(r[nove], tr);  // spojení: zůstane lepší rekord
+           r[nove] = !b || (a && lepsi(tr, a.nej, b.nej)) ? a : b; }
+    delete r[stare];
+  }
+  uloz(KLIC_REK, rek);
+  uloz(KLIC_ZAP, nacti(KLIC_ZAP, []).map(z => ({ ...z, hraci: z.hraci.map(x => x === stare ? nove : x), v: z.v === stare ? nove : z.v })));
+  if (stav && stav.hraci) { stav.hraci.forEach(h => { if (h.jmeno === stare) h.jmeno = nove; }); ulozStav(); }
+  bilDvojice = '';
+  kresliNastaveni();
 }
 
 function nacti(klic, vychozi) {
@@ -748,6 +771,15 @@ function kresliNastaveni() {
     const jm = document.createElement('div');
     jm.className = 'hracJm';
     jm.textContent = j;
+    const prejm = document.createElement('button');
+    prejm.textContent = '✏️';
+    prejm.title = 'Přejmenovat (rekordy, bilance i statistiky zůstanou)';
+    prejm.onclick = () => {
+      const nove = (prompt('Nové jméno pro hráče „' + j + '“:', j) || '').trim();
+      if (!nove || nove === j) return;
+      if (nast.seznam.includes(nove) && !confirm('Hráč „' + nove + '“ už existuje. Spojit oba do jednoho? Rekordy se sloučí (zůstane ten lepší) a zápasy se sečtou.')) return;
+      prejmenujHrace(j, nove);
+    };
     const smaz = document.createElement('button');
     smaz.textContent = '🗑';
     smaz.title = 'Smazat ze seznamu';
@@ -756,7 +788,7 @@ function kresliNastaveni() {
       nast.jmena = nast.jmena.filter(x => x !== j);
       ulozNast();
     };
-    r.append(jm, smaz);
+    r.append(jm, prejm, smaz);
     sp.appendChild(r);
   });
   el('pocetSeznam').textContent = nast.seznam.length;
