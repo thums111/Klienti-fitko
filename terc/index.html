@@ -325,7 +325,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.72</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.73</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -524,7 +524,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.72';
+const VERZE = '1.73';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -632,7 +632,7 @@ async function zapisZalohu(soubor) {
   await w.write(dataZalohy()); await w.close();
   localStorage.setItem(KLIC_ZAL_DEN, new Date().toISOString());
 }
-async function zalohujDnes(tichy) {               // tichy = bez ťuknutí (jen když už je povolení trvalé)
+async function zalohujDnes(tichy, jinam) {        // tichy = bez ťuknutí (jen když už je povolení trvalé); jinam = vybrat nové místo
   try {
     if (!window.showSaveFilePicker) {
       if (tichy) return false;
@@ -642,7 +642,7 @@ async function zalohujDnes(tichy) {               // tichy = bez ťuknutí (jen 
       localStorage.setItem(KLIC_ZAL_DEN, new Date().toISOString());
       return true;
     }
-    let soubor = await idb('get').catch(() => null);
+    let soubor = jinam ? null : await idb('get').catch(() => null);
     if (soubor) {
       let p = await soubor.queryPermission({ mode:'readwrite' });
       if (p !== 'granted' && !tichy) p = await soubor.requestPermission({ mode:'readwrite' });
@@ -666,9 +666,11 @@ function kdyZaloha() {
 function kresliZalohuDnes() {
   const b = el('zalohaDnes'); if (!b) return;
   b.hidden = false;
-  b.innerHTML = '<span>💾 Poslední záloha: <b>' + kdyZaloha() + '</b></span><button id="bZalTed">Zálohovat</button><button id="bZalNacti">📂 Načíst zálohu</button>' +
+  b.innerHTML = '<span>💾 Poslední záloha: <b>' + kdyZaloha() + '</b></span><button id="bZalTed">Zálohovat</button>' + (window.showSaveFilePicker ? '<button id="bZalJinam" title="Vybrat jiné místo pro soubor zálohy">📁 Změnit místo</button>' : '') +
+                '<button id="bZalNacti">📂 Načíst zálohu</button>' +
                 '<input type="file" id="fObnova" accept=".json,application/json" hidden>';
   el('bZalTed').onclick = async () => { if (await zalohujDnes(false)) { kresliZalohuDnes(); zalohaLista('✅ Záloha uložena.'); } };
+  if (el('bZalJinam')) el('bZalJinam').onclick = async () => { if (await zalohujDnes(false, true)) { kresliZalohuDnes(); zalohaLista('✅ Záloha uložena na nové místo. Příště se ukládá tam.'); } };
   el('bZalNacti').onclick = () => el('fObnova').click();
   el('fObnova').onchange = e => {
     const f = e.target.files[0];
