@@ -74,6 +74,7 @@
   #popisHry { color:var(--muted); font-size:.85em; margin:.6em 0 0; padding:.6em .8em; background:var(--panel); border-radius:10px; }
   #zavNast { margin-top:.6em; color:var(--muted); line-height:2.4; }
   #rekordyBox, #bilanceBox { margin-top:.8em; }
+  #hlasPozn { color:var(--muted); font-size:.85em; margin-top:.4em; }
   #bilance { font-size:.9em; }
   #bilance select { font:inherit; padding:.3em; border-radius:8px; border:1px solid #3a4652; background:#0c1014; color:var(--text); margin:.4em 0; }
   #bilance .duel { display:flex; align-items:center; justify-content:center; gap:.6em; background:#0c1014; border-radius:10px; padding:.5em; margin:.4em 0; font-size:1.15em; }
@@ -308,7 +309,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.61</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.62</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -407,6 +408,16 @@
   </div>
 
   <div class="sekce">
+    <h2>🔊 Hlásit hody hlasem</h2>
+    <div class="volby" id="volbaHlas">
+      <button data-hlas="0">vypnuto</button>
+      <button data-hlas="1">zapnuto</button>
+      <button id="bHlasTest">▶ vyzkoušet</button>
+    </div>
+    <div class="pozn" id="hlasPozn"></div>
+  </div>
+
+  <div class="sekce">
     <h2>Hrají (v tomto pořadí)</h2>
     <div id="hraciSeznam"></div>
     <select id="vyberHrace" data-m data-bez-prazdne></select>
@@ -492,7 +503,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.61';
+const VERZE = '1.62';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -681,6 +692,12 @@ function kresliNastaveni() {
     b.classList.toggle('vybrano', Number(b.dataset.ms) === nast.prodleva);
     b.onclick = () => { nast.prodleva = Number(b.dataset.ms); uloz(KLIC_NAST, nast); kresliNastaveni(); };
   });
+  document.querySelectorAll('#volbaHlas button[data-hlas]').forEach(b => {
+    b.classList.toggle('vybrano', !!nast.hlas === (b.dataset.hlas === '1'));
+    b.onclick = () => { nast.hlas = b.dataset.hlas === '1'; uloz(KLIC_NAST, nast); kresliNastaveni(); if (nast.hlas) rekni('tripl dvacet'); };
+  });
+  el('bHlasTest').onclick = () => rekni('tripl dvacet, dabl šestnáct, bul');
+  hlasPoznamka();
   el('bStart').textContent = trenink ? '▶ Začít trénink' : '▶ Začít hru';
   kresliRekordy();
 
@@ -1166,6 +1183,7 @@ function dalsiRozhoz() {
 }
 function hod(s) {
   if (!stav || stav.konec || stav.koloHotovo) return;
+  if (nast.hlas && !stav.rozhoz) rekni(sipkaSlovy(s));
   zapamatuj();
   if (stav.rozhoz) hodRozhoz(s);
   else if (stav.typ === 'x01') hodX01(s);
@@ -1175,6 +1193,43 @@ function hod(s) {
   if (stav.koloHotovo && !stav.konec) spustAutoDalsi();
   prekresli();
 }
+
+// =====================================================================
+//  HLAS – nához řekne česky (T20 = „tripl dvacet“, 21 = „dvacet jedna“)
+// =====================================================================
+const JEDNOTKY = ['nula', 'jedna', 'dva', 'tři', 'čtyři', 'pět', 'šest', 'sedm', 'osm', 'devět', 'deset', 'jedenáct', 'dvanáct',
+                  'třináct', 'čtrnáct', 'patnáct', 'šestnáct', 'sedmnáct', 'osmnáct', 'devatenáct'];
+const DESITKY = ['', '', 'dvacet', 'třicet', 'čtyřicet', 'padesát', 'šedesát', 'sedmdesát', 'osmdesát', 'devadesát'];
+const STOVKY = ['', 'sto', 'dvě stě', 'tři sta', 'čtyři sta', 'pět set', 'šest set', 'sedm set', 'osm set', 'devět set'];
+function cisloSlovy(n) {                                   // 0–999
+  if (n < 20) return JEDNOTKY[n];
+  if (n < 100) return DESITKY[Math.floor(n / 10)] + (n % 10 ? ' ' + JEDNOTKY[n % 10] : '');
+  return STOVKY[Math.floor(n / 100)] + (n % 100 ? ' ' + cisloSlovy(n % 100) : '');
+}
+function sipkaSlovy(s) {
+  if (!s.n) return 'mimo';
+  if (s.n === 25) return s.m === 2 ? 'bul' : 'dvacet pět';
+  return (s.m === 3 ? 'tripl ' : s.m === 2 ? 'dabl ' : '') + cisloSlovy(s.n);
+}
+function ceskyHlas() {
+  if (!('speechSynthesis' in window)) return null;
+  const h = speechSynthesis.getVoices().filter(v => /^cs/i.test(v.lang));
+  return h.find(v => /natural|online/i.test(v.name)) || h[0] || null;   // přirozenější hlas má přednost
+}
+function rekni(text) {
+  if (!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'cs-CZ'; u.rate = 1.1;
+  const v = ceskyHlas(); if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+function hlasPoznamka() {
+  const p = el('hlasPozn'); if (!p) return;
+  p.textContent = !('speechSynthesis' in window) ? 'Tento prohlížeč neumí mluvit.'
+    : ceskyHlas() ? 'Hlas: ' + ceskyHlas().name
+    : 'Český hlas se zatím nenašel. Ve Windows: Nastavení → Čas a jazyk → Řeč → Přidat hlasy → Čeština. V Edge je český hlas rovnou.';
+}
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = hlasPoznamka;   // hlasy se načítají se zpožděním
 
 // Po 3. šipce (nebo přehozu) se kolo chvíli ukáže a pak se samo přepne na dalšího hráče.
 // Jak dlouho, se volí v nastavení (nast.prodleva v ms); 0 = ručně (mezerník / Další hráč).
