@@ -36,14 +36,14 @@
 </head>
 <body>
 <header>
-  <h1>Moje appky</h1><span class="ver">v1.2</span>
+  <h1>Moje appky</h1><span class="ver">v1.3</span>
   <span class="hodiny" id="hodiny"></span>
 </header>
 <main id="obsah"></main>
 <footer>
   Verze u každé appky se načítá přímo z GitHubu, takže hned vidíš, co je na webu nahoře.<br>
   Každá appka se otevře ve vlastním okně, takže jich můžeš mít víc najednou a rozesadit je na monitor a televizi.<br>
-  Důchod, Šaton a Výbrus máš jen jako soubory v PC, proto tu nejsou.
+  Důchod a Výbrus máš jen jako soubory v PC, proto tu nejsou.
 </footer>
 
 <script>
@@ -59,6 +59,10 @@ const SKUPINY = [
     { n:'Zpěvník', p:'Písně, akordy a trenažér kytary', u:'../zpevnik/', i:'../zpevnik/ikona-192.png', b:'#2dd4bf' },
     { n:'Rádio', p:'Internetová rádia do fitka', u:'../radio/', i:'../radio/ikona-192.png', b:'#a855f7' },
     { n:'Sudoku', p:'Bez reklam, vždy nové zadání', u:'../../sudoku/', i:'../../sudoku/icon-192.png', b:'#eab308' },
+  ]},
+  { nazev: 'Práce', appky: [
+    { n:'Šaton', p:'Kontrola výbrusu šatonu 8/8 ve 3D', u:'../../saton/', i:'../../saton/icon-192.png', b:'#3b6cf6' },
+    { n:'Rovina nástroje', p:'Jak se chyba roviny promítne do výbrusu', u:'../../saton/rovina/', i:'../../saton/icon-192.png', b:'#60a5fa' },
   ]},
   { nazev: 'Pokusy', appky: [
     { n:'Šipky – kamera', p:'Čtení šipek kamerou mobilu', u:'../sipky/', i:'../sipky/ikona-192.png', b:'#ec4899' },
@@ -104,6 +108,7 @@ async function nactiVerzi(url, kam) {
     if (!r.ok) return;
     const html = await r.text();
     const m = html.match(/class="ver"[^>]*>\s*v?\s*([0-9][0-9.]*)/i)
+           || html.match(/const\s+VERSION\s*=\s*['"]([0-9][0-9.]*)['"]/)
            || html.match(/verze\s*v?\s*([0-9]+\.[0-9.]*[0-9])/i)
            || html.match(/\bv([0-9]+\.[0-9]+(?:\.[0-9]+)?)\b/);
     if (m) kam.textContent = 'verze ' + m[1];
