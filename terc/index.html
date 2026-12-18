@@ -38,6 +38,17 @@
   #radioPlay { background:#c8302c; color:#fff; font-weight:bold; padding:.35em .9em; }
   #radioStav { min-width:8em; white-space:nowrap; }
   #radioHlasitost { width:8em; accent-color:#c8302c; }
+  #radioPanel { flex-wrap:wrap; max-width:min(30em, 94vw); }
+  #bEq.zap { background:var(--acc); color:#1a1300; }
+  #eqPanel { flex-basis:100%; border-top:1px solid #3a4652; padding-top:.5em; margin-top:.2em; }
+  #eqPanel[hidden] { display:none; }
+  .eqPresety { display:flex; flex-wrap:wrap; gap:.4em; margin-bottom:.4em; }
+  .eqPresety button { padding:.3em .7em; font-size:.95em; }
+  .eqPresety button.aktivni { background:var(--acc); color:#1a1300; font-weight:bold; }
+  .eqRadek { display:grid; grid-template-columns:4.2em 1fr 3.6em; align-items:center; gap:.5em; margin:.25em 0; }
+  .eqRadek input { width:100%; accent-color:var(--acc); }
+  .eqRadek b { font-weight:normal; color:var(--muted); text-align:right; }
+  #eqStav { font-size:.85em; color:var(--muted); margin-top:.3em; }
   header button { padding:.4em .7em; }
   #bRestart, #bUkoncit, #bZpet, #bRadio, #bCela, #bMenu { min-width:2.4em; padding:.3em .5em; font-size:1.05em; }
   /* šipky kola v hlavičce uprostřed – hodnota v číslech (T20 = 60) */
@@ -325,7 +336,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.74</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.75</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -339,6 +350,14 @@
     <button id="radioPlay">▶</button>
     <span id="radioStav">⏹ Evropa 2</span>
     <input id="radioHlasitost" type="range" min="0" max="100" value="70" title="Hlasitost">
+    <button id="bEq" title="Ekvalizér – ukázat / skrýt">🎚️</button>
+    <div id="eqPanel" hidden>
+      <div class="eqPresety" id="eqPresety"></div>
+      <div class="eqRadek">Basy <input id="eqB" type="range" min="-12" max="12" step="1"> <b id="eqBt"></b></div>
+      <div class="eqRadek">Středy <input id="eqS" type="range" min="-12" max="12" step="1"> <b id="eqSt"></b></div>
+      <div class="eqRadek">Výšky <input id="eqV" type="range" min="-12" max="12" step="1"> <b id="eqVt"></b></div>
+      <div id="eqStav"></div>
+    </div>
   </div>
 </header>
 
@@ -524,7 +543,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.74';
+const VERZE = '1.75';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -2964,14 +2983,16 @@ const STANICE = [
   { nazev: 'Evropa 2', proudy: ['https://ice.actve.net/fm-evropa2-128',
                                 'https://ice.actve.net/web-e2-csweb'] },
 ];
-const radio = new Audio();
-radio.preload = 'none';
+const radioPlain = new Audio();
+radioPlain.preload = 'none';
+// druhý přehrávač jen pro ekvalizér (stanice musí dovolit úpravu zvuku)
+const radioEq = new Audio();
+radioEq.preload = 'none'; radioEq.crossOrigin = 'anonymous';
+let radio = radioPlain;       // právě používaný přehrávač
 let radioChce = false;        // uživatel chce, aby hrálo
 let radioProud = 0, radioPokusy = 0;
 const radioHlasitost = el('radioHlasitost');
 try { const u = localStorage.getItem('radioHlasitost'); if (u) radioHlasitost.value = u; } catch (e) {}
-radio.volume = radioHlasitost.value / 100;
-
 function radioStav(t) { el('radioStav').textContent = t; }
 function radioTlacitka(hraje) {
   el('bRadio').classList.toggle('hraje', hraje);
@@ -3045,13 +3066,24 @@ const E2 = {
 async function radioPust() {
   radioChce = true;
   radioTlacitka(true);
+  if (eqZapnuty() && !nacti(KLIC_EQNEJDE, false) && pripravEq()) {   // nejdřív zkusit přes ekvalizér
+    radio = radioEq; eqCtx.resume && eqCtx.resume();
+    for (const url of await E2.kandidati(false)) {
+      if (!radioChce) return;
+      radioStav('Připojuji (ekvalizér)…');
+      if (await E2.zkus(radioEq, url, 6000)) { E2.uloz(url); ukazEqStav(); return; }
+    }
+    radioEq.removeAttribute('src'); radioEq.load();
+    uloz(KLIC_EQNEJDE, true);                           // rádio úpravu zvuku nedovolí → příště hned normálně
+  }
+  radio = radioPlain;
+  ukazEqStav();
   const ok = await E2.najdiAPust(radio, t => radioChce && radioStav(t), () => radioChce);
   if (!ok && radioChce) radioZastav('Rádio nejde naladit – je internet?');
 }
 function radioZastav(text) {
   radioChce = false;
-  radio.pause();
-  radio.removeAttribute('src'); radio.load();               // úplně odpojit proud – nežere data
+  for (const a of [radioPlain, radioEq]) { a.pause(); a.removeAttribute('src'); a.load(); }   // úplně odpojit proud – nežere data
   radioStav(text || '⏹ ' + STANICE[0].nazev);
   radioTlacitka(false);
 }
@@ -3062,16 +3094,100 @@ function radioChyba() {
   radioStav('Spojení vypadlo, zkouším znovu…');
   radioObnova = setTimeout(() => { radioObnova = null; if (radioChce) radioPust(); }, 1500);
 }
-radio.addEventListener('playing', () => { radioStav('▶ ' + STANICE[0].nazev); });
-radio.addEventListener('error', () => { if (!E2.hleda) radioChyba(); });
-radio.addEventListener('stalled', () => { if (radioChce && !E2.hleda) radioStav('Načítám… (slabý signál?)'); });
+for (const a of [radioPlain, radioEq]) {
+  a.addEventListener('playing', () => { radioStav('▶ ' + STANICE[0].nazev + (a === radioEq ? ' 🎚️' : '')); });
+  a.addEventListener('error', () => { if (!E2.hleda && a === radio && a.getAttribute('src')) radioChyba(); });
+  a.addEventListener('stalled', () => { if (radioChce && !E2.hleda && a === radio) radioStav('Načítám… (slabý signál?)'); });
+}
 
 el('radioPlay').onclick = () => radioChce ? radioZastav() : radioPust();
 radioHlasitost.addEventListener('input', () => {
-  radio.volume = radioHlasitost.value / 100;
+  nastavHlasitostRadia();
   try { localStorage.setItem('radioHlasitost', radioHlasitost.value); } catch (e) {}
 });
 el('bRadio').onclick = () => { el('radioPanel').hidden = !el('radioPanel').hidden; };
+
+// ===== 🎚️ Ekvalizér rádia (stejný jako v appce Rádio) =====
+const KLIC_EQ = 'terc_eq', KLIC_EQNEJDE = 'terc_eq_nejde';
+const EQ_PRESETY = [
+  { n:'Normál',      b:0,  s:0, v:0 },
+  { n:'💪 Víc basů', b:8,  s:0, v:3 },
+  { n:'🗣️ Řeč',      b:-4, s:4, v:2 },
+  { n:'✨ Výšky',    b:0,  s:0, v:6 }
+];
+let eq = nacti(KLIC_EQ, { b:0, s:0, v:0 });
+let eqCtx = null, eqUzly = null;
+function eqZapnuty() { return eq.b !== 0 || eq.s !== 0 || eq.v !== 0; }
+// přehrávač → ztlumení proti chrčení → basy → středy → výšky → hlasitost → reproduktory
+function pripravEq() {
+  if (eqCtx) return true;
+  try {
+    eqCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const zdroj = eqCtx.createMediaElementSource(radioEq);
+    const pred = eqCtx.createGain();
+    const b = eqCtx.createBiquadFilter(); b.type = 'lowshelf';  b.frequency.value = 150;
+    const st = eqCtx.createBiquadFilter(); st.type = 'peaking'; st.frequency.value = 1000; st.Q.value = 0.8;
+    const v = eqCtx.createBiquadFilter(); v.type = 'highshelf'; v.frequency.value = 4000;
+    const hl = eqCtx.createGain();
+    zdroj.connect(pred); pred.connect(b); b.connect(st); st.connect(v); v.connect(hl); hl.connect(eqCtx.destination);
+    eqUzly = { pred, b, s: st, v, hl };
+    nastavEqUzly(); nastavHlasitostRadia();
+    return true;
+  } catch (e) { eqCtx = null; return false; }
+}
+function nastavEqUzly() {
+  if (!eqUzly) return;
+  const t = eqCtx.currentTime;
+  eqUzly.b.gain.setTargetAtTime(eq.b, t, 0.03);
+  eqUzly.s.gain.setTargetAtTime(eq.s, t, 0.03);
+  eqUzly.v.gain.setTargetAtTime(eq.v, t, 0.03);
+  const max = Math.max(0, eq.b, eq.s, eq.v);           // při zesílení trochu ubrat, ať zvuk nechrčí
+  eqUzly.pred.gain.setTargetAtTime(Math.pow(10, -max * 0.5 / 20), t, 0.03);
+}
+function nastavHlasitostRadia() {
+  const h = radioHlasitost.value / 100;
+  radioPlain.volume = h;
+  radioEq.volume = 1;                                    // u ekvalizéru řídí hlasitost vlastní uzel
+  if (eqUzly) eqUzly.hl.gain.value = h;
+}
+nastavHlasitostRadia();
+const dB = x => (x > 0 ? '+' : '') + x + ' dB';
+function kresliEq() {
+  el('eqB').value = eq.b; el('eqS').value = eq.s; el('eqV').value = eq.v;
+  el('eqBt').textContent = dB(eq.b); el('eqSt').textContent = dB(eq.s); el('eqVt').textContent = dB(eq.v);
+  const box = el('eqPresety'); box.innerHTML = '';
+  for (const p of EQ_PRESETY) {
+    const b = document.createElement('button');
+    b.textContent = p.n;
+    if (p.b === eq.b && p.s === eq.s && p.v === eq.v) b.className = 'aktivni';
+    b.onclick = () => { eq = { b:p.b, s:p.s, v:p.v }; zmenaEq(true); };
+    box.appendChild(b);
+  }
+  el('bEq').classList.toggle('zap', eqZapnuty());
+  ukazEqStav();
+}
+function zmenaEq(hotovo) {
+  uloz(KLIC_EQ, eq);
+  if (hotovo) localStorage.removeItem(KLIC_EQNEJDE);   // nové nastavení → ekvalizér zkusit znovu
+  nastavEqUzly();
+  kresliEq();
+  // hraje normálně a ekvalizér se zapnul → přeladit přes ekvalizér
+  if (hotovo && radioChce && radio === radioPlain && eqZapnuty() && !nacti(KLIC_EQNEJDE, false) && !E2.hleda) {
+    radioPlain.pause(); radioPlain.removeAttribute('src'); radioPlain.load(); radioPust();
+  }
+}
+function ukazEqStav() {
+  el('eqStav').textContent = !eqZapnuty() ? 'Normál: zvuk bez úprav.'
+    : nacti(KLIC_EQNEJDE, false) ? '⚠️ Rádio úpravu zvuku nedovolí, hraje normálně.'
+    : radio === radioEq && radioChce ? '✅ Ekvalizér upravuje zvuk rádia.'
+    : 'Ekvalizér se použije, až pustíš rádio.';
+}
+for (const [id, k] of [['eqB','b'], ['eqS','s'], ['eqV','v']]) {
+  el(id).oninput = () => { eq[k] = Number(el(id).value); zmenaEq(false); };
+  el(id).onchange = () => zmenaEq(true);
+}
+el('bEq').onclick = () => { el('eqPanel').hidden = !el('eqPanel').hidden; };   // ukázat / skrýt po nastavení
+kresliEq();
 
 // =====================================================================
 //  START
