@@ -325,7 +325,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.73</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.74</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -524,7 +524,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.73';
+const VERZE = '1.74';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -820,7 +820,8 @@ function kresliNastaveni() {
   });
   document.querySelectorAll('#volbaHlas button[data-hlas]').forEach(b => {
     b.classList.toggle('vybrano', !!nast.hlas === (b.dataset.hlas === '1'));
-    b.onclick = () => { nast.hlas = b.dataset.hlas === '1'; uloz(KLIC_NAST, nast); kresliNastaveni(); if (nast.hlas) rekni('tripl dvacet'); };
+    b.onclick = () => { nast.hlas = b.dataset.hlas === '1'; uloz(KLIC_NAST, nast); kresliNastaveni();
+                        if (nast.hlas) rekni('tripl dvacet'); else if (budik) budik.suspend(); };
   });
   el('bHlasTest').onclick = () => rekni('tripl dvacet, dabl šestnáct, bul');
   hlasPoznamka();
@@ -1448,8 +1449,27 @@ function ceskyHlas() {
 // Řeč se nejdřív krátce posbírá (třeba 3× mimo) a pak řekne vcelku – rychle za sebou
 // zadané věty by jinak první slovo „polkly“ (hlavně přes Bluetooth repráček, který se probouzí).
 let hlasFronta = [], hlasCas = null;
+// Zvuk přes TV (HDMI) nebo Bluetooth se v tichu uspává a probouzí se pozdě → polyká začátek řeči.
+// Dokud je hlas zapnutý, hraje proto neslyšitelný „šum“, který výstup drží vzhůru.
+let budik = null;
+function udrzZvuk() {
+  try {
+    if (!budik) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      const ctx = new AC();
+      const buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1);
+      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+      const g = ctx.createGain(); g.gain.value = 0.0004;          // ~ -68 dB, neslyšitelné
+      src.connect(g).connect(ctx.destination); src.start();
+      budik = ctx;
+    }
+    if (budik.state === 'suspended') budik.resume();
+  } catch (e) {}
+}
 function rekni(text, o) {
   if (!('speechSynthesis' in window)) return;
+  udrzZvuk();
   hlasFronta.push({ text, o: o || {} });
   clearTimeout(hlasCas);
   hlasCas = setTimeout(rekniTed, 350);
@@ -1469,6 +1489,7 @@ function rekniJedno(text, o) {
   const v = ceskyHlas(); if (v) u.voice = v;
   speechSynthesis.speak(u);
 }
+document.addEventListener('pointerdown', () => { if (nast.hlas) udrzZvuk(); });
 function hlasPoznamka() {
   const p = el('hlasPozn'); if (!p) return;
   p.textContent = !('speechSynthesis' in window) ? 'Tento prohlížeč neumí mluvit.'
