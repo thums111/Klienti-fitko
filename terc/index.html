@@ -336,7 +336,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.75</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.76</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -543,7 +543,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.75';
+const VERZE = '1.76';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1467,7 +1467,7 @@ function ceskyHlas() {
 }
 // Řeč se nejdřív krátce posbírá (třeba 3× mimo) a pak řekne vcelku – rychle za sebou
 // zadané věty by jinak první slovo „polkly“ (hlavně přes Bluetooth repráček, který se probouzí).
-let hlasFronta = [], hlasCas = null;
+let hlasFronta = [], hlasCas = null, hlasKoloKlic = null;
 // Zvuk přes TV (HDMI) nebo Bluetooth se v tichu uspává a probouzí se pozdě → polyká začátek řeči.
 // Dokud je hlas zapnutý, hraje proto neslyšitelný „šum“, který výstup drží vzhůru.
 let budik = null;
@@ -1493,6 +1493,15 @@ function rekni(text, o) {
   clearTimeout(hlasCas);
   hlasCas = setTimeout(rekniTed, 350);
 }
+const KRAT = ['', '', 'dvakrát', 'třikrát', 'čtyřikrát', 'pětkrát', 'šestkrát'];
+function zhustiOpakovani(text) {                    // „mimo. mimo. mimo“ → „třikrát mimo“
+  const v = [];
+  for (const c of text.split('. ')) {
+    const p = v[v.length - 1];
+    if (p && p.t === c) p.n++; else v.push({ t: c, n: 1 });
+  }
+  return v.map(x => x.n > 1 && KRAT[x.n] ? KRAT[x.n] + ' ' + x.t : Array(x.n).fill(x.t).join('. ')).join('. ');
+}
 function rekniTed() {
   const f = hlasFronta; hlasFronta = [];
   const kusy = [];                                  // stejné nastavení hlasu → jedna věta
@@ -1500,6 +1509,7 @@ function rekniTed() {
     const p = kusy[kusy.length - 1];
     if (p && p.o.pitch === x.o.pitch && p.o.rate === x.o.rate) p.text += '. ' + x.text; else kusy.push({ ...x });
   }
+  kusy.forEach(k => { k.text = zhustiOpakovani(k.text); });
   kusy.forEach((k, i) => rekniJedno((i === 0 ? ', ' : '') + k.text, k.o));   // čárka na začátek = krátký nádech
 }
 function rekniJedno(text, o) {
@@ -2752,6 +2762,13 @@ function prekresli() {
       : (stav.cisloKola || 1) + (stav.koloHotovo && (stav.tah + 1) % stav.hraci.length === stav.zacinal ? 1 : 0);
     el('koloInfo').textContent = stav.konec ? '' : !tren && stav.rozhoz ? '🎯 Rozhoz na střed'
       : 'Kolo ' + (max ? Math.min(k, max) + ' / ' + max : k);
+    // hlas: nové kolo → „kolo tři“, poslední → „poslední kolo“ (až po hlášení šipky)
+    const klic = stav.idHry + ':' + (stav.rozhoz ? 'r' : Math.min(k, max || k));
+    if (nast.hlas && !stav.konec && klic !== hlasKoloKlic) {
+      const text = !tren && stav.rozhoz ? 'rozhoz na střed' : max && k >= max ? 'poslední kolo' : 'kolo ' + cisloSlovy(k);
+      if (hlasKoloKlic !== null || stav.kolo.length === 0) setTimeout(() => rekni(text), 0);
+    }
+    hlasKoloKlic = klic;
   }
 
   // levý sloupec
