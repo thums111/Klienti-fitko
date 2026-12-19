@@ -339,7 +339,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.87</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
+  <h1>🎯 Šipky <span class="ver">v1.88</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -546,7 +546,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.87';
+const VERZE = '1.88';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -787,7 +787,7 @@ let historie = [];      // pro ↶ Zpět
 //  NASTAVENÍ
 // =====================================================================
 const POPISY = {
-  'kriket':'Zavři 15–20 a bull (3 zásahy). Na zavřeném čísle sbíráš body, dokud ho soupeř nezavře.'
+  'kriket':'Zavři 15–20 (3 zásahy) a střed (3 šipky ve středu – 25 i Bull). Na zavřeném čísle sbíráš body, dokud ho soupeř nezavře.'
 };
 
 function kresliNastaveni() {
@@ -1310,15 +1310,17 @@ function hodKriket(s) {
   stav.kolo.push(s);
   h.sipek++;
   if (KRIKET_CISLA.includes(s.n) && s.m > 0) {
-    h.zasahu += s.m;
+    // střed: každá šipka ve středu (25 i Bull) = 1 zásah → na zavření jsou potřeba 3 šipky
+    const zas = s.n === 25 ? 1 : s.m;
+    h.zasahu += zas;
     const pred = h.marky[s.n];
-    const po = pred + s.m;
+    const po = pred + zas;
     const navic = Math.max(0, po - 3);            // zásahy nad zavření = body
     h.marky[s.n] = Math.min(3, po);
     if (pred < 3 && po >= 3) { hracStat(h).zavrenoV[s.n] = h.kola.length + 1; }
     // body se sbírají, dokud má číslo otevřené aspoň jeden soupeř – při hře o samotě vždy
     const souperOtevreny = stav.hraci.length === 1 || stav.hraci.some((o, i) => i !== stav.tah && o.marky[s.n] < 3);
-    if (navic > 0 && souperOtevreny) h.body += navic * s.n;
+    if (navic > 0 && souperOtevreny) h.body += s.n === 25 ? (s.m === 2 ? 50 : 25) : navic * s.n;   // střed: 25 nebo 50 bodů
   }
   if (!h.vseZavreno && KRIKET_CISLA.every(c => h.marky[c] >= 3)) h.vseZavreno = h.sipek;   // rekord: za kolik šipek zavřel všechno
   const doBodu = stav.hraci.length === 1 && limitKol() > 0;   // sám a na kola: po zavření dohazuješ body
@@ -1440,11 +1442,11 @@ function sipkaSlovy(s) {
 function hlasHodu(s, h, bylRozhoz, markyPred) {
   const t = [];
   if (!bylRozhoz) t.push(sipkaSlovy(s));
-  if (stav.typ === 'kriket' && markyPred && h.marky) {          // „dvacet zavřeno“, u bullu „padesát zavřeno“
+  if (stav.typ === 'kriket' && markyPred && h.marky) {          // „dvacet zavřeno“, „střed zavřeno“
     const nove = Object.keys(h.marky).filter(n => (markyPred[n] || 0) < 3 && h.marky[n] >= 3);
     if (nove.length) {
       const vse = Object.keys(h.marky).every(n => h.marky[n] >= 3);
-      t.push(vse ? 'všechno zavřeno' : nove.map(n => (n === '25' ? 'padesát' : cisloSlovy(Number(n))) + ' zavřeno').join('. '));
+      t.push(vse ? 'všechno zavřeno' : nove.map(n => (n === '25' ? 'střed' : cisloSlovy(Number(n))) + ' zavřeno').join('. '));
     }
   }
   if (stav.konec) {
