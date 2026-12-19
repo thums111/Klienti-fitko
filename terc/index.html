@@ -339,7 +339,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.86</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
+  <h1>🎯 Šipky <span class="ver">v1.87</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -546,7 +546,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.86';
+const VERZE = '1.87';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1398,12 +1398,13 @@ function hod(s) {
   if (!stav || stav.konec || stav.koloHotovo) return;
   zapamatuj();
   const h = stav.hraci[stav.tah], bylRozhoz = stav.rozhoz;
+  const markyPred = h.marky ? { ...h.marky } : null;          // kriket: co bylo zavřené před šipkou
   if (!stav.kolo.length) stav.bodyNaZacatku = h.body || 0;     // kriket: kolik bodů hráč v kole přidal
   if (stav.rozhoz) hodRozhoz(s);
   else if (stav.typ === 'x01') hodX01(s);
   else if (stav.typ === 'trenink') hodTrenink(s);
   else hodKriket(s);
-  if (nast.hlas) hlasHodu(s, h, bylRozhoz);
+  if (nast.hlas) hlasHodu(s, h, bylRozhoz, markyPred);
   ulozStav();
   if (stav.koloHotovo && !stav.konec) spustAutoDalsi();
   prekresli();
@@ -1436,9 +1437,16 @@ function sipkaSlovy(s) {
   return (s.m === 3 ? 'tripl ' : s.m === 2 ? 'dabl ' : '') + cisloSlovy(s.n);
 }
 // šipka + po 3. šipce součet kola (X01) / získané body (kriket) + na konci vítěz
-function hlasHodu(s, h, bylRozhoz) {
+function hlasHodu(s, h, bylRozhoz, markyPred) {
   const t = [];
   if (!bylRozhoz) t.push(sipkaSlovy(s));
+  if (stav.typ === 'kriket' && markyPred && h.marky) {          // „dvacet zavřeno“, u bullu „padesát zavřeno“
+    const nove = Object.keys(h.marky).filter(n => (markyPred[n] || 0) < 3 && h.marky[n] >= 3);
+    if (nove.length) {
+      const vse = Object.keys(h.marky).every(n => h.marky[n] >= 3);
+      t.push(vse ? 'všechno zavřeno' : nove.map(n => (n === '25' ? 'padesát' : cisloSlovy(Number(n))) + ' zavřeno').join('. '));
+    }
+  }
   if (stav.konec) {
     if (stav.typ !== 'trenink' && stav.vitez !== undefined) t.push('Vyhrává ' + stav.hraci[stav.vitez].jmeno);
   } else if (stav.typ === 'x01' && !stav.koloHotovo && !stav.rozhoz && !bylRozhoz && (s.b || 0) > 0) {
