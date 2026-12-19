@@ -336,7 +336,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.80</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.81</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -543,7 +543,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.80';
+const VERZE = '1.81';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -842,7 +842,7 @@ function kresliNastaveni() {
     b.onclick = () => { nast.hlas = b.dataset.hlas === '1'; uloz(KLIC_NAST, nast); kresliNastaveni();
                         if (nast.hlas) rekni('tripl dvacet'); else if (budik) budik.suspend(); };
   });
-  el('bHlasTest').onclick = () => rekni('tripl dvacet, dabl šestnáct, bůůl!');
+  el('bHlasTest').onclick = () => rekni('tripl dvacet, dabl šestnáct, padesát');
   hlasPoznamka();
   el('bStart').textContent = trenink ? '▶ Začít trénink' : '▶ Začít hru';
   kresliRekordy();
@@ -1429,7 +1429,7 @@ function cisloSlovy(n) {                                   // 0–999
 }
 function sipkaSlovy(s) {
   if (!s.n) return 'mimo';
-  if (s.n === 25) return s.m === 2 ? 'bůůl!' : 'dvacet pět';      // dlouhé „ů“ + vykřičník = zní jasně, ne utlumeně
+  if (s.n === 25) return s.m === 2 ? 'padesát' : 'dvacet pět';    // bull se říká číslem – slovo „bul“ hlas polyká
   return (s.m === 3 ? 'tripl ' : s.m === 2 ? 'dabl ' : '') + cisloSlovy(s.n);
 }
 // šipka + po 3. šipce součet kola (X01) / získané body (kriket) + na konci vítěz
@@ -1465,7 +1465,7 @@ function hlasRekordu(seznam) {
   setTimeout(() => rekni(t), 0);
 }
 function tipSlovy(x) {                              // 'T20' → tripl dvacet, 'D18' → dabl osmnáct, 'Bull' → bul
-  if (x === 'Bull') return 'bůůl';
+  if (x === 'Bull') return 'padesát';
   if (x === '25') return 'dvacet pět';
   return (x[0] === 'T' ? 'tripl ' : x[0] === 'D' ? 'dabl ' : '') + cisloSlovy(Number(x.replace(/^[TD]/, '')));
 }
