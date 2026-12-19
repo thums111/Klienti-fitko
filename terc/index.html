@@ -50,7 +50,7 @@
   .eqRadek b { font-weight:normal; color:var(--muted); text-align:right; }
   #eqStav { font-size:.85em; color:var(--muted); margin-top:.3em; }
   header button { padding:.4em .7em; }
-  #bRestart, #bUkoncit, #bZpet, #bRadio, #bCela, #bMenu { min-width:2.4em; padding:.3em .5em; font-size:1.05em; }
+  #bRestart, #bUkoncit, #bZpet, #bRadio, #bCela, #bMenu, #bAktualizovat { min-width:2.4em; padding:.3em .5em; font-size:1.05em; }
   /* šipky kola v hlavičce uprostřed – hodnota v číslech (T20 = 60) */
   #stredHlavicky { flex:1; min-width:0; display:flex; align-items:center; justify-content:center; gap:.8em; }
   header #kolo { width:min(20em, 100%); }
@@ -336,13 +336,14 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.81</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.82</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
   <button id="bUkoncit" style="display:none" title="Ukončit trénink teď (výsledek se nezapočítá do rekordů)">🏁</button>
   <button id="bZpet" title="Vrátit poslední krok">↶</button>
   <button id="bRadio" title="Rádio Evropa 2 (klávesa R)">📻</button>
+  <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button>
   <button id="bCela" title="Celá obrazovka (klávesa F)">⛶</button>
   <button id="bMenu" title="Nastavení hry">☰</button>
   <!-- Rádio: malý panel pod hlavičkou -->
@@ -543,7 +544,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.81';
+const VERZE = '1.82';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -3136,6 +3137,18 @@ radioHlasitost.addEventListener('input', () => {
   try { localStorage.setItem('radioHlasitost', radioHlasitost.value); } catch (e) {}
 });
 el('bRadio').onclick = () => { el('radioPanel').hidden = !el('radioPanel').hidden; };
+
+// 🔄 Aktualizovat: stáhne stránku znovu z webu (bez uložené kopie) a načte ji – jako Ctrl + F5.
+//    Rozehraná hra, rekordy i nastavení zůstanou (jsou uložené v prohlížeči).
+el('bAktualizovat').onclick = async () => {
+  el('bAktualizovat').textContent = '⏳';
+  try {
+    const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache:'reload' })).text();
+    const m = t.match(/const VERZE = '([\d.]+)'/);
+    if (m && m[1] === VERZE) { el('bAktualizovat').textContent = '✅'; setTimeout(() => el('bAktualizovat').textContent = '🔄', 1500); return; }   // už je nejnovější
+  } catch (e) {}
+  location.replace(location.pathname + '?v=' + Date.now());
+};
 
 // ===== 🎚️ Ekvalizér rádia (stejný jako v appce Rádio) =====
 const KLIC_EQ = 'terc_eq', KLIC_EQNEJDE = 'terc_eq_nejde';
