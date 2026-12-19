@@ -336,7 +336,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.78</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.79</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -543,7 +543,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.78';
+const VERZE = '1.79';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -2776,9 +2776,9 @@ function prekresli() {
     if (nast.hlas && !stav.konec && klic !== hlasKoloKlic) {
       const text = !tren && stav.rozhoz ? 'rozhoz na střed' : max && k >= max ? 'poslední kolo' : poradiSlovy(k) + ' kolo';
       const prvni = k === 1 && !stav.rozhoz && stav.hraci.every(h => !h.sipek && !(h.t && h.t.kola));
-      if (prvni) {                                    // začátek hry: „první kolo“ až po 5 s (dojdeš k čáře)
+      if (prvni) {                                    // začátek hry: „první kolo“ až po 2 s
         const id = stav.idHry;
-        setTimeout(() => { if (stav && stav.idHry === id && !stav.konec && !stav.kolo.length && stav.hraci.every(h => !h.sipek)) rekni(text); }, 5000);
+        setTimeout(() => { if (stav && stav.idHry === id && !stav.konec && !stav.kolo.length && stav.hraci.every(h => !h.sipek)) rekni(text); }, 2000);
       } else if (hlasKoloKlic !== null || stav.kolo.length === 0) setTimeout(() => rekni(text), 0);
     }
     hlasKoloKlic = klic;
