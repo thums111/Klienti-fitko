@@ -1414,12 +1414,12 @@ const JEDNOTKY = ['nula', 'jedna', 'dva', 'tři', 'čtyři', 'pět', 'šest', 's
 const DESITKY = ['', '', 'dvacet', 'třicet', 'čtyřicet', 'padesát', 'šedesát', 'sedmdesát', 'osmdesát', 'devadesát'];
 const STOVKY = ['', 'sto', 'dvě stě', 'tři sta', 'čtyři sta', 'pět set', 'šest set', 'sedm set', 'osm set', 'devět set'];
 // 1 → první, 2 → druhé, 21 → dvacáté první (pro „druhé kolo“)
-const PORADI = ['', 'první', 'druhé', 'třetí', 'čtvrté', 'páté', 'šesté', 'sedmé', 'osmé', 'deváté', 'desáté', 'jedenácté', 'dvanácté',
+const PORADI_SL = ['', 'první', 'druhé', 'třetí', 'čtvrté', 'páté', 'šesté', 'sedmé', 'osmé', 'deváté', 'desáté', 'jedenácté', 'dvanácté',
                 'třinácté', 'čtrnácté', 'patnácté', 'šestnácté', 'sedmnácté', 'osmnácté', 'devatenácté'];
-const PORADI_DES = ['', '', 'dvacáté', 'třicáté', 'čtyřicáté', 'padesáté', 'šedesáté', 'sedmdesáté', 'osmdesáté', 'devadesáté'];
+const PORADI_DES_SL = ['', '', 'dvacáté', 'třicáté', 'čtyřicáté', 'padesáté', 'šedesáté', 'sedmdesáté', 'osmdesáté', 'devadesáté'];
 function poradiSlovy(n) {
-  if (n < 20) return PORADI[n];
-  if (n < 100) return PORADI_DES[Math.floor(n / 10)] + (n % 10 ? ' ' + PORADI[n % 10] : '');
+  if (n < 20) return PORADI_SL[n];
+  if (n < 100) return PORADI_DES_SL[Math.floor(n / 10)] + (n % 10 ? ' ' + PORADI_SL[n % 10] : '');
   return cisloSlovy(n) + '.';
 }
 function cisloSlovy(n) {                                   // 0–999
