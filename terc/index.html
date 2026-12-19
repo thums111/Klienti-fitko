@@ -339,7 +339,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.89</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
+  <h1>🎯 Šipky <span class="ver">v1.90</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -546,7 +546,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.89';
+const VERZE = '1.90';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1450,7 +1450,7 @@ function hlasHodu(s, h, bylRozhoz, markyPred) {
     }
   }
   if (stav.konec) {
-    if (stav.typ !== 'trenink' && stav.vitez !== undefined) t.push('Vyhrává ' + stav.hraci[stav.vitez].jmeno);
+    // „konec hry, vyhrává …“ hlásí přímo vyhra() / trDokonci() – i když hra skončí bez šipky (došla kola)
   } else if (stav.typ === 'x01' && !stav.koloHotovo && !stav.rozhoz && !bylRozhoz && (s.b || 0) > 0) {
     // během kola: šipka tě srazila na číslo, které zavřeš jedním doublem → hned poradí (121 → 21, 60 → „hraj dabl dvacet“)
     const dbl = stav.doubleOut !== false && zavreniKonec(h.zbyva, true);
@@ -1646,6 +1646,7 @@ function dalsiHrac(uzZapamatovano) {
 function vyhra(rozhozem) {
   const h = stav.hraci[stav.tah];
   stav.konec = true;
+  if (nast.hlas) setTimeout(() => rekni('Konec hry. ' + (stav.hraci.length > 1 ? 'Vyhrává ' + h.jmeno : 'Dohráno')), 0);
   ulozZapas(h.jmeno);
   ulozRekordyHry(rozhozem);
   stav.vysledekUkazan = false;          // výsledek se ukáže až po prodlevě (jako přepnutí hráče)
@@ -2536,6 +2537,7 @@ function kresliJedenCil(c, g) {
 // ---------- konec tréninku a rekordy ----------
 function trDokonci(predcasne) {
   stav.vysledekUkazan = false;
+  if (nast.hlas) setTimeout(() => rekni('Konec tréninku'), 0);
   const tr = TRENINKY[stav.trenink];
   if (stav.hraci.some(h => h.t.limitKonec)) predcasne = true;   // došla kola dřív, než byl cíl splněn
   stav.konec = true;
