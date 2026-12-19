@@ -337,7 +337,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.84</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
+  <h1>🎯 Šipky <span class="ver">v1.85</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -544,7 +544,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.84';
+const VERZE = '1.85';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1889,6 +1889,10 @@ function rada25(navic) {
 function kresliRychlou() {
   const zamceno = !stav || stav.konec || stav.koloHotovo;
   const box = el('rychla');
+  // Kriket: tlačítka 20–15 a Bull jsou vidět vždy (skrývání jen u ostatních her)
+  const krik = !!stav && stav.typ === 'kriket';
+  box.classList.toggle('sbaleno', !krik && nast.rychla === false);
+  el('bRychla').hidden = krik;
   // Tréninky: jen aktuální cíl (případně jeho části) a Mimo
   let cile = null;
   if (stav && stav.typ === 'trenink') {
