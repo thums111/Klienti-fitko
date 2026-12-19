@@ -336,7 +336,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.76</span></h1>
+  <h1>🎯 Šipky <span class="ver">v1.77</span></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -543,7 +543,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.76';
+const VERZE = '1.77';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1413,6 +1413,15 @@ const JEDNOTKY = ['nula', 'jedna', 'dva', 'tři', 'čtyři', 'pět', 'šest', 's
                   'třináct', 'čtrnáct', 'patnáct', 'šestnáct', 'sedmnáct', 'osmnáct', 'devatenáct'];
 const DESITKY = ['', '', 'dvacet', 'třicet', 'čtyřicet', 'padesát', 'šedesát', 'sedmdesát', 'osmdesát', 'devadesát'];
 const STOVKY = ['', 'sto', 'dvě stě', 'tři sta', 'čtyři sta', 'pět set', 'šest set', 'sedm set', 'osm set', 'devět set'];
+// 1 → první, 2 → druhé, 21 → dvacáté první (pro „druhé kolo“)
+const PORADI = ['', 'první', 'druhé', 'třetí', 'čtvrté', 'páté', 'šesté', 'sedmé', 'osmé', 'deváté', 'desáté', 'jedenácté', 'dvanácté',
+                'třinácté', 'čtrnácté', 'patnácté', 'šestnácté', 'sedmnácté', 'osmnácté', 'devatenácté'];
+const PORADI_DES = ['', '', 'dvacáté', 'třicáté', 'čtyřicáté', 'padesáté', 'šedesáté', 'sedmdesáté', 'osmdesáté', 'devadesáté'];
+function poradiSlovy(n) {
+  if (n < 20) return PORADI[n];
+  if (n < 100) return PORADI_DES[Math.floor(n / 10)] + (n % 10 ? ' ' + PORADI[n % 10] : '');
+  return cisloSlovy(n) + '.';
+}
 function cisloSlovy(n) {                                   // 0–999
   if (n < 20) return JEDNOTKY[n];
   if (n < 100) return DESITKY[Math.floor(n / 10)] + (n % 10 ? ' ' + JEDNOTKY[n % 10] : '');
@@ -2765,7 +2774,7 @@ function prekresli() {
     // hlas: nové kolo → „kolo tři“, poslední → „poslední kolo“ (až po hlášení šipky)
     const klic = stav.idHry + ':' + (stav.rozhoz ? 'r' : Math.min(k, max || k));
     if (nast.hlas && !stav.konec && klic !== hlasKoloKlic) {
-      const text = !tren && stav.rozhoz ? 'rozhoz na střed' : max && k >= max ? 'poslední kolo' : 'kolo ' + cisloSlovy(k);
+      const text = !tren && stav.rozhoz ? 'rozhoz na střed' : max && k >= max ? 'poslední kolo' : poradiSlovy(k) + ' kolo';
       if (hlasKoloKlic !== null || stav.kolo.length === 0) setTimeout(() => rekni(text), 0);
     }
     hlasKoloKlic = klic;
