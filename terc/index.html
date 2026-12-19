@@ -337,7 +337,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.83</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
+  <h1>🎯 Šipky <span class="ver">v1.84</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -544,7 +544,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.83';
+const VERZE = '1.84';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -3142,11 +3142,8 @@ el('bRadio').onclick = () => { el('radioPanel').hidden = !el('radioPanel').hidde
 //    Rozehraná hra, rekordy i nastavení zůstanou (jsou uložené v prohlížeči).
 el('bAktualizovat').onclick = async () => {
   el('bAktualizovat').textContent = '⏳';
-  try {
-    const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache:'reload' })).text();
-    const m = t.match(/const VERZE = '([\d.]+)'/);
-    if (m && m[1] === VERZE) { el('bAktualizovat').textContent = '✅'; setTimeout(() => el('bAktualizovat').textContent = '🔄', 1500); return; }   // už je nejnovější
-  } catch (e) {}
+  // vždy znovu načíst – stejná stránka bez uložené kopie (staré „✅ je aktuální“ se mohlo splést)
+  try { await fetch(location.pathname, { cache:'reload' }); } catch (e) {}
   location.replace(location.pathname + '?v=' + Date.now());
 };
 
