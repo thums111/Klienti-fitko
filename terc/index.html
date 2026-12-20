@@ -272,7 +272,7 @@
   #terc { width:100%; height:100%; max-height:100%; touch-action:manipulation; user-select:none; }
   #terc .pole { cursor:pointer; }
   /* zesvětlení pole pod myší – jen pro myš; na dotykovém monitoru by ťuknuté pole „svítilo“ dál */
-  @media (hover:hover) and (pointer:fine) { #terc .pole:hover { filter:brightness(1.25); } }
+  body.mys #terc .pole:hover { filter:brightness(1.25); }
 
   /* statistika (místo číselníku) */
   #statBox { background:var(--panel); border-radius:10px; padding:.45em .55em; }
@@ -355,7 +355,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.97</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
+  <h1>🎯 Šipky <span class="ver">v1.98</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -569,7 +569,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.97';
+const VERZE = '1.98';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1568,6 +1568,9 @@ function rekniJedno(text, o) {
   speechSynthesis.speak(u);
 }
 document.addEventListener('pointerdown', () => { if (nast.hlas) udrzZvuk(); });
+// zesvětlení pole pod kurzorem jen když opravdu jezdíš myší; po ťuknutí prstem se vypne
+document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') document.body.classList.add('mys'); });
+document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') document.body.classList.remove('mys'); }, true);
 function hlasPoznamka() {
   const p = el('hlasPozn'); if (!p) return;
   p.textContent = !('speechSynthesis' in window) ? 'Tento prohlížeč neumí mluvit.'
