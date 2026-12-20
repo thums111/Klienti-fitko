@@ -78,10 +78,18 @@
   .sekce { margin-bottom:1.2em; }
   /* velká obrazovka: nastavení ve 3 sloupcích, vše na jednu plochu bez posouvání */
   @media (min-width: 1100px) and (orientation: landscape) {
-    #nastaveni { max-width:1500px; padding:.6em 1.2em; font-size:.92em; }
-    #nastaveni > .hlavni, #bPokracovat { max-width:560px; margin-left:auto; margin-right:auto; display:block; }
-    .sloupce { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:1.4em; align-items:start; margin-top:.6em; }
-    .sloupce .sekce { margin-bottom:.9em; }
+    /* písmo podle výšky okna – menší okno = menší písmo, ať se vše vejde */
+    #nastaveni { max-width:1500px; padding:.5em 1.2em; font-size:clamp(11px, 2.1vh, 16px); }
+    #nastaveni > .hlavni, #bPokracovat { max-width:560px; margin-left:auto; margin-right:auto; display:block; padding:.6em; }
+    .sloupce { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:1.2em; align-items:start; margin-top:.5em; }
+    .sloupce .sekce { margin-bottom:.7em; }
+    .sloupce h2 { margin:.2em 0 .4em; }
+    .sloupce .volby { gap:.35em; }
+    .sloupce .volby button { padding:.5em .4em; min-width:3.5em; font-size:1em; }
+    .sloupce .mrz { gap:.3em; margin:.2em 0 .5em; }
+    .sloupce .mrz button { padding:.4em .2em; }
+    .sloupce #cilMrizka button { padding:.4em 0; }
+    #popisHry { margin-top:.4em; padding:.4em .6em; }
     #zalohaDnes { margin-top:0; }
   }
   .sekce h2 { font-size:1em; color:var(--muted); font-weight:normal; margin:0 0 .5em; }
@@ -346,7 +354,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.93</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
+  <h1>🎯 Šipky <span class="ver">v1.94</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -559,7 +567,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.93';
+const VERZE = '1.94';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
