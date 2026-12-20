@@ -244,7 +244,6 @@
   #rychla.kriketV button { grid-column:auto !important; grid-row:auto !important; font-size:1.15em; }
   #rychla.kriketV button.b50 { grid-column:1 / -1 !important; }
   #rychla.kriketV button.zavr { box-shadow:inset 0 0 0 3px #3fb950; }            /* zavřené mnou */
-  #rychla.kriketV button.mrtve { opacity:.4; }                                   /* zavřené všemi */
   /* skrytá rychlá volba: zůstane jen řada Mimo */
   #rychla.sbaleno > :not(.mimoRada) { display:none !important; }
   #rychla.sbaleno { grid-template-rows:none; grid-auto-rows:3.2em; flex:0 0 auto !important; }
@@ -339,7 +338,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.90</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
+  <h1>🎯 Šipky <span class="ver">v1.91</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -546,7 +545,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.90';
+const VERZE = '1.91';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1742,7 +1741,7 @@ function kolaHTML() {
   const H = stav.hraci.map(hracStat);
   // k zapsaným kolům přidat i právě rozehrané kolo hráče, který hází (průběžně po každé šipce)
   const KK = H.map((h, i) => {
-    if (i !== stav.tah || stav.konec || !stav.kolo.length || stav.rozhoz) return h.kola;
+    if (i !== stav.tah || stav.konec || stav.rozhoz) return h.kola;   // nové kolo: prázdný řádek hned, plní se šipkami
     if (stav.typ === 'trenink' && stav.koloHotovo) return h.kola;      // trénink kolo zapíše hned po 3. šipce
     const k = { s: stav.kolo.map(x => x.t), n: stav.kolo.length, ziv: true, z: stav.kolo.map(x => x.z ? 1 : 0) };
     if (stav.typ === 'x01') { k.b = stav.prehoz ? 0 : stav.zacatek - h.zbyva; k.p = stav.prehoz; k.z = h.zbyva; }
@@ -1802,6 +1801,7 @@ function kolaHTML() {
         if (pocet) cls = 'top';
       }
       else txt = k.s.join(' ') || '–';
+      if (k.ziv && !k.n) { txt = '· · ·'; zb = ''; cls = ''; }       // kolo začalo, ještě nic nehozeno
       if (k.ziv) cls += ' ziv';
       html += '<td class="' + cls + '" title="' + esc(k.s.join(' · ')) + '">' + esc(txt) + zb + '</td>';
     });
@@ -1920,12 +1920,11 @@ function kresliRychlou() {
   }
   // Kriket: 20–15 (single, double, triple) a Bull/25 – zůstanou vidět i po zavření, jen s ✓
   //   ✓ zeleně = toto číslo máš zavřené ty (body z něj, dokud ho soupeř nemá zavřené)
-  //   ✓ šedě   = zavřené všemi, už nic nedá
   const kriket = stav && stav.typ === 'kriket';
   if (kriket) {
     cile = [];
     const ja = stav.hraci[stav.tah];
-    const stavC = n => stav.hraci.every(h => h.marky[n] >= 3) ? ' mrtve' : ja.marky[n] >= 3 ? ' zavr' : '';
+    const stavC = n => ja.marky[n] >= 3 ? ' zavr' : '';
     for (const n of [20, 19, 18, 17, 16, 15]) {
       const z = stavC(n), f = z ? ' ✓' : '';
       cile.push({ t:String(n) + f, n, m:1, k:'s' + z }, { t:'D' + n + f, n, m:2, k:'d' + z }, { t:'T' + n + f, n, m:3, k:'t' + z });
