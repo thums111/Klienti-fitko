@@ -338,7 +338,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.91</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
+  <h1>🎯 Šipky <span class="ver">v1.92</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -545,7 +545,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.91';
+const VERZE = '1.92';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1748,6 +1748,11 @@ function kolaHTML() {
     if (stav.typ === 'kriket') k.mk = stav.kolo.reduce((a, x) => a + (KRIKET_CISLA.includes(x.n) ? x.m : 0), 0);
     return h.kola.concat([k]);
   });
+  // po poslední šipce kola hned prázdný řádek dalšího kola (nečeká na přepnutí hráče)
+  if (stav.koloHotovo && !stav.konec && !stav.rozhoz) {
+    const dalsi = (stav.tah + 1) % stav.hraci.length;
+    KK[dalsi] = KK[dalsi].concat([{ s: [], n: 0, ziv: true, z: [] }]);
+  }
   const pocet = Math.max(0, ...KK.map(k => k.length));
   const x01 = stav.typ === 'x01', kr = stav.typ === 'kriket';
   const od = Math.max(0, pocet - 15);
