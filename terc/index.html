@@ -354,7 +354,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.95</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
+  <h1>🎯 Šipky <span class="ver">v1.96</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -568,7 +568,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.95';
+const VERZE = '1.96';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -2104,8 +2104,9 @@ function kresliZnacky() {
   if (!g) return;
   g.innerHTML = '';
   // při rozhozu jsou vidět šipky všech, kdo už hodili (číslo = pořadí hráče)
+  // po dohraném kole značky zmizí hned (nesvítí do dalšího kola); nához zůstane vidět nahoře v hlavičce
   const sipky = stav && stav.rozhoz ? stav.rozhoz.hody.slice(stav.rozhoz.hody.length - (stav.rozhoz.i + (stav.koloHotovo ? 1 : 0)))
-                                    : (stav ? stav.kolo : []);
+                                    : (stav && !stav.koloHotovo ? stav.kolo : []);
   sipky.forEach((s, i) => {
     if (s.x === undefined) return;
     svg('circle', { cx:s.x, cy:s.y, r:7, fill:'#00e5ff', stroke:'#000', 'stroke-width':2 }, g);
@@ -2548,6 +2549,12 @@ function kresliCil() {
   g.innerHTML = '';
   if (stav && stav.rozhoz && !stav.konec) {
     svg('circle', { cx:0, cy:0, r:R.outerBull, fill:'rgba(255,214,10,.42)', stroke:'#ffd60a', 'stroke-width':2.5 }, g);
+    return;
+  }
+  // X01: když jde zavřít jednou šipkou, rozsvítí se double, který se má hrát (u 50 Bull)
+  if (stav && stav.typ === 'x01' && !stav.konec && !stav.koloHotovo && stav.doubleOut !== false) {
+    const d = zavreniKonec(stav.hraci[stav.tah].zbyva, true);
+    if (d) kresliJedenCil(d[0] === 'Bull' ? { n:25, m:2 } : { n:Number(d[0].slice(1)), m:2 }, g);
     return;
   }
   if (!stav || stav.typ !== 'trenink' || stav.konec) return;
