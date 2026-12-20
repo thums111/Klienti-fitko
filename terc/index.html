@@ -76,6 +76,14 @@
   /* ===== Nastavení ===== */
   #nastaveni { max-width:720px; margin:0 auto; padding:1em; }
   .sekce { margin-bottom:1.2em; }
+  /* velká obrazovka: nastavení ve 3 sloupcích, vše na jednu plochu bez posouvání */
+  @media (min-width: 1100px) and (orientation: landscape) {
+    #nastaveni { max-width:1500px; padding:.6em 1.2em; font-size:.92em; }
+    #nastaveni > .hlavni, #bPokracovat { max-width:560px; margin-left:auto; margin-right:auto; display:block; }
+    .sloupce { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:1.4em; align-items:start; margin-top:.6em; }
+    .sloupce .sekce { margin-bottom:.9em; }
+    #zalohaDnes { margin-top:0; }
+  }
   .sekce h2 { font-size:1em; color:var(--muted); font-weight:normal; margin:0 0 .5em; }
   .volby { display:flex; flex-wrap:wrap; gap:.5em; }
   .volby button { flex:1; min-width:5em; padding:.8em; font-size:1.05em; }
@@ -338,7 +346,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.92</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
+  <h1>🎯 Šipky <span class="ver">v1.93</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -367,8 +375,9 @@
 <div id="nastaveni" class="obrazovka vidit">
   <button id="bPokracovat" style="display:none">▶ Pokračovat v rozehrané hře</button>
   <button id="bStart" class="hlavni">▶ Začít hru</button>
-  <div id="zalohaDnes" hidden></div>
 
+  <div class="sloupce">
+    <div class="sl">
   <div class="sekce">
     <h2>Hra</h2>
     <div class="volby" id="volbaHry">
@@ -383,7 +392,6 @@
       <button data-konec="cely">Konec jakýmkoli zásahem</button>
     </div>
   </div>
-
   <div class="sekce">
     <h2>🏋️ Trénink</h2>
     <div class="volby" id="volbaTrenink">
@@ -411,6 +419,58 @@
       <div>Číslo</div><select id="zavriCislo" data-m></select>
       <div>Zavřít</div><select id="zavriKrat" data-m><option value="1">1×</option><option value="3">3× po sobě</option><option value="5">5× po sobě</option><option value="10">10× po sobě</option></select>
     </div>
+  </div>
+    </div>
+    <div class="sl">
+  <div class="sekce">
+    <h2>Hrají (v tomto pořadí)</h2>
+    <div id="hraciSeznam"></div>
+    <select id="vyberHrace" data-m data-bez-prazdne></select>
+    <div class="novyRadek">
+      <input id="novyHrac" placeholder="Nový hráč – napiš jméno…" maxlength="20">
+      <button id="bNovy">+ Přidat</button>
+    </div>
+    <details id="spravaBox">
+      <summary>Seznam hráčů (<span id="pocetSeznam">0</span>) – mazání</summary>
+      <div id="spravaSeznamu"></div>
+    </details>
+  </div>
+  <div class="sekce">
+    <h2>🔁 Počet kol <span id="kolaProHru" style="font-weight:normal;color:var(--muted)"></span></h2>
+    <div class="volby" id="volbaKol">
+      <button data-k="5">5</button>
+      <button data-k="10">10</button>
+      <button data-k="15">15</button>
+      <button data-k="20">20</button>
+      <button data-k="30">30</button>
+      <button data-k="0">bez omezení</button>
+    </div>
+    <div id="kolaPopis" style="color:var(--muted);font-size:.85em;margin-top:.4em"></div>
+  </div>
+    </div>
+    <div class="sl">
+  <div class="sekce">
+    <h2>⏱ Po 3. šipce přepnout na dalšího hráče</h2>
+    <div class="volby" id="volbaProdleva">
+      <button data-ms="1">ihned</button>
+      <button data-ms="1500">za 1,5 s</button>
+      <button data-ms="3000">za 3 s</button>
+      <button data-ms="5000">za 5 s</button>
+      <button data-ms="0">ručně</button>
+    </div>
+  </div>
+  <div class="sekce">
+    <h2>🔊 Hlásit hody hlasem</h2>
+    <div class="volby" id="volbaHlas">
+      <button data-hlas="0">vypnuto</button>
+      <button data-hlas="1">zapnuto</button>
+      <button id="bHlasTest">▶ vyzkoušet</button>
+    </div>
+    <div class="pozn" id="hlasPozn"></div>
+  </div>
+  <div class="sekce">
+    <h2>📊 Statistiky a záloha</h2>
+    <div id="zalohaDnes" hidden></div>
     <details id="formaBox">
       <summary>📈 Vývoj formy</summary>
       <div id="forma"></div>
@@ -424,53 +484,7 @@
       <div id="rekordy"></div>
     </details>
   </div>
-
-  <div class="sekce">
-    <h2>🔁 Počet kol <span id="kolaProHru" style="font-weight:normal;color:var(--muted)"></span></h2>
-    <div class="volby" id="volbaKol">
-      <button data-k="5">5</button>
-      <button data-k="10">10</button>
-      <button data-k="15">15</button>
-      <button data-k="20">20</button>
-      <button data-k="30">30</button>
-      <button data-k="0">bez omezení</button>
     </div>
-    <div id="kolaPopis" style="color:var(--muted);font-size:.85em;margin-top:.4em"></div>
-  </div>
-
-  <div class="sekce">
-    <h2>⏱ Po 3. šipce přepnout na dalšího hráče</h2>
-    <div class="volby" id="volbaProdleva">
-      <button data-ms="1">ihned</button>
-      <button data-ms="1500">za 1,5 s</button>
-      <button data-ms="3000">za 3 s</button>
-      <button data-ms="5000">za 5 s</button>
-      <button data-ms="0">ručně</button>
-    </div>
-  </div>
-
-  <div class="sekce">
-    <h2>🔊 Hlásit hody hlasem</h2>
-    <div class="volby" id="volbaHlas">
-      <button data-hlas="0">vypnuto</button>
-      <button data-hlas="1">zapnuto</button>
-      <button id="bHlasTest">▶ vyzkoušet</button>
-    </div>
-    <div class="pozn" id="hlasPozn"></div>
-  </div>
-
-  <div class="sekce">
-    <h2>Hrají (v tomto pořadí)</h2>
-    <div id="hraciSeznam"></div>
-    <select id="vyberHrace" data-m data-bez-prazdne></select>
-    <div class="novyRadek">
-      <input id="novyHrac" placeholder="Nový hráč – napiš jméno…" maxlength="20">
-      <button id="bNovy">+ Přidat</button>
-    </div>
-    <details id="spravaBox">
-      <summary>Seznam hráčů (<span id="pocetSeznam">0</span>) – mazání</summary>
-      <div id="spravaSeznamu"></div>
-    </details>
   </div>
 
 </div>
@@ -545,7 +559,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.92';
+const VERZE = '1.93';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
