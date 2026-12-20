@@ -271,7 +271,8 @@
   #tercBox { flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; }
   #terc { width:100%; height:100%; max-height:100%; touch-action:manipulation; user-select:none; }
   #terc .pole { cursor:pointer; }
-  #terc .pole:hover { filter:brightness(1.25); }
+  /* zesvětlení pole pod myší – jen pro myš; na dotykovém monitoru by ťuknuté pole „svítilo“ dál */
+  @media (hover:hover) and (pointer:fine) { #terc .pole:hover { filter:brightness(1.25); } }
 
   /* statistika (místo číselníku) */
   #statBox { background:var(--panel); border-radius:10px; padding:.45em .55em; }
@@ -354,7 +355,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v1.96</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
+  <h1>🎯 Šipky <span class="ver">v1.97</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -568,7 +569,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '1.96';
+const VERZE = '1.97';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -2104,9 +2105,8 @@ function kresliZnacky() {
   if (!g) return;
   g.innerHTML = '';
   // při rozhozu jsou vidět šipky všech, kdo už hodili (číslo = pořadí hráče)
-  // po dohraném kole značky zmizí hned (nesvítí do dalšího kola); nához zůstane vidět nahoře v hlavičce
   const sipky = stav && stav.rozhoz ? stav.rozhoz.hody.slice(stav.rozhoz.hody.length - (stav.rozhoz.i + (stav.koloHotovo ? 1 : 0)))
-                                    : (stav && !stav.koloHotovo ? stav.kolo : []);
+                                    : (stav ? stav.kolo : []);
   sipky.forEach((s, i) => {
     if (s.x === undefined) return;
     svg('circle', { cx:s.x, cy:s.y, r:7, fill:'#00e5ff', stroke:'#000', 'stroke-width':2 }, g);
