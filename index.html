@@ -88,6 +88,15 @@
   .ledger th:first-child, .ledger td:first-child { text-align:left; font-weight:500; white-space:normal; }
   .ledger small { display:block; color:var(--muted); font-size:12.5px; }
   .ledger .m td { color:var(--accent2); font-weight:700; font-size:14px; text-transform:capitalize; padding-top:14px; }
+  /* hlavička účtu – zůstává nahoře i při posouvání historie */
+  #sheetDetail { padding-top:0; }
+  .dhead { position:sticky; top:0; z-index:2; background:var(--card); display:flex; align-items:center; gap:10px; padding:16px 0 10px; }
+  .sheet .dhead h3 { flex:1; min-width:0; margin:0; font-size:19px; line-height:1.25; }
+  .dhead h3 div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dhead .ic { display:flex; gap:6px; }
+  .dhead .ic > * { min-width:44px; height:44px; border:none; border-radius:13px; background:var(--card2); color:var(--text); font-size:18px; font-weight:800;
+    display:flex; align-items:center; justify-content:center; text-decoration:none; }
+  .dhead .ic .day { background:var(--accent); color:#fff; font-size:15px; padding:0 11px; white-space:nowrap; }
   .toast { display:flex; align-items:center; gap:12px; }
   #toastUndo { background:#0f1115; color:#fff; border:none; border-radius:10px; padding:10px 12px; font-weight:800; font-size:14px; white-space:nowrap; }
 </style>
@@ -95,7 +104,7 @@
 <body>
 <div class="app">
   <header>
-    <h1>💪 Fitko <span>evidence</span> <small style="font-size:12px;color:#888;font-weight:600">v3.0</small></h1>
+    <h1>💪 Fitko <span>evidence</span> <small style="font-size:12px;color:#888;font-weight:600">v3.1</small></h1>
     <button class="icon-btn" id="btnSettings" aria-label="Záloha a nastavení">⚙️</button>
   </header>
 
@@ -124,14 +133,18 @@
 
 <!-- Účet klienta -->
 <div class="sheet" id="sheetDetail">
-  <h3 id="dName"></h3>
+  <div class="dhead">
+    <h3 id="dName"></h3>
+    <div class="ic">
+      <button id="dOther" class="day" aria-label="Přišel jiný den">+ den</button>
+      <a id="dCall" aria-label="Zavolat">📞</a>
+      <button id="dEdit" aria-label="Upravit klienta a cenu">✏️</button>
+      <button data-close aria-label="Zavřít">✕</button>
+    </div>
+  </div>
   <p class="hint" id="dInfo"></p>
   <div id="dLedger"></div>
   <p class="hint">Klepnutím na řádek změníš částku nebo datum, případně ho smažeš.</p>
-  <button class="btn ghost" id="dOther">+ Přišel jiný den</button>
-  <a class="btn ghost" id="dCall">📞 Zavolat</a>
-  <button class="btn ghost" id="dEdit">✏️ Upravit klienta a cenu</button>
-  <button class="btn ghost" data-close>Zavřít</button>
 </div>
 
 <!-- Úprava jednoho řádku účtu -->
@@ -366,7 +379,7 @@ let detailId = null;
 function openDetail(id) { detailId = id; renderDetail(); openSheet('sheetDetail'); }
 function renderDetail() {
   const c = client(detailId), b = balanceOf(c.id);
-  $('dName').innerHTML = `${esc(c.name)} <span class="${cls(b)}">${signed(b)}</span>`;
+  $('dName').innerHTML = `<div>${esc(c.name)}</div><span class="${cls(b)}">${signed(b)}</span>`;
   $('dInfo').textContent = [hasPrice(c) ? 'vstup ' + money(c.price) : 'cena není nastavená', c.note].filter(Boolean).join(' · ');
   const rows = [
     ...db.visits.filter(v => v.clientId === c.id).map(v => ({ t: 'v', id: v.id, date: v.date, o: '0', owes: Number(v.price) || 0, gave: 0, note: v.note })),
