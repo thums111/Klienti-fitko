@@ -64,6 +64,9 @@
   .badge.owe { background:rgba(255,77,109,.15); color:var(--danger); }
   .debt-amt { color:var(--danger); font-weight:800; }
   .credit-amt { color:var(--ok); font-weight:800; }
+  .item .t3 { font-size:13px; margin-top:3px; color:var(--muted); }
+  .item .t3 b { color:var(--ok); }
+  .amt-lbl { font-size:11px; color:var(--muted); font-weight:600; margin-top:1px; }
   .stat.credit { background:rgba(61,220,151,.12); }
   .stat.credit .num { color:var(--ok); }
   .badge.kredit { background:rgba(61,220,151,.15); color:var(--ok); }
@@ -119,7 +122,7 @@
 <body>
 <div class="app">
   <header>
-    <h1>💪 Fitko <span>evidence</span> <small style="font-size:12px;color:#888;font-weight:600">v2.4</small></h1>
+    <h1>💪 Fitko <span>evidence</span> <small style="font-size:12px;color:#888;font-weight:600">v2.5</small></h1>
     <button class="icon-btn" id="btnSettings" aria-label="Nastavení">⚙️</button>
   </header>
 
@@ -311,6 +314,9 @@ const creditOf = cid => db.payments.filter(p => p.clientId === cid).reduce((s, p
 const balanceOf = cid => creditOf(cid) - rawDebtOf(cid);
 const debtOf = cid => Math.max(0, -balanceOf(cid));
 const creditLeft = cid => Math.max(0, balanceOf(cid));
+// kolik klient celkem zaplatil (návštěvy zaplacené rovnou + platby předem / přeplatky)
+const paidOf = cid => sumPrice(db.visits.filter(v => v.clientId === cid && v.paid && v.method !== 'Kredit'))
+  + db.payments.filter(p => p.clientId === cid).reduce((s, p) => s + (Number(p.amount) || 0), 0);
 // Kredit použije na nezaplacené návštěvy (od nejstarší), dokud stačí
 function settleWithCredit(cid) {
   let credit = creditOf(cid);
@@ -452,8 +458,11 @@ function renderClients() {
     return `<div class="item" data-client="${c.id}">
       <div class="avatar">${esc(initials(c.name))}</div>
       <div class="main"><div class="t1">${esc(c.name)}</div>
-        <div class="t2">${vs.length}× návštěva${last ? ' · naposledy ' + fmtDate(last.date) : ''}</div></div>
-      <div class="right">${debt ? `<div class="debt-amt">${money(debt)}</div>` : creditLeft(c.id) ? `<div class="credit-amt">+${money(creditLeft(c.id))}</div>` : '<span class="badge paid">OK</span>'}</div>
+        <div class="t2">${vs.length}× návštěva${last ? ' · naposledy ' + fmtDate(last.date) : ''}</div>
+        <div class="t3">zaplatil celkem <b>${money(paidOf(c.id))}</b></div></div>
+      <div class="right">${debt ? `<div class="debt-amt">${money(debt)}</div><div class="amt-lbl">dluží</div>`
+        : creditLeft(c.id) ? `<div class="credit-amt">+${money(creditLeft(c.id))}</div><div class="amt-lbl">kredit</div>`
+        : '<span class="badge paid">OK</span><div class="amt-lbl">nic nedluží</div>'}</div>
     </div>`;
   }).join('') || '<div class="empty-msg">Nikdo neodpovídá hledání.</div>';
 }
@@ -680,7 +689,7 @@ function renderDetail() {
   const vs = sortVisits(db.visits.filter(v => v.clientId === c.id));
   const debt = debtOf(c.id), credit = creditLeft(c.id);
   const ps = [...db.payments.filter(p => p.clientId === c.id)].sort((a, b) => b.date.localeCompare(a.date));
-  const paidSum = sumPrice(vs.filter(v => v.paid && v.method !== 'Kredit')) + ps.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  const paidSum = paidOf(c.id);
   $('dName').textContent = c.name;
   $('dInfo').innerHTML = [c.phone && '📞 ' + esc(c.phone), c.price && 'běžná cena ' + money(c.price), c.note && esc(c.note)]
     .filter(Boolean).join('<br>') || 'Bez dalších údajů';
