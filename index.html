@@ -98,6 +98,10 @@
   .dhead .ic > * { min-width:44px; height:44px; border:none; border-radius:13px; background:var(--card2); color:var(--text); font-size:18px; font-weight:800;
     display:flex; align-items:center; justify-content:center; text-decoration:none; }
   .dhead .ic .day { background:var(--accent); color:#fff; font-size:15px; padding:0 11px; white-space:nowrap; }
+  .card { padding:9px 12px 10px; margin-bottom:8px; } .card .acts { margin-top:7px; }
+  .card .acts button, .card .acts.n3 button { height:44px; }
+  .card .who b { font-size:17px; line-height:1.2; } .card .bal { font-size:20px; }
+  #dMonth { margin-bottom:12px; } #dMonth .cols { margin-top:0; } #dMonth small { display:block; font-size:12.5px; color:var(--muted); }
   .acts.n3 { grid-template-columns:1fr 1fr 1fr; gap:6px; }
   .acts button { line-height:1.15; padding:0 4px; }
   .acts.n3 button { font-size:14.5px; height:50px; }
@@ -128,7 +132,7 @@
 <body>
 <div class="app">
   <header>
-    <h1>💪 Fitko <span>evidence</span> <small style="font-size:12px;color:#888;font-weight:600">v3.3</small></h1>
+    <h1>💪 Fitko <span>evidence</span> <small style="font-size:12px;color:#888;font-weight:600">v3.4</small></h1>
     <button class="icon-btn" id="btnSettings" aria-label="Záloha a nastavení">⚙️</button>
   </header>
 
@@ -179,6 +183,7 @@
     </div>
   </div>
   <p class="hint" id="dInfo"></p>
+  <div id="dMonth"></div>
   <div class="acts" id="dRemind"></div>
   <div id="dLedger"></div>
   <p class="hint">Klepnutím na řádek změníš částku nebo datum, košem ho hned smažeš.</p>
@@ -380,17 +385,19 @@ function render() {
   $('clientList').innerHTML = list.map(({ c, a }) => {
     const was = db.visits.filter(v => v.clientId === c.id && v.date === today).pop();
     return `<div class="card" data-client="${c.id}">
-      <div class="top"><div class="who"><b>${esc(c.name)}</b><small>${hasPrice(c) ? (Number(c.price) ? 'vstup ' + money(c.price) : 'vstup zdarma') : '<span class="minus">nastav cenu</span>'}</small></div>
-        <div class="bal ${cls(a.end)}">${signed(a.end)}<small>${a.end < 0 ? 'dluží' : a.end > 0 ? 'předplaceno' : 'vyrovnáno'}</small></div></div>
-      <div class="cols">
-        <div><small>Z minula</small><b class="${cls(a.before)}">${signed(a.before)}</b></div>
-        <div><small>Má dáti${a.n ? ` (${a.n}×)` : ''}</small><b>${money(a.owes)}</b></div>
-        <div><small>Dal</small><b>${money(a.gave)}</b></div></div>
+      <div class="top"><div class="who"><b>${esc(c.name)}</b><small>${hasPrice(c) ? (Number(c.price) ? 'vstup ' + money(c.price) : '🎁 chodí zdarma') : '<span class="minus">nastav cenu</span>'}</small></div>
+        <div class="bal ${cls(a.end)}">${signed(a.end)}<small>${a.end < 0 ? 'dluží' : a.end > 0 ? 'předplaceno' : ''}</small></div></div>
+      ${open ? '' : monthCols(a)}
       ${open ? cardButtons(c, was) : ''}
     </div>`;
   }).join('') || `<div class="empty-msg">${q ? 'Nikdo neodpovídá hledání.' : open ? 'Zatím žádní klienti. Přidej prvního tlačítkem dole.' : 'V tomto měsíci nic není.'}</div>`;
   $('btnNew').style.display = open ? '' : 'none';
 }
+// Z minula / Má dáti / Dal za jeden měsíc (v účtu klienta a v uzavřených měsících)
+const monthCols = a => `<div class="cols">
+        <div><small>Z minula</small><b class="${cls(a.before)}">${signed(a.before)}</b></div>
+        <div><small>Má dáti${a.n ? ` (${a.n}×)` : ''}</small><b>${money(a.owes)}</b></div>
+        <div><small>Dal</small><b>${money(a.gave)}</b></div></div>`;
 // Než přijde: Přišel / Přišel + zaplatil. Když už byl: Dnes byl / Zdarma. Dal peníze je vždy.
 function cardButtons(c, was) {
   const free = was && !Number(was.price), paid = hasPrice(c) && !Number(c.price);   // paid = klient chodí vždy zdarma
@@ -490,7 +497,7 @@ function openDetail(id) { detailId = id; renderDetail(); openSheet('sheetDetail'
 function renderDetail() {
   const c = client(detailId), b = balanceOf(c.id);
   $('dName').innerHTML = `<div>${esc(c.name)}</div><span class="${cls(b)}">${signed(b)}</span>`;
-  $('dInfo').textContent = [hasPrice(c) ? 'vstup ' + money(c.price) : 'cena není nastavená', c.note].filter(Boolean).join(' · ');
+  $('dInfo').textContent = [hasPrice(c) ? (Number(c.price) ? 'vstup ' + money(c.price) : 'chodí zdarma') : 'cena není nastavená', c.note].filter(Boolean).join(' · ');
   const rows = [
     ...db.visits.filter(v => v.clientId === c.id).map(v => ({ t: 'v', id: v.id, date: v.date, o: '0', owes: Number(v.price) || 0, gave: 0, note: v.note })),
     ...db.payments.filter(p => p.clientId === c.id).map(p => ({ t: 'p', id: p.id, date: p.date, o: '1', owes: 0, gave: Number(p.amount) || 0, note: p.note }))
@@ -508,6 +515,7 @@ function renderDetail() {
       <td class="${cls(st)}">${signed(st).replace(/\s*Kč/, '')}</td><td class="dc"><button class="del" data-del aria-label="Smazat">${KOS}</button></td></tr>`;
   $('dLedger').innerHTML = html ? `<table class="ledger"><tr><th>Datum</th><th>Má dáti</th><th>Dal</th><th>Zůstatek</th><th></th></tr>${html}</table>`
     : '<div class="empty-msg">Zatím nic zapsaného.</div>';
+  $('dMonth').innerHTML = monthCols(account(c.id, view));
   // připomenutí dluhu – zprávu jen připraví, odesílá se ručně
   const msg = `Ahoj, za fitko zbývá doplatit ${money(-b)}. Díky!`.replace(/\u00a0/g, ' '), tel = (c.phone || '').replace(/[^\d+]/g, '');
   const wa = (d => d.length === 9 ? '420' + d : d)(tel.replace(/^\+|^00/, ''));
