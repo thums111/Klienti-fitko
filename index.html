@@ -97,6 +97,20 @@
   .dhead .ic > * { min-width:44px; height:44px; border:none; border-radius:13px; background:var(--card2); color:var(--text); font-size:18px; font-weight:800;
     display:flex; align-items:center; justify-content:center; text-decoration:none; }
   .dhead .ic .day { background:var(--accent); color:#fff; font-size:15px; padding:0 11px; white-space:nowrap; }
+  .tabs2 { display:grid; grid-template-columns:1fr 1fr; background:var(--card); border-radius:15px; padding:4px; margin-bottom:12px; }
+  .tabs2 button { border:none; background:none; color:var(--muted); height:44px; border-radius:12px; font-size:15px; font-weight:700; }
+  .tabs2 .on { background:var(--card2); color:var(--text); }
+  .acts .out { background:var(--danger); color:#fff; }
+  .msum { width:100%; border-collapse:collapse; background:var(--card); border-radius:18px; overflow:hidden; margin-bottom:10px; font-size:16px; }
+  .msum th { font-size:12.5px; color:var(--muted); font-weight:600; padding:11px 14px 4px; text-align:right; }
+  .msum td { padding:8px 12px; text-align:right; font-weight:700; white-space:nowrap; }
+  .msum td:first-child, .msum th:first-child { text-align:left; font-weight:500; white-space:normal; }
+  .msum .res td { border-top:1px solid var(--card2); font-size:19px; font-weight:800; padding:12px 14px; }
+  .del { background:none; color:var(--danger); padding:0; vertical-align:middle; border:none; font-size:18px; width:44px; height:40px; margin:-8px -4px -8px 0; }
+  .ledger td.dc { padding-left:0; padding-right:0; width:40px; }
+  .mrow { display:flex; align-items:center; gap:10px; background:var(--card); border-radius:15px; padding:12px 6px 12px 14px; margin-bottom:8px; cursor:pointer; }
+  .mrow .d { flex:1; min-width:0; font-weight:700; } .mrow small { display:block; color:var(--muted); font-weight:500; font-size:13px; }
+  .mrow .a { font-weight:800; white-space:nowrap; } .mrow .del { margin:0; }
   .toast { display:flex; align-items:center; gap:12px; }
   #toastUndo { background:#0f1115; color:#fff; border:none; border-radius:10px; padding:10px 12px; font-weight:800; font-size:14px; white-space:nowrap; }
 </style>
@@ -104,19 +118,30 @@
 <body>
 <div class="app">
   <header>
-    <h1>💪 Fitko <span>evidence</span> <small style="font-size:12px;color:#888;font-weight:600">v3.1</small></h1>
+    <h1>💪 Fitko <span>evidence</span> <small style="font-size:12px;color:#888;font-weight:600">v3.2</small></h1>
     <button class="icon-btn" id="btnSettings" aria-label="Záloha a nastavení">⚙️</button>
   </header>
+
+  <div class="tabs2"><button id="tabK" class="on">👥 Klienti</button><button id="tabM">💸 Výdaje a prodej</button></div>
 
   <div class="month-nav">
     <button id="mPrev" aria-label="Předchozí měsíc">‹</button><h2 id="mTitle"></h2><button id="mNext" aria-label="Další měsíc">›</button>
   </div>
+  <div id="pageK">
+  <button class="btn primary" id="yearBanner" style="display:none;margin:0 0 12px"></button>
   <div class="total"><div class="num" id="sCash"></div><div class="lbl" id="sCashLbl"></div>
     <div class="sub"><span id="sDebt"></span><span id="sCredit"></span></div></div>
 
   <input id="searchClient" placeholder="🔍 Hledat klienta…" style="margin-bottom:10px">
   <div id="clientList"></div>
   <button class="btn ghost" id="btnNew">+ Nový klient</button>
+  </div>
+
+  <div id="pageM" style="display:none">
+    <div id="mSum"></div>
+    <div class="acts" style="margin-bottom:14px"><button class="out" id="btnOut">− Výdaj</button><button class="gave" id="btnIn">+ Prodej / příjem</button></div>
+    <div id="mList"></div>
+  </div>
 </div>
 
 <div class="overlay" id="overlay"></div>
@@ -144,7 +169,7 @@
   </div>
   <p class="hint" id="dInfo"></p>
   <div id="dLedger"></div>
-  <p class="hint">Klepnutím na řádek změníš částku nebo datum, případně ho smažeš.</p>
+  <p class="hint">Klepnutím na řádek změníš částku nebo datum, košem ho hned smažeš.</p>
 </div>
 
 <!-- Úprava jednoho řádku účtu -->
@@ -173,6 +198,28 @@
   <button class="btn ghost" data-close>Zrušit</button>
 </div>
 
+<!-- Výdaj / příjem fitka -->
+<div class="sheet" id="sheetMoney">
+  <h3 id="mfTitle"></h3>
+  <div class="field"><label>Za co</label><div class="chips" id="mfCat"></div></div>
+  <div class="row">
+    <div><label>Částka (Kč)</label><input type="number" inputmode="numeric" id="mfAmount" min="0"></div>
+    <div><label>Datum</label><input type="date" id="mfDate"></div>
+  </div>
+  <div class="field"><label>Popis (nemusíš)</label><input id="mfNote" autocomplete="off"></div>
+  <button class="btn primary" id="mfSave">Uložit</button>
+  <button class="btn ghost" data-close>Zrušit</button>
+</div>
+
+<!-- Nový rok -->
+<div class="sheet" id="sheetYear">
+  <h3>🎆 Začít nový rok</h3>
+  <p class="hint" id="yInfo"></p>
+  <button class="btn primary" id="yCarry">Převést dluhy a předplaceno</button>
+  <button class="btn ghost" id="yZero">Všichni od nuly</button>
+  <button class="btn ghost" data-close>Teď ne</button>
+</div>
+
 <!-- Nastavení -->
 <div class="sheet" id="sheetSettings">
   <h3>Data a záloha</h3>
@@ -181,6 +228,8 @@
   <button class="btn ghost" id="btnImport">⬆️ Nahrát zálohu</button>
   <button class="btn ghost" id="btnCsv">📊 Export pro Excel</button>
   <input type="file" id="fileImport" accept=".json,application/json" hidden>
+  <button class="btn ghost" id="btnYear">🎆 Začít nový rok</button>
+  <button class="btn ghost" id="btnYearBack"></button>
   <button class="btn danger" id="btnClear">🗑️ Smazat všechna data</button>
   <button class="btn ghost" data-close>Zavřít</button>
 </div>
@@ -192,12 +241,15 @@
 // 1) DATA – každý klient má účet: Má dáti (návštěvy) a Dal (platby)
 //    visits:   { id, clientId, date, time, price, note }
 //    payments: { id, clientId, date, amount, note }
+//    money:    { id, date, type: 'out' | 'in', cat, amount, note }  – výdaje a prodej fitka
+//    client.start = zůstatek převedený z minulého roku, db.from = od kdy se eviduje
 // =========================================================
 const KEY = 'fitko_evidence_v2';
 // Převod dat ze starších verzí: návštěva „zaplaceno hned“ = návštěva + platba ve stejný den.
 // Zůstatek každého klienta vyjde stejně jako předtím.
 function migrate(d) {
   if (!Array.isArray(d.payments)) d.payments = [];
+  if (!Array.isArray(d.money)) d.money = [];
   if (d.ucet) return d;
   d.visits.forEach(v => {
     if (v.paid && v.method !== 'Kredit' && Number(v.price) > 0)
@@ -212,6 +264,7 @@ function load() {
   try {
     const d = JSON.parse(raw);
     if (d && Array.isArray(d.clients) && Array.isArray(d.visits)) {
+      if (!Array.isArray(d.money)) d.money = [];
       if (!d.ucet) {
         localStorage.setItem('fitko_pred_v3', raw);   // původní data pro jistotu
         migrate(d); localStorage.setItem(KEY, JSON.stringify(d));
@@ -219,7 +272,7 @@ function load() {
       return d;
     }
   } catch (e) {}
-  return { clients: [], visits: [], payments: [], ucet: true };
+  return { clients: [], visits: [], payments: [], money: [], ucet: true };
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(db)); }
@@ -232,6 +285,7 @@ function nabidniZalohuFitka() {
   if (window.nabidniZalohu) setTimeout(() => nabidniZalohu(() => ({
     nazev: `fitko-zaloha-${ymd(new Date())}.json`, text: JSON.stringify(db, null, 2) }), 'Uloženo.'), 6500);
 }
+const KOS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // =========================================================
@@ -254,24 +308,26 @@ const sum = (arr, key) => arr.reduce((s, x) => s + (Number(x[key]) || 0), 0);
 const thisMonth = () => ymd(new Date()).slice(0, 7);
 const mon = x => x.date.slice(0, 7);
 
+const startOf = cid => Number(client(cid)?.start) || 0;
 // Účet klienta v měsíci k: z minula + dal − má dáti = zůstatek (jde do dalšího měsíce)
 function account(cid, k) {
   const vs = db.visits.filter(v => v.clientId === cid), ps = db.payments.filter(p => p.clientId === cid);
   const mv = vs.filter(v => mon(v) === k), mp = ps.filter(p => mon(p) === k);
-  const before = sum(ps.filter(p => mon(p) < k), 'amount') - sum(vs.filter(v => mon(v) < k), 'price');
+  const before = startOf(cid) + sum(ps.filter(p => mon(p) < k), 'amount') - sum(vs.filter(v => mon(v) < k), 'price');
   const owes = sum(mv, 'price'), gave = sum(mp, 'amount');
   return { before, owes, gave, n: mv.length, moves: mv.length + mp.length, end: before + gave - owes };
 }
-const balanceOf = cid => sum(db.payments.filter(p => p.clientId === cid), 'amount') - sum(db.visits.filter(v => v.clientId === cid), 'price');
+const balanceOf = cid => startOf(cid) + sum(db.payments.filter(p => p.clientId === cid), 'amount') - sum(db.visits.filter(v => v.clientId === cid), 'price');
 const hasPrice = c => Number(c.price) > 0 || c.priceSet;
 // Minulé měsíce jsou uzavřené – změna jen po potvrzení
 const closedOk = (...dates) => {
+  if (db.from && dates.some(d => d && d < db.from)) { toast(`Zápisy jdou až od ${fmtDate(db.from)}, starší rok je uzavřený`, { err: true }); return false; }
   const k = dates.filter(Boolean).map(d => d.slice(0, 7)).find(m => m < thisMonth());
   return !k || confirm(`Měsíc ${monthName(k)} už je uzavřený. Opravdu v něm něco změnit?`);
 };
 
 let db = load();
-let view = thisMonth();
+let view = thisMonth(), page = 'K';
 
 // =========================================================
 // 3) HLAVNÍ OBRAZOVKA
@@ -280,6 +336,12 @@ function render() {
   const now = thisMonth(), open = view >= now, today = ymd(new Date());
   $('mTitle').textContent = (open ? '' : '🔒 ') + monthName(view);
   $('mNext').style.visibility = open ? 'hidden' : '';
+  $('mPrev').style.visibility = db.from && view <= db.from.slice(0, 7) ? 'hidden' : '';
+  $('pageK').style.display = page === 'K' ? '' : 'none'; $('pageM').style.display = page === 'M' ? '' : 'none';
+  $('tabK').classList.toggle('on', page === 'K'); $('tabM').classList.toggle('on', page === 'M');
+  $('yearBanner').style.display = open && hasOldYear() ? '' : 'none';
+  $('yearBanner').textContent = `🎆 Uzavřít rok ${today.slice(0, 4) - 1} a začít znovu`;
+  renderMoney();
 
   const all = [...db.clients].sort((a, b) => a.name.localeCompare(b.name, 'cs')).map(c => ({ c, a: account(c.id, view) }));
   const live = all.filter(x => !x.c.archived);
@@ -310,7 +372,7 @@ function render() {
 function shiftMonth(n) {
   const [y, m] = view.split('-').map(Number);
   const k = ymd(new Date(y, m - 1 + n, 1)).slice(0, 7);
-  if (k <= thisMonth()) { view = k; render(); }
+  if (k <= thisMonth() && !(db.from && k < db.from.slice(0, 7))) { view = k; render(); }
 }
 $('mPrev').addEventListener('click', () => shiftMonth(-1));
 $('mNext').addEventListener('click', () => shiftMonth(1));
@@ -319,6 +381,9 @@ $('searchClient').addEventListener('input', render);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && !document.querySelector('.sheet.open')) { view = thisMonth(); render(); }
 });
+
+$('tabK').addEventListener('click', () => { page = 'K'; render(); });
+$('tabM').addEventListener('click', () => { page = 'M'; render(); });
 
 let lastTap = 0;
 $('clientList').addEventListener('click', e => {
@@ -385,20 +450,37 @@ function renderDetail() {
     ...db.visits.filter(v => v.clientId === c.id).map(v => ({ t: 'v', id: v.id, date: v.date, o: '0', owes: Number(v.price) || 0, gave: 0, note: v.note })),
     ...db.payments.filter(p => p.clientId === c.id).map(p => ({ t: 'p', id: p.id, date: p.date, o: '1', owes: 0, gave: Number(p.amount) || 0, note: p.note }))
   ].sort((x, y) => (x.date + x.o).localeCompare(y.date + y.o));
-  let run = 0; rows.forEach(r => { run += r.gave - r.owes; r.run = run; });
+  const st = startOf(c.id);
+  let run = st; rows.forEach(r => { run += r.gave - r.owes; r.run = run; });
   let html = '', k = '';
   rows.reverse().forEach(r => {
-    if (mon(r) !== k) { k = mon(r); html += `<tr class="m"><td colspan="4">${monthName(k)}</td></tr>`; }
+    if (mon(r) !== k) { k = mon(r); html += `<tr class="m"><td colspan="5">${monthName(k)}</td></tr>`; }
     html += `<tr data-t="${r.t}" data-id="${r.id}"><td>${fmtDate(r.date).replace(/ \d{4}$/, '')}${r.note ? `<small>${esc(r.note)}</small>` : ''}</td>
-      <td>${r.t === 'v' ? num(r.owes) : ''}</td><td class="plus">${r.gave ? num(r.gave) : ''}</td><td class="${cls(r.run)}">${signed(r.run).replace(/\s*Kč/, '')}</td></tr>`;
+      <td>${r.t === 'v' ? num(r.owes) : ''}</td><td class="plus">${r.gave ? num(r.gave) : ''}</td><td class="${cls(r.run)}">${signed(r.run).replace(/\s*Kč/, '')}</td>
+      <td class="dc"><button class="del" data-del aria-label="Smazat">${KOS}</button></td></tr>`;
   });
-  $('dLedger').innerHTML = rows.length ? `<table class="ledger"><tr><th>Datum</th><th>Má dáti</th><th>Dal</th><th>Zůstatek</th></tr>${html}</table>`
+  if (st) html += `<tr class="m"><td colspan="5">Z minulého roku</td></tr><tr data-t="s" data-id="s"><td>převod</td><td></td><td></td>
+      <td class="${cls(st)}">${signed(st).replace(/\s*Kč/, '')}</td><td class="dc"><button class="del" data-del aria-label="Smazat">${KOS}</button></td></tr>`;
+  $('dLedger').innerHTML = html ? `<table class="ledger"><tr><th>Datum</th><th>Má dáti</th><th>Dal</th><th>Zůstatek</th><th></th></tr>${html}</table>`
     : '<div class="empty-msg">Zatím nic zapsaného.</div>';
   $('dCall').style.display = c.phone ? '' : 'none';
   $('dCall').href = 'tel:' + (c.phone || '').replace(/\s+/g, '');
   $('dOther').style.display = c.archived ? 'none' : '';
 }
-$('dLedger').addEventListener('click', e => { const r = e.target.closest('[data-id]'); if (r) openEntry(r.dataset.t, r.dataset.id); });
+$('dLedger').addEventListener('click', e => { 
+  const r = e.target.closest('[data-id]'); if (!r) return;
+  const { t, id } = r.dataset;
+  if (!e.target.closest('[data-del]')) { if (t !== 's') openEntry(t, id); return; }
+  // smazat jedním klepnutím, omyl vrátí tlačítko Zpět
+  if (t === 's') { const c = client(detailId), old = c.start; delete c.start; afterDelete('Převod smazán', () => { c.start = old; }); return; }
+  const key = t === 'v' ? 'visits' : 'payments', x = db[key].find(y => y.id === id);
+  db[key] = db[key].filter(y => y !== x);
+  afterDelete(`${t === 'v' ? 'Návštěva' : 'Platba'} ${fmtDate(x.date)} smazána`, () => { db[key].push(x); });
+});
+function afterDelete(msg, undo) {
+  save(); render(); if ($('sheetDetail').classList.contains('open')) renderDetail();
+  toast(msg, { undo });
+}
 $('dOther').addEventListener('click', () => openEntry('v', null));
 $('dEdit').addEventListener('click', () => openClientForm(detailId));
 
@@ -469,6 +551,103 @@ $('cDelete').addEventListener('click', () => {
 });
 
 // =========================================================
+// 7b) VÝDAJE A PRODEJ FITKA
+// =========================================================
+const CATS = { out: ['⚡ Elektřina', '🏋️ Pomůcky', '🚲 Stroje', '🔧 Opravy', '📦 Ostatní'], in: ['🏷️ Prodej', '📦 Ostatní'] };
+function renderMoney() {
+  const y = view.slice(0, 4);
+  // sčítá se zvolený měsíc a celý jeho rok (do konce zvoleného měsíce)
+  const calc = f => {
+    const kl = sum(db.payments.filter(f), 'amount'), m = db.money.filter(f);
+    const i = sum(m.filter(x => x.type === 'in'), 'amount'), o = sum(m.filter(x => x.type === 'out'), 'amount');
+    return { kl, i, o, res: kl + i - o };
+  };
+  const a = calc(x => mon(x) === view), b = calc(x => mon(x) <= view && x.date.startsWith(y));
+  const r = (t, k, c = '', sg = '') => `<tr><td>${t}</td><td class="${c}">${a[k] ? sg : ''}${num(a[k])}</td><td class="${c}">${b[k] ? sg : ''}${num(b[k])}</td></tr>`;
+  $('mSum').innerHTML = `<table class="msum"><tr><th>v Kč</th><th>Měsíc</th><th>Rok ${y}</th></tr>
+    ${r('Od klientů', 'kl')}${r('Prodej', 'i')}${r('Výdaje', 'o', 'minus', '−')}
+    <tr class="res"><td>Výsledek</td><td class="${cls(a.res)}">${signed(a.res).replace(/\s*Kč/, '')}</td><td class="${cls(b.res)}">${signed(b.res).replace(/\s*Kč/, '')}</td></tr></table>`;
+  const list = db.money.filter(x => mon(x) === view).sort((p, q) => q.date.localeCompare(p.date));
+  $('mList').innerHTML = list.map(x => `<div class="mrow" data-m="${x.id}"><div class="d">${esc(x.cat)}<small>${fmtDate(x.date)}${x.note ? ' · ' + esc(x.note) : ''}</small></div>
+    <div class="a ${x.type === 'out' ? 'minus' : 'plus'}">${signed(x.type === 'out' ? -x.amount : x.amount)}</div><button class="del" data-del aria-label="Smazat">${KOS}</button></div>`).join('')
+    || '<div class="empty-msg">V tomto měsíci žádné výdaje ani prodej.</div>';
+}
+let mf = null;
+function openMoney(type, x = null) {
+  mf = { type, id: x?.id, cat: x?.cat || CATS[type][0] };
+  $('mfTitle').textContent = (x ? 'Upravit – ' : '') + (type === 'out' ? 'Výdaj' : 'Prodej / příjem');
+  $('mfAmount').value = x?.amount || ''; $('mfNote').value = x?.note || '';
+  $('mfDate').max = ymd(new Date()); $('mfDate').value = x?.date || ymd(new Date());
+  drawCats(); openSheet('sheetMoney');
+}
+const drawCats = () => { $('mfCat').innerHTML = CATS[mf.type].map(c => `<button class="chip${c === mf.cat ? ' sel' : ''}">${c}</button>`).join(''); };
+$('mfCat').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { mf.cat = b.textContent; drawCats(); } });
+$('btnOut').addEventListener('click', () => openMoney('out'));
+$('btnIn').addEventListener('click', () => openMoney('in'));
+$('mfSave').addEventListener('click', () => {
+  const amount = Number($('mfAmount').value), date = $('mfDate').value, old = mf.id && db.money.find(x => x.id === mf.id);
+  if (!$('sheetMoney').classList.contains('open')) return;
+  if (!(amount > 0)) { toast('Vyplň částku', { err: true }); return; }
+  if (!date || date > ymd(new Date())) { toast('Zkontroluj datum', { err: true }); return; }
+  if (!closedOk(old?.date, date)) return;
+  const data = { type: mf.type, cat: mf.cat, amount, date, note: $('mfNote').value.trim() };
+  if (old) Object.assign(old, data); else db.money.push({ id: newId(), ...data });
+  view = date.slice(0, 7);
+  save(); closeSheets(); render(); toast('Uloženo'); nabidniZalohuFitka();
+});
+$('mList').addEventListener('click', e => {
+  const r = e.target.closest('[data-m]'); if (!r) return;
+  const x = db.money.find(y => y.id === r.dataset.m);
+  if (!e.target.closest('[data-del]')) { openMoney(x.type, x); return; }
+  db.money = db.money.filter(y => y !== x);
+  afterDelete(`${x.cat} ${money(x.amount)} smazáno`, () => { db.money.push(x); });
+});
+
+// =========================================================
+// 7c) NOVÝ ROK – staré zápisy pryč, klienti a ceny zůstanou
+// =========================================================
+const OLD_KEY = 'fitko_minuly_rok';
+const yearStart = () => ymd(new Date()).slice(0, 4) + '-01-01';
+const hasOldYear = () => [db.visits, db.payments, db.money].some(a => a.some(x => x.date < yearStart()));
+function openYear() {
+  const y = Number(yearStart().slice(0, 4));
+  if (!hasOldYear()) { toast('Není co uzavírat, žádné zápisy z minulých let tu nejsou', { err: true }); return; }
+  $('yInfo').textContent = `Rok ${y - 1} se uloží do souboru zálohy a z appky zmizí. Klienti a jejich ceny zůstanou. Co už je zapsané v roce ${y}, zůstane taky. Co s dluhy a předplaceným z minula?`;
+  openSheet('sheetYear');
+}
+function newYear(carry) {
+  const from = yearStart(), old = JSON.stringify(db);
+  if (!confirm(carry ? 'Uzavřít starý rok a převést dluhy a předplaceno?' : 'Uzavřít starý rok a začít všem od nuly?\nStaré dluhy i předplaceno se smažou.')) return;
+  try { localStorage.setItem(OLD_KEY, old); } catch (e) { toast('Nepodařilo se uložit kopii, nic se nezměnilo', { err: true }); return; }
+  download(`fitko-rok-${from.slice(0, 4) - 1}.json`, JSON.stringify(db, null, 2), 'application/json');
+  const isOld = x => x.date < from;
+  db.clients.forEach(c => {
+    const st = startOf(c.id) + sum(db.payments.filter(p => p.clientId === c.id && isOld(p)), 'amount') - sum(db.visits.filter(v => v.clientId === c.id && isOld(v)), 'price');
+    if (carry && st && !c.archived) c.start = st; else delete c.start;
+  });
+  ['visits', 'payments', 'money'].forEach(k => { db[k] = db[k].filter(x => !isOld(x)); });
+  db.clients = db.clients.filter(c => !c.archived || db.visits.some(v => v.clientId === c.id) || db.payments.some(p => p.clientId === c.id));
+  db.from = from; view = thisMonth();
+  save(); closeSheets(); render(); toast('Hotovo, začíná nový rok 🎆');
+}
+// Vrátí uzavřený rok a ponechá i to, co se zapsalo potom
+function yearBack() {
+  if (!confirm('Vrátit do appky zápisy z minulého roku? Nové zápisy zůstanou.')) return;
+  const old = JSON.parse(localStorage.getItem(OLD_KEY)), from = db.from;
+  ['visits', 'payments', 'money'].forEach(k => { db[k] = [...(old[k] || []).filter(x => x.date < from), ...db[k]]; });
+  db.clients.forEach(c => { const o = old.clients.find(x => x.id === c.id); if (o?.start) c.start = o.start; else delete c.start; });
+  old.clients.forEach(o => { if (!client(o.id)) db.clients.push(o); });
+  if (old.from) db.from = old.from; else delete db.from;
+  localStorage.removeItem(OLD_KEY);
+  save(); closeSheets(); render(); toast('Minulý rok je zpátky');
+}
+$('yearBanner').addEventListener('click', openYear);
+$('btnYear').addEventListener('click', openYear);
+$('yCarry').addEventListener('click', () => newYear(true));
+$('yZero').addEventListener('click', () => newYear(false));
+$('btnYearBack').addEventListener('click', yearBack);
+
+// =========================================================
 // 8) PANELY A OZNÁMENÍ
 // =========================================================
 function openSheet(id) {
@@ -492,12 +671,18 @@ function toast(msg, { err = false, undo = null } = {}) {
   t.classList.add('show'); clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), undo ? 6000 : 2500);
 }
-$('toastUndo').addEventListener('click', () => { if (!undoFn) return; undoFn(); undoFn = null; save(); closeSheets(); render(); toast('Vráceno zpět'); });
+$('toastUndo').addEventListener('click', () => { if (!undoFn) return; undoFn(); undoFn = null; save(); render(); if ($('sheetDetail').classList.contains('open')) renderDetail(); else closeSheets(); toast('Vráceno zpět'); });
 
 // =========================================================
 // 9) ZÁLOHA A EXPORT
 // =========================================================
-$('btnSettings').addEventListener('click', () => openSheet('sheetSettings'));
+$('btnSettings').addEventListener('click', () => {
+  const back = db.from && localStorage.getItem(OLD_KEY);
+  $('btnYear').style.display = hasOldYear() ? '' : 'none';
+  $('btnYearBack').style.display = back ? '' : 'none';
+  $('btnYearBack').textContent = `↩️ Vrátit rok ${(db.from || '').slice(0, 4) - 1}`;
+  openSheet('sheetSettings');
+});
 function download(name, content, type) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([content], { type }));
@@ -511,9 +696,11 @@ $('btnCsv').addEventListener('click', () => {
   const q = s => '"' + String(s ?? '').replace(/"/g, '""') + '"', jm = id => client(id)?.name || '(smazaný klient)';
   const rows = [
     ...db.visits.map(v => [jm(v.clientId), v.date, v.price, '', v.note]),
-    ...db.payments.map(p => [jm(p.clientId), p.date, '', p.amount, p.note])
+    ...db.payments.map(p => [jm(p.clientId), p.date, '', p.amount, p.note]),
+    ...db.money.map(x => ['Fitko: ' + x.cat.replace(/^\S+ /, ''), x.date, x.type === 'out' ? x.amount : '', x.type === 'in' ? x.amount : '', x.note])
   ].sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0], 'cs'));
-  rows.unshift(['Klient', 'Datum', 'Má dáti (Kč)', 'Dal (Kč)', 'Poznámka']);
+  db.clients.filter(c => c.start).forEach(c => rows.unshift([c.name, db.from || '', c.start < 0 ? -c.start : '', c.start > 0 ? c.start : '', 'převod z minulého roku']));
+  rows.unshift(['Klient', 'Datum', 'Má dáti / výdaj (Kč)', 'Dal / příjem (Kč)', 'Poznámka']);
   // středník + BOM, aby to české Excel otevřel správně
   download(`fitko-${ymd(new Date())}.csv`, '\uFEFF' + rows.map(r => r.map(q).join(';')).join('\r\n'), 'text/csv'); toast('Staženo');
 });
@@ -523,6 +710,11 @@ function importData(d) {
   migrate(d);
   const cIds = new Set(db.clients.map(c => c.id)), vIds = new Set(db.visits.map(v => v.id)), pIds = new Set(db.payments.map(p => p.id));
   let nc = 0, nv = 0;
+  // uzavřený rok se ze staré zálohy nevrací (jeho dluhy už jsou převedené)
+  if (db.from) ['visits', 'payments', 'money'].forEach(k => { d[k] = d[k].filter(x => x.date >= db.from); });
+  else if (!db.clients.length && d.from) db.from = d.from;
+  const mIds = new Set(db.money.map(x => x.id));
+  d.money.forEach(x => { if (x.id && x.date && x.amount && !mIds.has(x.id)) db.money.push(x); });
   // platbu vzniklou převodem staré návštěvy přidat jen spolu s tou návštěvou
   d.payments.forEach(p => { if (p.id && p.date && p.amount && !pIds.has(p.id) && !(p.id[0] === 'm' && vIds.has(p.id.slice(1)))) db.payments.push(p); });
   d.clients.forEach(c => { if (c.id && c.name && !cIds.has(c.id)) { db.clients.push(c); nc++; } });
@@ -544,7 +736,7 @@ $('fileImport').addEventListener('change', e => {
 $('btnClear').addEventListener('click', () => {
   if (!confirm('Opravdu smazat VŠECHNY klienty a návštěvy?')) return;
   if (!confirm('Fakt? Bez zálohy to nepůjde vrátit.')) return;
-  db = { clients: [], visits: [], payments: [], ucet: true }; save(); render(); closeSheets();
+  db = { clients: [], visits: [], payments: [], money: [], ucet: true }; save(); render(); closeSheets();
 });
 
 render();
