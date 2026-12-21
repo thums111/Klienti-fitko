@@ -127,7 +127,7 @@
 <body>
 <div class="app">
   <header>
-    <h1>💪 Fitko <span>evidence</span> <small style="font-size:12px;color:#888;font-weight:600">v2.6</small></h1>
+    <h1>💪 Fitko <span>evidence</span> <small style="font-size:12px;color:#888;font-weight:600">v2.7</small></h1>
     <button class="icon-btn" id="btnSettings" aria-label="Nastavení">⚙️</button>
   </header>
 
@@ -214,8 +214,9 @@
   <h3 id="clientTitle">Nový klient</h3>
   <div class="field"><label>Jméno a příjmení</label><input id="cName" autocomplete="off"></div>
   <div class="field"><label>Telefon</label><input type="tel" id="cPhone"></div>
-  <div class="field"><label>Běžná cena (Kč)</label><input type="number" inputmode="numeric" id="cPrice" min="0" step="10"></div>
-  <p class="hint">Cena se pak automaticky předvyplní u každé nové návštěvy tohoto klienta.</p>
+  <div class="field"><label>Cena za vstup (Kč)</label><input type="number" inputmode="numeric" id="cPrice" min="0" step="10">
+    <div class="chips" id="cQuick" style="margin-top:8px"><button class="chip" data-n="100">100 Kč</button><button class="chip" data-n="200">200 Kč</button></div></div>
+  <p class="hint">Tahle cena se sama vyplní u každé jeho návštěvy.</p>
   <div class="field"><label>Poznámka (cíl, zdravotní omezení…)</label><textarea id="cNote"></textarea></div>
   <button class="btn primary" id="cSave">Uložit klienta</button>
   <button class="btn ghost" data-close>Zrušit</button>
@@ -411,7 +412,7 @@ function renderOverview() {
     const pr = Number(c.price) || 0;
     return `<div class="item" data-client="${c.id}">
       <div class="avatar">${esc(initials(c.name))}</div>
-      <div class="main"><div class="t1">${esc(c.name)}</div><div class="t2">${pr ? 'vystačí na ' + Math.floor(cr / pr) + '× návštěvu' : 'má předplaceno'}</div></div>
+      <div class="main"><div class="t1">${esc(c.name)}</div><div class="t2">${pr ? 'vystačí na ' + Math.floor(cr / pr) + '× vstup po ' + money(pr) : 'má předplaceno'}</div></div>
       <div class="right"><div class="credit-amt">+${money(cr)}</div></div>
     </div>`;
   }).join('') : '<div class="empty-msg">Nikdo nemá nic předplaceno.</div>';
@@ -469,6 +470,7 @@ function renderClients() {
     return `<div class="item" data-client="${c.id}">
       <div class="avatar">${esc(initials(c.name))}</div>
       <div class="main"><div class="t1">${esc(c.name)}</div>
+        <div class="t2">${c.price ? `<b style="color:var(--accent2)">vstup ${money(c.price)}</b>` : c.price === 0 && c.priceSet ? 'vstup zdarma' : '<b style="color:var(--danger)">nemá nastavenou cenu</b>'}</div>
         <div class="t2">${vs.length}× návštěva${last ? ' · naposledy ' + fmtDate(last.date) : ''}</div>
         <div class="t3">zaplatil celkem <b>${money(paidOf(c.id))}</b></div></div>
       <div class="right">${debt ? `<div class="debt-amt">${money(debt)}</div><div class="amt-lbl">dluží</div>`
@@ -652,19 +654,24 @@ $('vDelete').addEventListener('click', () => {
 // 9) FORMULÁŘ KLIENTA
 // =========================================================
 let editClientId = null;
+const markPrice = () => $('cQuick').querySelectorAll('.chip').forEach(b => b.classList.toggle('sel', b.dataset.n === $('cPrice').value));
+$('cPrice').addEventListener('input', markPrice);
+$('cQuick').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { $('cPrice').value = b.dataset.n; markPrice(); } });
 function openClientForm(id = null) {
   editClientId = id;
   const c = id ? client(id) : {};
   $('clientTitle').textContent = id ? 'Upravit klienta' : 'Nový klient';
   $('cName').value = c.name || ''; $('cPhone').value = c.phone || '';
-  $('cPrice').value = c.price ?? '';
+  $('cPrice').value = c.price || (c.priceSet ? 0 : '');
   $('cNote').value = c.note || '';
+  markPrice();
   openSheet('sheetClient');
 }
 $('cSave').addEventListener('click', () => {
   const name = $('cName').value.trim();
   if (!name) { toast('Vyplň jméno', true); return; }
-  const data = { name, phone: $('cPhone').value.trim(), price: Number($('cPrice').value) || 0, note: $('cNote').value.trim() };
+  if ($('cPrice').value === '') { toast('Vyplň cenu za vstup', true); return; }
+  const data = { name, phone: $('cPhone').value.trim(), price: Number($('cPrice').value) || 0, priceSet: true, note: $('cNote').value.trim() };
   if (editClientId) Object.assign(client(editClientId), data);
   else db.clients.push({ id: newId(), ...data });
   save(); closeSheets(); renderAll(); toast('Klient uložen');
@@ -682,7 +689,7 @@ function renderDetail() {
   const ps = [...db.payments.filter(p => p.clientId === c.id)].sort((a, b) => b.date.localeCompare(a.date));
   const paidSum = paidOf(c.id);
   $('dName').textContent = c.name;
-  $('dInfo').innerHTML = [c.phone && '📞 ' + esc(c.phone), c.price && 'běžná cena ' + money(c.price), c.note && esc(c.note)]
+  $('dInfo').innerHTML = [c.phone && '📞 ' + esc(c.phone), c.price && 'vstup ' + money(c.price), c.note && esc(c.note)]
     .filter(Boolean).join('<br>') || 'Bez dalších údajů';
   $('dStats').innerHTML = `
     <div><b>${vs.length}</b><small>návštěv</small></div>
