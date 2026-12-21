@@ -101,6 +101,9 @@
   .card { padding:9px 12px 10px; margin-bottom:8px; } .card .acts { margin-top:7px; }
   .card .acts button, .card .acts.n3 button { height:44px; }
   .card .who b { font-size:17px; line-height:1.2; } .card .bal { font-size:20px; }
+  .card .who { flex:1; }
+  .star { background:none; border:none; color:var(--muted); font-size:25px; line-height:1; width:44px; height:42px; margin:-3px -8px -3px -10px; padding:0; flex-shrink:0; }
+  .star.on { color:var(--accent2); }
   #dMonth { margin-bottom:12px; } #dMonth .cols { margin-top:0; } #dMonth small { display:block; font-size:12.5px; color:var(--muted); }
   .acts.n3 { grid-template-columns:1fr 1fr 1fr; gap:6px; }
   .acts button { line-height:1.15; padding:0 4px; }
@@ -132,7 +135,7 @@
 <body>
 <div class="app">
   <header>
-    <h1>💪 Fitko <span>evidence</span> <small style="font-size:12px;color:#888;font-weight:600">v3.4</small></h1>
+    <h1>💪 Fitko <span>evidence</span> <small style="font-size:12px;color:#888;font-weight:600">v3.5</small></h1>
     <button class="icon-btn" id="btnSettings" aria-label="Záloha a nastavení">⚙️</button>
   </header>
 
@@ -371,7 +374,7 @@ function render() {
   $('yearBanner').textContent = `🎆 Uzavřít rok ${today.slice(0, 4) - 1} a začít znovu`;
   renderMoney();
 
-  const all = [...db.clients].sort((a, b) => often(b.id) - often(a.id) || a.name.localeCompare(b.name, 'cs')).map(c => ({ c, a: account(c.id, view) }));
+  const all = [...db.clients].sort((a, b) => !!b.vip - !!a.vip || often(b.id) - often(a.id) || a.name.localeCompare(b.name, 'cs')).map(c => ({ c, a: account(c.id, view) }));
   const live = all.filter(x => !x.c.archived);
   const mp = db.payments.filter(p => mon(p) === view), nv = db.visits.filter(v => mon(v) === view).length;
   $('sCash').textContent = money(sum(mp, 'amount'));
@@ -385,7 +388,7 @@ function render() {
   $('clientList').innerHTML = list.map(({ c, a }) => {
     const was = db.visits.filter(v => v.clientId === c.id && v.date === today).pop();
     return `<div class="card" data-client="${c.id}">
-      <div class="top"><div class="who"><b>${esc(c.name)}</b><small>${hasPrice(c) ? (Number(c.price) ? 'vstup ' + money(c.price) : '🎁 chodí zdarma') : '<span class="minus">nastav cenu</span>'}</small></div>
+      <div class="top">${open ? `<button class="star${c.vip ? ' on' : ''}" data-star="${c.id}" aria-label="${c.vip ? 'Odebrat hvězdičku' : 'Dát hvězdičku – vždy nahoře'}">${c.vip ? '★' : '☆'}</button>` : ''}<div class="who"><b>${esc(c.name)}</b><small>${hasPrice(c) ? (Number(c.price) ? 'vstup ' + money(c.price) : '🎁 chodí zdarma') : '<span class="minus">nastav cenu</span>'}</small></div>
         <div class="bal ${cls(a.end)}">${signed(a.end)}<small>${a.end < 0 ? 'dluží' : a.end > 0 ? 'předplaceno' : ''}</small></div></div>
       ${open ? '' : monthCols(a)}
       ${open ? cardButtons(c, was) : ''}
@@ -426,6 +429,13 @@ $('tabM').addEventListener('click', () => { page = 'M'; render(); });
 
 let lastTap = 0;
 $('clientList').addEventListener('click', e => {
+  const star = e.target.closest('[data-star]');
+  if (star) {   // ⭐ klik přidá, klik odebere; klient s hvězdičkou je vždy nahoře
+    const c = client(star.dataset.star);
+    if (c.vip) delete c.vip; else c.vip = true;
+    save(); render(); toast(c.vip ? `★ ${c.name} bude vždy nahoře` : `${c.name}: hvězdička odebrána`);
+    return;
+  }
   const both = e.target.closest('[data-both]'), free = e.target.closest('[data-free]');
   const came = e.target.closest('[data-came]'), gave = e.target.closest('[data-gave]'), card = e.target.closest('[data-client]');
   if (came || both || free) {
