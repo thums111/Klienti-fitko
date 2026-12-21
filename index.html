@@ -87,7 +87,8 @@
   .ledger td { padding:11px 4px; border-top:1px solid var(--card2); text-align:right; font-weight:700; white-space:nowrap; }
   .ledger th:first-child, .ledger td:first-child { text-align:left; font-weight:500; white-space:normal; }
   .ledger small { display:block; color:var(--muted); font-size:12.5px; }
-  .ledger .m td { color:var(--accent2); font-weight:700; font-size:14px; text-transform:capitalize; padding-top:14px; }
+  .ledger .m td { color:var(--accent2); font-weight:700; font-size:14px; padding-top:14px; }
+  .ledger .m td::first-letter { text-transform:uppercase; }
   /* hlavička účtu – zůstává nahoře i při posouvání historie */
   #sheetDetail { padding-top:0; }
   .dhead { position:sticky; top:0; z-index:2; background:var(--card); display:flex; align-items:center; gap:10px; padding:16px 0 10px; }
@@ -97,6 +98,15 @@
   .dhead .ic > * { min-width:44px; height:44px; border:none; border-radius:13px; background:var(--card2); color:var(--text); font-size:18px; font-weight:800;
     display:flex; align-items:center; justify-content:center; text-decoration:none; }
   .dhead .ic .day { background:var(--accent); color:#fff; font-size:15px; padding:0 11px; white-space:nowrap; }
+  .acts.n3 { grid-template-columns:1fr 1fr 1fr; gap:6px; }
+  .acts button { line-height:1.15; padding:0 4px; }
+  .acts.n3 button { font-size:14.5px; height:50px; }
+  .both { background:var(--accent2); color:#0f1115; }
+  .free { background:var(--card2); color:var(--text); } .free.on { background:rgba(255,182,39,.2); color:var(--accent2); }
+  #dRemind { margin:0 0 12px; }
+  #dRemind a { background:var(--card2); color:var(--text); border-radius:13px; height:44px; display:flex; align-items:center; justify-content:center; font-size:14.5px; font-weight:700; text-decoration:none; cursor:pointer; }
+  #dRemind .one { grid-column:span 2; }
+  .mrow.wait { border:1px dashed var(--accent2); } .mrow .put { background:var(--accent2); color:#0f1115; border:none; border-radius:11px; height:40px; padding:0 11px; font-weight:800; font-size:14px; white-space:nowrap; }
   .tabs2 { display:grid; grid-template-columns:1fr 1fr; background:var(--card); border-radius:15px; padding:4px; margin-bottom:12px; }
   .tabs2 button { border:none; background:none; color:var(--muted); height:44px; border-radius:12px; font-size:15px; font-weight:700; }
   .tabs2 .on { background:var(--card2); color:var(--text); }
@@ -118,7 +128,7 @@
 <body>
 <div class="app">
   <header>
-    <h1>💪 Fitko <span>evidence</span> <small style="font-size:12px;color:#888;font-weight:600">v3.2</small></h1>
+    <h1>💪 Fitko <span>evidence</span> <small style="font-size:12px;color:#888;font-weight:600">v3.3</small></h1>
     <button class="icon-btn" id="btnSettings" aria-label="Záloha a nastavení">⚙️</button>
   </header>
 
@@ -140,6 +150,7 @@
   <div id="pageM" style="display:none">
     <div id="mSum"></div>
     <div class="acts" style="margin-bottom:14px"><button class="out" id="btnOut">− Výdaj</button><button class="gave" id="btnIn">+ Prodej / příjem</button></div>
+    <div id="mReg"></div>
     <div id="mList"></div>
   </div>
 </div>
@@ -168,6 +179,7 @@
     </div>
   </div>
   <p class="hint" id="dInfo"></p>
+  <div class="acts" id="dRemind"></div>
   <div id="dLedger"></div>
   <p class="hint">Klepnutím na řádek změníš částku nebo datum, košem ho hned smažeš.</p>
 </div>
@@ -207,6 +219,7 @@
     <div><label>Datum</label><input type="date" id="mfDate"></div>
   </div>
   <div class="field"><label>Popis (nemusíš)</label><input id="mfNote" autocomplete="off"></div>
+  <button class="chip" id="mfReg" style="width:100%;margin-bottom:6px"></button>
   <button class="btn primary" id="mfSave">Uložit</button>
   <button class="btn ghost" data-close>Zrušit</button>
 </div>
@@ -242,12 +255,14 @@
 //    visits:   { id, clientId, date, time, price, note }
 //    payments: { id, clientId, date, amount, note }
 //    money:    { id, date, type: 'out' | 'in', cat, amount, note }  – výdaje a prodej fitka
+//    regular:  { id, cat, amount, note }  – pravidelné měsíční výdaje (money.regId ukazuje sem)
 //    client.start = zůstatek převedený z minulého roku, db.from = od kdy se eviduje
 // =========================================================
 const KEY = 'fitko_evidence_v2';
 // Převod dat ze starších verzí: návštěva „zaplaceno hned“ = návštěva + platba ve stejný den.
 // Zůstatek každého klienta vyjde stejně jako předtím.
 function migrate(d) {
+  if (!Array.isArray(d.regular)) d.regular = [];
   if (!Array.isArray(d.payments)) d.payments = [];
   if (!Array.isArray(d.money)) d.money = [];
   if (d.ucet) return d;
@@ -265,6 +280,7 @@ function load() {
     const d = JSON.parse(raw);
     if (d && Array.isArray(d.clients) && Array.isArray(d.visits)) {
       if (!Array.isArray(d.money)) d.money = [];
+      if (!Array.isArray(d.regular)) d.regular = [];
       if (!d.ucet) {
         localStorage.setItem('fitko_pred_v3', raw);   // původní data pro jistotu
         migrate(d); localStorage.setItem(KEY, JSON.stringify(d));
@@ -272,7 +288,7 @@ function load() {
       return d;
     }
   } catch (e) {}
-  return { clients: [], visits: [], payments: [], money: [], ucet: true };
+  return { clients: [], visits: [], payments: [], money: [], regular: [], ucet: true };
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(db)); }
@@ -329,6 +345,13 @@ const closedOk = (...dates) => {
 let db = load();
 let view = thisMonth(), page = 'K';
 
+// Kolikrát byl za posledních 60 dní – kdo chodí nejčastěji, je v seznamu první.
+// Dnešek se nepočítá, aby pole během dne neskákala.
+function often(cid) {
+  const n = new Date(), from = ymd(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 60)), today = ymd(n);
+  return db.visits.filter(v => v.clientId === cid && v.date >= from && v.date < today).length;
+}
+
 // =========================================================
 // 3) HLAVNÍ OBRAZOVKA
 // =========================================================
@@ -343,7 +366,7 @@ function render() {
   $('yearBanner').textContent = `🎆 Uzavřít rok ${today.slice(0, 4) - 1} a začít znovu`;
   renderMoney();
 
-  const all = [...db.clients].sort((a, b) => a.name.localeCompare(b.name, 'cs')).map(c => ({ c, a: account(c.id, view) }));
+  const all = [...db.clients].sort((a, b) => often(b.id) - often(a.id) || a.name.localeCompare(b.name, 'cs')).map(c => ({ c, a: account(c.id, view) }));
   const live = all.filter(x => !x.c.archived);
   const mp = db.payments.filter(p => mon(p) === view), nv = db.visits.filter(v => mon(v) === view).length;
   $('sCash').textContent = money(sum(mp, 'amount'));
@@ -355,7 +378,7 @@ function render() {
   const q = $('searchClient').value.trim().toLowerCase();
   const list = (open ? live : all.filter(x => x.a.moves || (x.a.end && !x.c.archived))).filter(x => x.c.name.toLowerCase().includes(q));
   $('clientList').innerHTML = list.map(({ c, a }) => {
-    const was = db.visits.some(v => v.clientId === c.id && v.date === today);
+    const was = db.visits.filter(v => v.clientId === c.id && v.date === today).pop();
     return `<div class="card" data-client="${c.id}">
       <div class="top"><div class="who"><b>${esc(c.name)}</b><small>${hasPrice(c) ? (Number(c.price) ? 'vstup ' + money(c.price) : 'vstup zdarma') : '<span class="minus">nastav cenu</span>'}</small></div>
         <div class="bal ${cls(a.end)}">${signed(a.end)}<small>${a.end < 0 ? 'dluží' : a.end > 0 ? 'předplaceno' : 'vyrovnáno'}</small></div></div>
@@ -363,11 +386,20 @@ function render() {
         <div><small>Z minula</small><b class="${cls(a.before)}">${signed(a.before)}</b></div>
         <div><small>Má dáti${a.n ? ` (${a.n}×)` : ''}</small><b>${money(a.owes)}</b></div>
         <div><small>Dal</small><b>${money(a.gave)}</b></div></div>
-      ${open ? `<div class="acts"><button class="came${was ? ' done' : ''}" data-came="${c.id}">${was ? '✓ Dnes byl' : 'Přišel'}</button>
-        <button class="gave" data-gave="${c.id}">Dal peníze</button></div>` : ''}
+      ${open ? cardButtons(c, was) : ''}
     </div>`;
   }).join('') || `<div class="empty-msg">${q ? 'Nikdo neodpovídá hledání.' : open ? 'Zatím žádní klienti. Přidej prvního tlačítkem dole.' : 'V tomto měsíci nic není.'}</div>`;
   $('btnNew').style.display = open ? '' : 'none';
+}
+// Než přijde: Přišel / Přišel + zaplatil. Když už byl: Dnes byl / Zdarma. Dal peníze je vždy.
+function cardButtons(c, was) {
+  const free = was && !Number(was.price), paid = hasPrice(c) && !Number(c.price);   // paid = klient chodí vždy zdarma
+  const b = was
+    ? [`<button class="came done" data-came="${c.id}">✓ Dnes byl</button>`, paid ? '' : `<button class="free${free ? ' on' : ''}" data-free="${c.id}">${free ? '🎁 Je zdarma' : '🎁 Zdarma'}</button>`]
+    : [`<button class="came" data-came="${c.id}">Přišel</button>`, paid ? '' : `<button class="both" data-both="${c.id}">Přišel<br>+ zaplatil</button>`];
+  b.push(`<button class="gave" data-gave="${c.id}">Dal peníze</button>`);
+  const f = b.filter(Boolean);
+  return `<div class="acts n${f.length}">${f.join('')}</div>`;
 }
 function shiftMonth(n) {
   const [y, m] = view.split('-').map(Number);
@@ -387,10 +419,12 @@ $('tabM').addEventListener('click', () => { page = 'M'; render(); });
 
 let lastTap = 0;
 $('clientList').addEventListener('click', e => {
+  const both = e.target.closest('[data-both]'), free = e.target.closest('[data-free]');
   const came = e.target.closest('[data-came]'), gave = e.target.closest('[data-gave]'), card = e.target.closest('[data-client]');
-  if (came) {
+  if (came || both || free) {
     if (Date.now() - lastTap < 600) return;   // dvojité ťuknutí nezapíše dvakrát
-    lastTap = Date.now(); clientCame(came.dataset.came);
+    lastTap = Date.now();
+    if (free) toggleFree(free.dataset.free); else clientCame((came || both).dataset[came ? 'came' : 'both'], !!both);
   } else if (gave) openPay(gave.dataset.gave);
   else if (card) openDetail(card.dataset.client);
 });
@@ -399,17 +433,28 @@ $('clientList').addEventListener('click', e => {
 // 4) PŘIŠEL – jedno klepnutí
 // =========================================================
 const stateText = cid => { const b = balanceOf(cid); return b < 0 ? `dluží ${money(-b)}` : b > 0 ? `předplaceno ${money(b)}` : 'vyrovnáno'; };
-function clientCame(cid) {
+// 🎁 dnešní návštěva zdarma (protislužba); druhé klepnutí vrátí cenu
+function toggleFree(cid) {
+  const c = client(cid), v = db.visits.filter(x => x.clientId === cid && x.date === ymd(new Date())).pop(), old = v.price;
+  v.price = Number(old) ? 0 : Number(c.price) || 0;
+  save(); render();
+  toast(v.price ? `Zase za ${money(v.price)} – ${stateText(cid)}` : `${c.name}: dnešek zdarma – ${stateText(cid)}`, { undo: () => { v.price = old; } });
+}
+function clientCame(cid, pays = false) {
   const c = client(cid), today = ymd(new Date());
   if (!hasPrice(c)) { openClientForm(cid); toast('Nejdřív nastav cenu za vstup', { err: true }); return; }
   const was = db.visits.filter(v => v.clientId === cid && v.date === today).pop();
   if (was) {
     if (!confirm(`${c.name} už je dnes zapsaný.\nZrušit dnešní návštěvu?`)) return;
-    db.visits = db.visits.filter(v => v !== was); save(); render(); toast('Dnešní návštěva zrušena'); return;
+    db.visits = db.visits.filter(v => v !== was); save(); render(); toast(`Dnešní návštěva zrušena – ${stateText(cid)}`); return;
   }
   const n = new Date(), v = { id: newId(), clientId: cid, date: today, time: `${pad(n.getHours())}:${pad(n.getMinutes())}`, price: Number(c.price) || 0, note: '' };
-  db.visits.push(v); save(); render();
-  toast(`${c.name} přišel – ${stateText(cid)}`, { undo: () => { db.visits = db.visits.filter(x => x.id !== v.id); } });
+  db.visits.push(v);
+  const p = pays && v.price > 0 ? { id: newId(), clientId: cid, date: today, amount: v.price, note: '' } : null;
+  if (p) db.payments.push(p);
+  save(); render();
+  toast(`${c.name}: návštěva${p ? ` i platba ${money(p.amount)}` : ''} zapsána – ${stateText(cid)}`, { undo: () => {
+    db.visits = db.visits.filter(x => x.id !== v.id); if (p) db.payments = db.payments.filter(x => x.id !== p.id); } });
   nabidniZalohuFitka();
 }
 
@@ -431,7 +476,7 @@ function addPayment(amount) {
   if (!(amount > 0)) { toast('Zadej částku', { err: true }); return; }
   const cid = payCid, p = { id: newId(), clientId: cid, date: ymd(new Date()), amount, note: '' };
   db.payments.push(p); save(); closeSheets(); render();
-  toast(`${client(cid).name} dal ${money(amount)} – ${stateText(cid)}`, { undo: () => { db.payments = db.payments.filter(x => x.id !== p.id); } });
+  toast(`${client(cid).name}: přijato ${money(amount)} – ${stateText(cid)}`, { undo: () => { db.payments = db.payments.filter(x => x.id !== p.id); } });
   nabidniZalohuFitka();
 }
 $('pQuick').addEventListener('click', e => { const b = e.target.closest('button'); if (b && $('sheetPay').classList.contains('open')) addPayment(Number(b.dataset.n)); });
@@ -456,13 +501,20 @@ function renderDetail() {
   rows.reverse().forEach(r => {
     if (mon(r) !== k) { k = mon(r); html += `<tr class="m"><td colspan="5">${monthName(k)}</td></tr>`; }
     html += `<tr data-t="${r.t}" data-id="${r.id}"><td>${fmtDate(r.date).replace(/ \d{4}$/, '')}${r.note ? `<small>${esc(r.note)}</small>` : ''}</td>
-      <td>${r.t === 'v' ? num(r.owes) : ''}</td><td class="plus">${r.gave ? num(r.gave) : ''}</td><td class="${cls(r.run)}">${signed(r.run).replace(/\s*Kč/, '')}</td>
+      <td>${r.t === 'v' ? (r.owes ? num(r.owes) : '🎁 zdarma') : ''}</td><td class="plus">${r.gave ? num(r.gave) : ''}</td><td class="${cls(r.run)}">${signed(r.run).replace(/\s*Kč/, '')}</td>
       <td class="dc"><button class="del" data-del aria-label="Smazat">${KOS}</button></td></tr>`;
   });
   if (st) html += `<tr class="m"><td colspan="5">Z minulého roku</td></tr><tr data-t="s" data-id="s"><td>převod</td><td></td><td></td>
       <td class="${cls(st)}">${signed(st).replace(/\s*Kč/, '')}</td><td class="dc"><button class="del" data-del aria-label="Smazat">${KOS}</button></td></tr>`;
   $('dLedger').innerHTML = html ? `<table class="ledger"><tr><th>Datum</th><th>Má dáti</th><th>Dal</th><th>Zůstatek</th><th></th></tr>${html}</table>`
     : '<div class="empty-msg">Zatím nic zapsaného.</div>';
+  // připomenutí dluhu – zprávu jen připraví, odesílá se ručně
+  const msg = `Ahoj, za fitko zbývá doplatit ${money(-b)}. Díky!`.replace(/\u00a0/g, ' '), tel = (c.phone || '').replace(/[^\d+]/g, '');
+  const wa = (d => d.length === 9 ? '420' + d : d)(tel.replace(/^\+|^00/, ''));
+  $('dRemind').style.display = b < 0 ? '' : 'none';
+  $('dRemind').innerHTML = b >= 0 ? '' : tel
+    ? `<a href="sms:${tel}?body=${encodeURIComponent(msg)}">✉️ Připomenout SMS</a><a href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">💬 WhatsApp</a>`
+    : `<a class="one" data-share="${esc(msg)}">✉️ Připomenout dluh zprávou</a>`;
   $('dCall').style.display = c.phone ? '' : 'none';
   $('dCall').href = 'tel:' + (c.phone || '').replace(/\s+/g, '');
   $('dOther').style.display = c.archived ? 'none' : '';
@@ -481,6 +533,13 @@ function afterDelete(msg, undo) {
   save(); render(); if ($('sheetDetail').classList.contains('open')) renderDetail();
   toast(msg, { undo });
 }
+$('dRemind').addEventListener('click', async e => {
+  const a = e.target.closest('[data-share]'); if (!a) return;
+  try {
+    if (navigator.share) await navigator.share({ text: a.dataset.share });
+    else { await navigator.clipboard.writeText(a.dataset.share); toast('Zpráva zkopírována'); }
+  } catch (err) {}
+});
 $('dOther').addEventListener('click', () => openEntry('v', null));
 $('dEdit').addEventListener('click', () => openClientForm(detailId));
 
@@ -567,19 +626,29 @@ function renderMoney() {
   $('mSum').innerHTML = `<table class="msum"><tr><th>v Kč</th><th>Měsíc</th><th>Rok ${y}</th></tr>
     ${r('Od klientů', 'kl')}${r('Prodej', 'i')}${r('Výdaje', 'o', 'minus', '−')}
     <tr class="res"><td>Výsledek</td><td class="${cls(a.res)}">${signed(a.res).replace(/\s*Kč/, '')}</td><td class="${cls(b.res)}">${signed(b.res).replace(/\s*Kč/, '')}</td></tr></table>`;
+  const wait = waiting();
+  $('tabM').textContent = '💸 Výdaje a prodej' + (wait.length ? ' 🔴' : '');
+  $('mReg').innerHTML = view !== thisMonth() ? '' : wait.map(r => `<div class="mrow wait" data-r="${r.id}"><div class="d">${esc(r.cat)}<small>tento měsíc ještě není zapsáno</small></div>
+    <button class="put">Zapsat ${money(r.amount)}</button><button class="del" data-del aria-label="Už nenabízet">${KOS}</button></div>`).join('');
   const list = db.money.filter(x => mon(x) === view).sort((p, q) => q.date.localeCompare(p.date));
   $('mList').innerHTML = list.map(x => `<div class="mrow" data-m="${x.id}"><div class="d">${esc(x.cat)}<small>${fmtDate(x.date)}${x.note ? ' · ' + esc(x.note) : ''}</small></div>
     <div class="a ${x.type === 'out' ? 'minus' : 'plus'}">${signed(x.type === 'out' ? -x.amount : x.amount)}</div><button class="del" data-del aria-label="Smazat">${KOS}</button></div>`).join('')
     || '<div class="empty-msg">V tomto měsíci žádné výdaje ani prodej.</div>';
 }
+// pravidelné výdaje, které v aktuálním měsíci ještě nejsou zapsané
+const waiting = () => db.regular.filter(r => !db.money.some(x => x.regId === r.id && mon(x) === thisMonth()));
 let mf = null;
-function openMoney(type, x = null) {
-  mf = { type, id: x?.id, cat: x?.cat || CATS[type][0] };
+function openMoney(type, x = null, reg = null) {
+  const r = reg || (x?.regId && db.regular.find(y => y.id === x.regId)) || null;
+  mf = { type, id: x?.id, cat: (x || reg)?.cat || CATS[type][0], regId: r?.id, regular: !!r };
   $('mfTitle').textContent = (x ? 'Upravit – ' : '') + (type === 'out' ? 'Výdaj' : 'Prodej / příjem');
-  $('mfAmount').value = x?.amount || ''; $('mfNote').value = x?.note || '';
+  $('mfAmount').value = (x || reg)?.amount || ''; $('mfNote').value = (x || reg)?.note || '';
   $('mfDate').max = ymd(new Date()); $('mfDate').value = x?.date || ymd(new Date());
-  drawCats(); openSheet('sheetMoney');
+  $('mfReg').style.display = type === 'out' ? '' : 'none';
+  drawReg(); drawCats(); openSheet('sheetMoney');
 }
+const drawReg = () => { $('mfReg').textContent = mf.regular ? '🔁 Nabízet každý měsíc: ANO' : '🔁 Nabízet každý měsíc: ne'; $('mfReg').classList.toggle('sel', mf.regular); };
+$('mfReg').addEventListener('click', () => { mf.regular = !mf.regular; drawReg(); });
 const drawCats = () => { $('mfCat').innerHTML = CATS[mf.type].map(c => `<button class="chip${c === mf.cat ? ' sel' : ''}">${c}</button>`).join(''); };
 $('mfCat').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { mf.cat = b.textContent; drawCats(); } });
 $('btnOut').addEventListener('click', () => openMoney('out'));
@@ -591,9 +660,22 @@ $('mfSave').addEventListener('click', () => {
   if (!date || date > ymd(new Date())) { toast('Zkontroluj datum', { err: true }); return; }
   if (!closedOk(old?.date, date)) return;
   const data = { type: mf.type, cat: mf.cat, amount, date, note: $('mfNote').value.trim() };
+  const reg = mf.regId && db.regular.find(r => r.id === mf.regId);
+  if (mf.regular) {
+    data.regId = reg ? reg.id : newId();
+    const r = { id: data.regId, cat: data.cat, amount, note: data.note };
+    if (reg) Object.assign(reg, r); else db.regular.push(r);
+  } else { data.regId = undefined; if (reg) db.regular = db.regular.filter(r => r !== reg); }
   if (old) Object.assign(old, data); else db.money.push({ id: newId(), ...data });
   view = date.slice(0, 7);
   save(); closeSheets(); render(); toast('Uloženo'); nabidniZalohuFitka();
+});
+$('mReg').addEventListener('click', e => {
+  const row = e.target.closest('[data-r]'); if (!row) return;
+  const r = db.regular.find(x => x.id === row.dataset.r);
+  if (!e.target.closest('[data-del]')) { openMoney('out', null, r); return; }
+  db.regular = db.regular.filter(x => x !== r);
+  afterDelete(`${r.cat} už se nebude nabízet`, () => { db.regular.push(r); });
 });
 $('mList').addEventListener('click', e => {
   const r = e.target.closest('[data-m]'); if (!r) return;
@@ -713,6 +795,7 @@ function importData(d) {
   // uzavřený rok se ze staré zálohy nevrací (jeho dluhy už jsou převedené)
   if (db.from) ['visits', 'payments', 'money'].forEach(k => { d[k] = d[k].filter(x => x.date >= db.from); });
   else if (!db.clients.length && d.from) db.from = d.from;
+  d.regular.forEach(r => { if (r.id && !db.regular.some(x => x.id === r.id)) db.regular.push(r); });
   const mIds = new Set(db.money.map(x => x.id));
   d.money.forEach(x => { if (x.id && x.date && x.amount && !mIds.has(x.id)) db.money.push(x); });
   // platbu vzniklou převodem staré návštěvy přidat jen spolu s tou návštěvou
@@ -736,7 +819,7 @@ $('fileImport').addEventListener('change', e => {
 $('btnClear').addEventListener('click', () => {
   if (!confirm('Opravdu smazat VŠECHNY klienty a návštěvy?')) return;
   if (!confirm('Fakt? Bez zálohy to nepůjde vrátit.')) return;
-  db = { clients: [], visits: [], payments: [], money: [], ucet: true }; save(); render(); closeSheets();
+  db = { clients: [], visits: [], payments: [], money: [], regular: [], ucet: true }; save(); render(); closeSheets();
 });
 
 render();
