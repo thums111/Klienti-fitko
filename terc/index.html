@@ -190,10 +190,10 @@
   #napovedaBox { margin-top:auto; display:flex; flex-direction:column; align-items:flex-end; gap:.4em; }
   #napoveda { font-size:.7em; color:var(--muted); line-height:1.6; background:var(--panel); border-radius:10px; padding:.6em .8em; align-self:stretch; }
   #bNapoveda { font-size:.8em; padding:.35em .8em; }
-  #sadaBox { font-size:.85em; color:var(--muted); display:flex; align-items:center; gap:.35em; }
-  #sadaBox[hidden] { display:none; }
-  #sadaBox button { min-width:2.4em; padding:.35em .5em; font-weight:bold; }
-  #sadaBox button.vybrano { background:var(--acc); color:#1a1300; }
+  #primBox, #sadaBox { font-size:.85em; color:var(--muted); display:flex; align-items:center; gap:.35em; }
+  #primBox[hidden], #sadaBox[hidden] { display:none; }
+  #primBox button, #sadaBox button { min-width:2.4em; padding:.35em .5em; font-weight:bold; }
+  #primBox button.vybrano, #sadaBox button.vybrano { background:var(--acc); color:#1a1300; }
   .forma .sady { font-size:.85em; color:var(--muted); margin:-.1em 0 .4em 5.6em; }
   .forma .sady b.nej { color:#7ee787; }
   kbd { background:#2a333d; border-radius:4px; padding:0 .35em; font-family:inherit; color:var(--text); }
@@ -363,7 +363,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.00</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.01</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -540,6 +540,7 @@
         <kbd>Backspace</kbd> oprava · <kbd>Esc</kbd> smazat<br>
         <kbd>mezerník</kbd> další hráč hned · <kbd>Z</kbd> zpět · <kbd>M</kbd> mimo · <kbd>F</kbd> celá obrazovka
       </div>
+      <div id="primBox" hidden>🎯 Primárně na <button data-prim="20">20</button><button data-prim="19">19</button></div>
       <div id="sadaBox" hidden>🎯 Míra hází sadou <button data-sada="1">1</button><button data-sada="2">2</button><button data-sada="3">3</button></div>
       <button id="bNapoveda">⌨ Nápověda</button>
     </div>
@@ -578,7 +579,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.00';
+const VERZE = '2.01';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1299,9 +1300,11 @@ function zavreniTip(r, sipek, dbl) {
   const zkus = (cesta, cena) => { if (!nej || cena < nej.cena) nej = { cesta, cena }; };
   const k1 = zavreniKonec(r, dbl);
   if (k1) return [k1[0]];
-  if (sipek >= 2) ZAV_SIPKY.forEach(([t, v], i) => { const k = zavreniKonec(r - v, dbl); if (k) zkus([t, k[0]], k[1] * 5 + i); });
+  const ZS = (nast.prim === 19 && stav && stav.hraci[stav.tah] && stav.hraci[stav.tah].jmeno === MAJITEL_SAD)
+    ? [ZAV_SIPKY[1], ZAV_SIPKY[0], ...ZAV_SIPKY.slice(2)] : ZAV_SIPKY;      // primárně na 19 → T19 první
+  if (sipek >= 2) ZS.forEach(([t, v], i) => { const k = zavreniKonec(r - v, dbl); if (k) zkus([t, k[0]], k[1] * 5 + i); });
   if (nej) return nej.cesta;
-  if (sipek >= 3) ZAV_SIPKY.forEach(([t1, v1], i) => ZAV_SIPKY.forEach(([t2, v2], j) => {
+  if (sipek >= 3) ZS.forEach(([t1, v1], i) => ZS.forEach(([t2, v2], j) => {
     const k = zavreniKonec(r - v1 - v2, dbl); if (k) zkus([t1, t2, k[0]], k[1] * 5 + i + j);
   }));
   return nej ? nej.cesta : null;
@@ -2650,12 +2653,21 @@ function kresliSady() {
     b.onclick = () => { nast.sada = Number(b.dataset.sada); uloz(KLIC_NAST, nast); kresliSady(); };
   });
 }
+// 🎯 Primární číslo v X01 (20 nebo 19) – jen pro Míru; ovlivní radu na zavření a statistiku
+function kresliPrim() {
+  const box = el('primBox'); if (!box) return;
+  box.hidden = !(stav && stav.typ === 'x01' && stav.hraci.some(h => h.jmeno === MAJITEL_SAD));
+  box.querySelectorAll('button').forEach(b => {
+    b.classList.toggle('vybrano', String(nast.prim || 20) === b.dataset.prim);
+    b.onclick = () => { nast.prim = Number(b.dataset.prim); uloz(KLIC_NAST, nast); prekresli(); };
+  });
+}
 function ulozFormu(id, jmeno, v) {
   if (v === null || v === undefined || isNaN(v)) return;
   const f = nacti(KLIC_FORMA, {});
   f[id] = f[id] || {};
   const a = (f[id][jmeno] || []).filter(x => x[2] !== stav.idHry);     // po Zpět a novém konci se nezapíše dvakrát
-  a.push(jmeno === MAJITEL_SAD ? [Date.now(), Math.round(v * 100) / 100, stav.idHry, nast.sada || 1]
+  a.push(jmeno === MAJITEL_SAD ? [Date.now(), Math.round(v * 100) / 100, stav.idHry, nast.sada || 1, stav.typ === 'x01' ? (nast.prim || 20) : 0]
                                : [Date.now(), Math.round(v * 100) / 100, stav.idHry]);
   f[id][jmeno] = a.slice(-100);
   uloz(KLIC_FORMA, f);
@@ -2703,6 +2715,11 @@ function kresliFormu() {
         if (sady.length) {
           let nej = sady.length > 1 ? sady.reduce((m, x) => (fd.lepsi === 'min' ? x.pr < m.pr : x.pr > m.pr) ? x : m) : null;
           if (nej && sady.filter(x => x.pr === nej.pr).length > 1) nej = null;      // shoda → nikdo nevede
+          if (id.startsWith('x01-')) {
+            const pc = [20, 19].map(n => { const x = a.filter(e => e[4] === n).map(e => e[1]); return { n, poc: x.length, pr: x.length ? pr(x) : null }; }).filter(x => x.poc);
+            if (pc.length) html += '<div class="sady">' + pc.map(x => '<b>Na ' + x.n + '</b>: Ø ' + x.pr.toFixed(1).replace('.', ',') +
+                                   ' (' + x.poc + (x.poc === 1 ? ' hra' : x.poc < 5 ? ' hry' : ' her') + ')').join(' · ') + '</div>';
+          }
           html += '<div class="sady">' + sady.map(x => (x === nej ? '<b class="nej">' : '<b>') + 'Sada ' + x.n + '</b>: Ø ' +
                   x.pr.toFixed(1).replace('.', ',') + ' (' + x.poc + (x.poc === 1 ? ' hra' : x.poc < 5 ? ' hry' : ' her') + ')').join(' · ') + '</div>';
         }
@@ -2866,6 +2883,7 @@ el('bNapoveda').onclick = () => {
 
 function prekresli() {
   kresliSady();
+  kresliPrim();
   if (!stav) return;
   const zbyva = (stav.konec || stav.koloHotovo) ? 0 : 3 - stav.kolo.length;
   const sipkyText = stav.konec ? '' : zbyva === 0 ? ' · hotovo' : zbyva === 1 ? ' · 1 šipka' : ' · ' + zbyva + ' šipky';
