@@ -35,6 +35,7 @@ header small{font:500 14px Barlow,sans-serif;margin-left:6px}
 .taj{-webkit-text-security:disc}
 .eqr{display:grid;grid-template-columns:84px minmax(0,1fr) 40px;gap:4px 10px;align-items:center}.eqr label{margin:0}.eqr b{text-align:right}input[type=range]{padding:0;border:0;accent-color:var(--clay);background:none}
 header h1{white-space:nowrap}@media(max-width:430px){header h1{font-size:23px}header .row{gap:6px}header button{padding:8px 10px}}
+.hp ol{margin:0 0 8px;padding-left:22px}.hp li{margin:6px 0}
 #sy{display:block;font-size:14px;min-height:20px;line-height:20px}
 #rb.on,.rb2.on{background:var(--ball)!important;color:#1d2205!important;border-color:var(--ball)!important}
 header button{background:none;border-color:#ffffff88;color:#fff}
@@ -42,7 +43,7 @@ nav{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid va
 nav button{flex:1;max-width:215px;border:0;border-radius:0;border-top:4px solid transparent;min-height:60px;background:none;padding:6px 2px}
 nav button.on{background:none;color:var(--link);border-color:var(--clay)}
 </style>
-<header><div class="w"><div><h1>Tenis kondice<small>v2.0</small></h1><span id="sy" role="status"></span></div><div class="row" style="flex-wrap:nowrap"><button data-a="rad" id="rb">Rádio</button><button data-a="set">Nastavení</button></div></div></header>
+<header><div class="w"><div><h1>Tenis kondice<small>v2.1</small></h1><span id="sy" role="status"></span></div><div class="row" style="flex-wrap:nowrap"><button data-a="rad" id="rb">Rádio</button><button data-a="set">Nastavení</button></div></div></header>
 <style>
 .court{background:var(--clay);color:#fff;position:relative;overflow:hidden}
 .court>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.16}
@@ -996,7 +997,7 @@ const TST=[
 {id:'t6',n:'Plank',u:'s',d:'Konec, jakmile se prohne v bedrech.'},
 {id:'t7',n:'Člunkový běh',u:'úsek',d:'Pípací test na 20 m, počet zaběhnutých úseků.'}];
 const KEY='tenis-kondice-1';
-const DEF={name:'',eq:EQ0,snd:1,foc:'mix',len:120,place:'f',skip:[],plan:null,log:[],res:{},own:[],hid:[],ownT:[],run:null,fin:null,vol:null,pyr:[100,150,200,150,100],pyrV:15,tr:'Trenér',st:null,tur:[],zal:'',del:{},ts:{},upr:{},sma:[]};
+const DEF={name:'',eq:EQ0,snd:1,foc:'mix',len:120,place:'f',skip:[],plan:null,log:[],res:{},own:[],hid:[],ownT:[],run:null,fin:null,vol:null,pyr:[100,150,200,150,100],pyrV:15,tr:'Trenér',st:null,tur:[],zal:'',del:{},ts:{},upr:{},sma:[],pozn:''};
 const nd=()=>JSON.parse(JSON.stringify(DEF));
 const opn=new Set();let SAM=false;try{SAM=top===self}catch(e){}
 let S={...nd()},tab='tr',cf='roz',undo=null,tm=0,sheet=null,armed=null;
@@ -1064,7 +1065,7 @@ function vTr(){
   <div class="lab" style="margin-top:0">Kde</div>${chips('place',PL,S.place)}
   ${S.place=='f'&&stav()!='vyr'?`<div class="lab">Zaměření</div>${chips('foc',Object.fromEntries(Object.entries(FOC).map(([k,v])=>[k,v[0]])),S.foc)}`:''}
   <div class="lab">Dnes vynechat</div>${chips('skip',S.place=='f'?TAG:{skok:'skoky'},S.skip)}
-  <div class="row" style="margin-top:14px"><button data-a="tab2" style="flex:1 1 200px">Ukázat plán na monitoru</button><button data-a="vol" style="flex:1 1 200px">Poslat plán na volné dny</button></div></details></div></div>
+  <div class="row" style="margin-top:14px"><button data-a="tab2" style="flex:1 1 200px">Ukázat plán na monitoru</button><button data-a="vol" style="flex:1 1 200px">Poslat plán na volné dny</button></div></details><button data-a="help" style="width:100%;margin-top:10px">Nápověda: jak na to</button></div></div>
   <div class="w">${nova?`<div class="note row sp"><b>Je nová verze ${esc(nova)}</b><button data-a="upd">Aktualizovat</button></div>`:''}${vTur()}${mm.length?`<details class="ps" data-o="mm" ${opn.has('mm')?'open':''}><summary><b>Než začnete</b><span>z minula, jen pro tebe</span></summary>${mm.map(x=>`<p><b>${x[0]}</b> ${esc(x[1])}</p>`).join('')}</details>`:''}
   <h2 style="font-size:22px;margin:16px 0 4px">Plán, ťukni pro cviky</h2>
   ${g.filter(x=>x.c!='br').map(x=>`<details class="ps" data-o="${x.c}" ${opn.has(x.c)?'open':''}><summary><b>${CAT[x.c]}</b><span>${min(x.a.reduce((a,b)=>a+cost(b[0]),0))} min</span></summary>${x.a.map(([i,k])=>`<button class="it" data-a="it" data-v="${k}"><span><b>${esc(i.n)}</b><span>${dose(i)}</span></span><em>Upravit</em></button>`).join('')}<button class="txt" data-a="add" data-v="${x.c}" data-k="${x.a.at(-1)[1]}">Přidat cvik</button></details>`).join('')}</div>`}
@@ -1174,6 +1175,24 @@ function shF(){const f=S.fin;const rk=Object.keys(f.res||{}).filter(id=>rekord(i
   <label>Jak náročné to pro ni bylo? Nech ji vybrat.</label><div class="rpe">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-a="rpe" data-v="${n}" class="${n==f.rpe?'on':''}">${n}</button>`).join('')}</div><p class="mut">1 = úplná pohoda, 10 = naprosté maximum</p>
   <label>Bolí ji něco?</label>${chips('pain',Object.fromEntries(PAIN.map(p=>[p,p])),f.pain)}${f.pain.length?'<p class="note">Bolest kloubu, která trvá i druhý den nebo se vrací, patří k lékaři nebo fyzioterapeutovi. V růstu se nepřechází.</p>':''}
   <label for="fn">Co se jí povedlo a co říkala</label><textarea id="fn" rows="2">${esc(f.note)}</textarea><label for="fq">Příště zapracujeme na</label><textarea id="fq" rows="2">${esc(f.next)}</textarea><label for="fk">Co ve škole</label><textarea id="fk" rows="2" placeholder="Písemka, spolužáci, co ji těší...">${esc(f.skola)}</textarea><div class="row" style="margin-top:16px"><button class="go" data-a="fs" style="flex:1">Uložit do deníku</button><button data-a="fx">Zahodit</button></div>`)}
+/* --- nápověda: [téma, kroky] --- */
+const HELP=[
+['Začátek tréninku',['Vyber, <b>kolik máte času</b>.','Vyber, <b>jak dnes přišla</b>. Podle toho appka ubere nebo nechá plný trénink.','Ťukni na <b>Spustit trénink</b>.'],'Nelíbí se ti plán? Dej <b>Jiný návrh</b>.'],
+['Změna plánu před tréninkem',['Dole v plánu ťukni na část, třeba <b>Síla</b>. Rozbalí se cviky.','Ťukni na cvik. Změníš série, čas i pauzu, vyměníš ho, posuneš nebo odebereš.','Další cvik přidáš přes <b>Přidat cvik</b>.'],'Místo, zaměření a co vynechat najdeš v <b>Další možnosti</b>.'],
+['Během tréninku',['Cviky na čas běží samy, před koncem to pípne.','U cviků na opakování dej <b>Série hotová</b>.','<b>Další</b> přeskočí, <b>Zpět</b> vrátí, <b>Zastavit čas</b> počká.'],'Pod <b>Více</b> je přidání a ubrání kola, výměna cviku, šipky a zkrácení podle času, který vám zbývá.'],
+['Pochvala a výkony',['<b>★ Pochvala</b> přidá hvězdičku a ukáže ji přes celou obrazovku.','<b>Výkon</b> zapíše watty, rychlost, metry, kila nebo opakování.','Příště uvidíš, co dala minule. Když se zlepší, objeví se <b>Osobní rekord</b>.'],'Omylem přidanou hvězdičku ubereš přes <b>Více</b>.'],
+['Souboj trenér a svěřenkyně',['V tréninku dej <b>Více → Přidat hned potom → Souboj</b>.','Nejdřív jede trenér, pak ona. V pauze ťukni, jak dlouho pojede další.','Přes <b>Výkon</b> zapiš oba a appka počítá skóre.'],'Jména se mění v <b>Nastavení</b>.'],
+['Pyramida na pásu',['V plánu nebo přes <b>Více</b> změníš rychlost po 0,5 km/h a metry po 10 m.','Přidávej vždy jen jedno, buď rychlost, nebo metry.'],'Appka si hodnoty pamatuje na příště.'],
+['Konec tréninku a deník',['Po posledním cviku, nebo přes <b>Ukončit → Ukončit a zapsat</b>, vyplň náročnost, bolest a poznámky.','Dej <b>Uložit do deníku</b>.','Příště to najdeš pod <b>Než začnete</b>.'],'V deníku jde trénink i zopakovat. Bez časovače zapisuješ přes <b>Zapsat bez časovače</b>.'],
+['Turnaje',['Na hlavní straně dej <b>Turnaje</b> a přidej datum.','Appka odpočítává dny a radí, kdy ubrat.','Po turnaji ťukni na <b>Zapsat</b>: výsledek, jak se cítila, na čem zapracovat.'],''],
+['Testy',['V záložce <b>Testy</b> dej <b>Zapsat výsledek</b>.','Od druhého měření se kreslí graf.'],'Opakuj je tak po šesti týdnech, vždy odpočatá.'],
+['Plán na volné dny a WhatsApp',['<b>Další možnosti → Poslat plán na volné dny</b>.','Vyber dny a co má kdy dělat.','<b>Připravit zprávu → Poslat na WhatsApp</b> a vyber komu.'],'Text můžeš před odesláním upravit.'],
+['Úprava a mazání cviků',['Záložka <b>Cviky</b>, vyber část a u cviku dej <b>Upravit</b>.','Přepiš, co chceš, a dej <b>Uložit</b>. Je tam i <b>Smazat cvik</b>.','Smazané cviky jsou úplně dole a jdou obnovit.'],'<b>Zapnuto / Vypnuto</b> určuje, jestli se cvik dostane do návrhů.'],
+['Rádio Evropa 2',['Nahoře ťukni na <b>Rádio</b> a pusť ho.','Hlasitost, basy, středy a výšky nastavíš tamtéž.'],'Hraje dál i při tréninku.'],
+['Plán na monitoru a televizi',['<b>Další možnosti → Ukázat plán na monitoru</b>.','Odtud jde trénink rovnou spustit.'],'Trénink spouštěj a zapisuj vždy na jednom zařízení.'],
+['Víc zařízení',['<b>Nastavení → Propojit zařízení</b>, vlož klíč a heslo. Stačí jednou.','Nahoře pak svítí <b>Uloženo</b> a zápisy se do minuty objeví všude.','Nechceš čekat? <b>Nastavení → Zařízení je propojené → Srovnat teď</b>.'],'Klíč a heslo nikomu nedávej. Kdo má obojí, vidí celý deník.'],
+['Aktualizace a zálohy',['Novou verzi appka sama ohlásí. Ručně: <b>Nastavení → Aktualizovat appku</b>.','Zálohu stáhneš v <b>Nastavení → Záloha</b>.'],'Když něco smažeš omylem, ťukni hned dole na <b>Vrátit</b>.']];
+function shHelp(){open(`<div class="row sp"><h3>Nápověda</h3>${xb}</div><p class="mut">Ťukni na to, co tě zajímá.</p>${HELP.map(h=>`<details class="ps hp" name="hp"><summary><b>${h[0]}</b><span></span></summary><ol>${h[1].map(k=>`<li>${k}</li>`).join('')}</ol>${h[2]?`<p class="mut">${h[2]}</p>`:''}</details>`).join('')}<label for="hn">Moje poznámky</label><textarea id="hn" rows="4" placeholder="Co si chceš pamatovat">${esc(S.pozn)}</textarea>`)}
 function shSet(){open(`<div class="row sp"><h3>Nastavení</h3>${xb}</div>${SAM?`<p class="row sp"><span>Verze ${VER}</span><button data-a="upd">Aktualizovat appku</button></p>`:''}<label for="nm">Jméno nebo přezdívka</label><input id="nm" value="${esc(S.name)}" placeholder="Nemusíš vyplňovat"><label for="tm">Trenér (kvůli soubojům)</label><input id="tm" value="${esc(S.tr)}"><label>Co máte k dispozici</label>${chips('eq',EQ,S.eq)}${SYN?`<label>Mobil, tablet a počítače</label><button data-a="syns">${Y?'Zařízení je propojené':'Propojit zařízení'}</button>`:''}<label>Záloha</label><p class="mut">${Y?'Data se samy ukládají do tvého úložiště.':'Data jsou jen v tomhle zařízení.'} Zálohu si ulož i jinam, třeba na Disk nebo do počítače.</p>${S.zal?`<p>Poslední záloha: ${cz(S.zal)}</p>`:''}<div class="row">${SAM?'<button data-a="bf">Stáhnout zálohu</button>':'<button data-a="bk">Zkopírovat zálohu</button>'}<button data-a="rs">Obnovit ze zálohy</button></div><div id="bb"></div>`)}
 /* --- plán na volné dny --- */
 const plus=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return iso(x)},DNY=['Ne','Po','Út','St','Čt','Pá','So'],den=d=>DNY[new Date(d+'T12:00').getDay()]+' '+cz(d).replace(/ \d+$/,'');
@@ -1231,7 +1250,7 @@ function shRad(){open(`<div class="row sp"><h3>Rádio Evropa 2</h3>${xb}</div><p
    jadro.txt = nastavení, plán, turnaje, testy a smazané položky; log-RRRR-MM.txt = deník po měsících.
    Každá položka má id a čas změny u; při sloučení vyhrává novější. */
 const SYN=SAM&&(location.protocol=='https:'||location.hostname=='localhost'),SKEY='tenis-kondice-sync';
-const SK=['name','eq','foc','len','place','skip','plan','hid','pyr','pyrV','tr','st','vol','upr','sma'];
+const SK=['name','eq','foc','len','place','skip','plan','hid','pyr','pyrV','tr','st','vol','upr','sma','pozn'];
 let Y=null,syT=0,syOn=0,syAgain=0;try{Y=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}
 const saveY=()=>{try{Y?localStorage.setItem(SKEY,JSON.stringify(Y)):localStorage.removeItem(SKEY)}catch(e){}};
 const canon=x=>JSON.stringify(x,(k,v)=>v&&typeof v=='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(q=>[q,v[q]])):v);
@@ -1314,7 +1333,7 @@ rsw2:v=>{const R=S.run,k=cur().k;R.plan[k]=copy(all().find(x=>x.id==v));bank();R
 radd:v=>{const u=S.run.plan.map(x=>x.id),p=v=='souboj'?pool('vyt').filter(x=>x.du):pool(v);open(`<div class="row sp"><h3>Přidat hned potom</h3>${xb}</div>${pick(p.filter(x=>!u.includes(x.id)),'radd2')}`)},
 radd2:v=>{S.run.plan.splice(cur().k+1,0,copy(all().find(x=>x.id==v)));close();reb();toast('Přidáno, přijde hned potom.')},
 rt:v=>{const o=JSON.stringify(S.run.plan);trim(+v);close();toast(`Zbytek upraven na ${v} min.`,()=>{if(S.run){S.run.plan=JSON.parse(o);reb()}})},
-upd:()=>aktual(),rad:()=>shRad(),rpl:()=>RD.on?rStop():rGo(),rp:v=>{[RP.b,RP.s,RP.v]=v.split(',').map(Number);saveR();$('#req').innerHTML=rEq();rZm()},
+upd:()=>aktual(),help:shHelp,rad:()=>shRad(),rpl:()=>RD.on?rStop():rGo(),rp:v=>{[RP.b,RP.s,RP.v]=v.split(',').map(Number);saveR();$('#req').innerHTML=rEq();rZm()},
 syns:()=>shSyn(),ycb:async()=>{let t='';try{t=(await navigator.clipboard.readText()).trim()}catch(e){$('#y2').focus();return $('#y5').textContent='Prohlížeč vložení nepovolil. Podrž prst v políčku a dej Vložit.'}
   if(!/^(github_pat_|ghp_)\w+$/.test(t))return $('#y5').textContent='Klíč není zkopírovaný. Vrať se na GitHub a zkopíruj ho ikonkou vedle klíče.';$('#y2').value=t;$('#y5').textContent='Klíč je vložený. Teď napiš heslo.';$('#y3').focus()},syn1:()=>{close();sync()},synx:()=>{const o=Y;Y=null;saveY();syM('');shSyn();toast('Odpojeno, zápisy tu zůstaly.',()=>{Y=o;saveY();close()})},
 syn:async()=>{const v=['y1','y2','y3'].map(i=>$('#'+i).value.trim()),m=t=>$('#y4')&&($('#y4').innerHTML='<b>'+t+'</b>');
@@ -1370,7 +1389,7 @@ rs2:()=>{let n;try{n=JSON.parse($('#bt').value);if(!Array.isArray(n.log)||!n.res
 const tog=(a,v)=>a.includes(v)?a.filter(x=>x!=v):a.concat(v);
 function re(f){const o={plan:S.plan,foc:S.foc,place:S.place,len:S.len,skip:S.skip};f();make();R();toast('Nový návrh je hotový.',()=>Object.assign(S,o))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b.dataset.k)});
-document.addEventListener('input',e=>{const i=e.target.id,v=e.target.value,q=e.target.dataset.q;if(q){RP[q]=+v;$('#t'+q).textContent=(q!='h'&&v>0?'+':'')+v;eqN();saveR();return}if(i=='nm')S.name=v;else if(i=='xr'||i=='xo'||i=='xn')S.tur.find(x=>x.id==sheet)[{xr:'r',xo:'ok',xn:'next'}[i]]=v;else if(i=='tm')S.tr=v||'Trenér';else if(i=='rn')S.run.note=v;else if(e.target.dataset.res){const R=S.run,x=R.plan[cur().k],o=((R.res=R.res||{})[x.id]=R.res[x.id]||{u:unit(x),s:[],...(x.du?{c:[],tr:S.tr}:{})});o[e.target.dataset.res][+e.target.dataset.n]=num1(v)}else if(i=='pl'){const m=v.split(/[^\d]+/).map(Number).filter(x=>x>=20&&x<=5000);if(!m.length)return;const x=S.plan[sheet];Object.assign(x,pyr(m,x.v||S.pyrV));S.pyr=m}else if(i=='rp')S.plan[sheet].reps=v;else if(S.fin&&i=='fd')S.fin.d=v;else if(S.fin&&i=='fm')S.fin.min=v;else if(S.fin&&i=='fn')S.fin.note=v;else if(S.fin&&i=='fq')S.fin.next=v;else if(S.fin&&i=='fk')S.fin.skola=v;else return;save()});
+document.addEventListener('input',e=>{const i=e.target.id,v=e.target.value,q=e.target.dataset.q;if(q){RP[q]=+v;$('#t'+q).textContent=(q!='h'&&v>0?'+':'')+v;eqN();saveR();return}if(i=='nm')S.name=v;else if(i=='xr'||i=='xo'||i=='xn')S.tur.find(x=>x.id==sheet)[{xr:'r',xo:'ok',xn:'next'}[i]]=v;else if(i=='hn')S.pozn=v;else if(i=='tm')S.tr=v||'Trenér';else if(i=='rn')S.run.note=v;else if(e.target.dataset.res){const R=S.run,x=R.plan[cur().k],o=((R.res=R.res||{})[x.id]=R.res[x.id]||{u:unit(x),s:[],...(x.du?{c:[],tr:S.tr}:{})});o[e.target.dataset.res][+e.target.dataset.n]=num1(v)}else if(i=='pl'){const m=v.split(/[^\d]+/).map(Number).filter(x=>x>=20&&x<=5000);if(!m.length)return;const x=S.plan[sheet];Object.assign(x,pyr(m,x.v||S.pyrV));S.pyr=m}else if(i=='rp')S.plan[sheet].reps=v;else if(S.fin&&i=='fd')S.fin.d=v;else if(S.fin&&i=='fm')S.fin.min=v;else if(S.fin&&i=='fn')S.fin.note=v;else if(S.fin&&i=='fq')S.fin.next=v;else if(S.fin&&i=='fk')S.fin.skola=v;else return;save()});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset.day;if(t.dataset.q){if(t.dataset.q!='h'){$('#req').innerHTML=rEq();rZm()}return}if(t.id=='bfi'&&t.files[0]){t.files[0].text().then(x=>$('#bt').value=x);return}if(t.id=='vf'&&t.value){S.vol.from=t.value<today()?today():t.value;shVol()}
   else if(d){const m=S.vol.d;m[d]=t.value;if(t.value=='tur'){const a=plus(d,-1),b=plus(d,1);if(m[a]!='tur')m[a]='leh';if(m[b]!='tur')m[b]='volno'}const y=$('.sh').scrollTop;shVol();$('.sh').scrollTop=y}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.run){bank();save()}sync()}else{if(S.run?.on){lock();tick()}sync();zjisti()}});
