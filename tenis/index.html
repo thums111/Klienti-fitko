@@ -38,7 +38,7 @@ nav{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid va
 nav button{flex:1;max-width:215px;border:0;border-radius:0;border-top:4px solid transparent;min-height:60px;background:none;padding:6px 2px}
 nav button.on{background:none;color:var(--link);border-color:var(--clay)}
 </style>
-<header><div class="w"><h1>Tenis kondice<small>v1.9</small></h1><span id="sy" role="status"></span><button data-a="set">Nastavení</button></div></header>
+<header><div class="w"><h1>Tenis kondice<small>v1.9.1</small></h1><span id="sy" role="status"></span><button data-a="set">Nastavení</button></div></header>
 <style>
 .court{background:var(--clay);color:#fff;position:relative;overflow:hidden}
 .court>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.16}
@@ -1253,7 +1253,7 @@ async function propoj(repo,token,pass){
   if(f){const t=await(await gh('/contents/jadro.txt',{raw:1},y)).text();y.salt=JSON.parse(t).s;y.key=await klic(pass,y.salt);await odem(t,y.key);SK.forEach(k=>delete S.ts[k])}
   else{y.salt=b64(crypto.getRandomValues(new Uint8Array(16)));y.key=await klic(pass,y.salt);SK.forEach(k=>S.ts[k]=S.ts[k]||1)}
   Y=y;saveY();return!!f}
-const GKL='https://github.com/settings/personal-access-tokens/new?name=Tenis%20kondice&description=Ukladani%20dat%20appky&expires_in=366&contents=write';
+const GKL='https://github.com/settings/personal-access-tokens/new?name=Tenis%20kondice&description=Ukladani%20dat%20appky&expires_in=365&contents=write';
 function shSyn(){open(`<div class="row sp"><h3>Propojit zařízení</h3>${xb}</div>${Y?`<p><b>Tohle zařízení je propojené.</b></p><p class="mut">Úložiště ${esc(Y.repo)}${Y.t?', naposledy uloženo '+new Date(Y.t).toLocaleString('cs'):''}.</p><div class="row"><button class="go" data-a="syn1">Srovnat teď</button><button data-a="synx">Odpojit toto zařízení</button></div>`:`<p>Na každém zařízení vyplň jednou totéž, dál se všechno srovná samo.</p><details><summary>Ještě nemám úložiště a klíč</summary><p>1. <a href="https://github.com/new?name=tenis-data&visibility=private" target="_blank" rel="noopener">Založ úložiště</a>. Zkontroluj, že je zvolené <b>Private</b>, a dej <b>Create repository</b>.</p><p>2. <a href="${GKL}" target="_blank" rel="noopener">Vytvoř klíč</a>. U <b>Repository access</b> zvol <b>Only select repositories</b> a vyber <b>tenis-data</b>. Pak dej <b>Generate token</b> a klíč si hned zkopíruj, GitHub ho podruhé neukáže.</p></details><label for="y1">Úložiště</label><input id="y1" value="thums111/tenis-data" autocomplete="off" autocapitalize="off" spellcheck="false"><label for="y2">Klíč z GitHubu</label><input id="y2" type="password" autocomplete="off" placeholder="github_pat_..."><label for="y3">Heslo k datům</label><input id="y3" type="password" autocomplete="off"><p class="mut">Vymysli ho na prvním zařízení, na ostatních zadej stejné. Zapiš si ho, bez něj se data z úložiště nedají otevřít.</p><p id="y4" role="alert"></p><button class="go" data-a="syn" style="width:100%">Propojit</button>`}`)}
 const num1=v=>{v=parseFloat(String(v).replace(',','.'));return isFinite(v)&&v>0?v:null};
 const near=(p,k,d)=>Math.max(0,Math.min(p.length-1,k+d));
