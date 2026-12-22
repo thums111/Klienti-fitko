@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8">
+<title>Tenis kondice</title>
+<meta name="claude:search" content="Appka pro kondičního trenéra tenistky. Sestaví blok do fitka, do kopců nebo na ovál, podle únavy a času ho upraví, vede souboje trenéra se svěřenkyní, zapisuje výkony, rozdává hvězdičky za pochvalu, hlídá turnaje, připraví zprávu s plánem na volné dny, vede trénink s časovačem, ukládá výsledky testů s grafy a vede deník tréninků. Vzhled antukového kurtu s bílými lajnami. Tennis conditioning planner, workout timer, training log.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#b9472a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tenis">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1210);--ink:light-dark(#241713,#f8ece7);--mut:light-dark(#6d574f,#c2a79d);--line:light-dark(#e8d9d3,#443029);--soft:light-dark(#f8efeb,#2a1c18);--clay:light-dark(#b9472a,#94371f);--link:light-dark(#a53c20,#ffa88d);--ball:#dcf04a;--net:light-dark(#17463a,#8fd3bd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+summary{padding:12px 0;font-weight:600;cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.08;margin:0}
+h1{font-size:26px}h2{font-size:28px;margin:26px 0 10px}h3{font-size:21px}p{margin:6px 0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--net);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--ball);color:#1d2205;border-color:var(--ball);font-size:19px;min-height:54px}
+button.txt{border:0;background:none;color:var(--link);padding:8px 4px}
+input,select,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--mut);border-radius:10px;background:var(--bg);font-size:16px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+.w{max-width:860px;margin:auto;padding-inline:16px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{justify-content:space-between}.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--clay);color:#fff}header .w{display:flex;justify-content:space-between;align-items:center;padding-block:8px}
+header small{font:500 14px Barlow,sans-serif;margin-left:6px}
+header button{background:none;border-color:#ffffff88;color:#fff}
+nav{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;max-width:215px;border:0;border-radius:0;border-top:4px solid transparent;min-height:60px;background:none;padding:6px 2px}
+nav button.on{background:none;color:var(--link);border-color:var(--clay)}
+</style>
+<header><div class="w"><h1>Tenis kondice<small>v1.8</small></h1><button data-a="set">Nastavení</button></div></header>
+<style>
+.court{background:var(--clay);color:#fff;position:relative;overflow:hidden}
+.court>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.16}
+.court .w{position:relative;padding-block:14px 22px}
+.court .big{font-size:52px;font-weight:700}
+.court button:not(.go){background:var(--clay);border-color:#fff;color:#fff}.court button.on:not(.go){background:#fff;color:#7d2a14}
+.lab{margin:12px 0 5px;font-weight:600}
+.bar{display:flex;gap:2px;height:34px;margin:12px 0 4px}.bar i{display:block;background:#fff;border-radius:3px}.bar i.f{background:var(--ball)}.bar i.b{background:#ffffff66}
+.court .go{width:100%;margin-top:12px}
+.sec{margin-top:20px}.sec>div:first-child{border-bottom:2px solid var(--ink);padding-bottom:5px}
+.it{display:flex;width:100%;text-align:left;gap:12px;align-items:center;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:11px 2px;font-weight:400;background:none;justify-content:space-between}
+.it b{display:block;font-weight:600;font-size:17px}.it span span{color:var(--mut);font-size:15px}.it em{font-style:normal;white-space:nowrap;color:var(--mut)}
+.note{background:var(--soft);border-radius:10px;padding:12px 14px;margin:14px 0}
+.ov{position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sh{background:var(--bg);width:100%;max-width:620px;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px 24px}
+.st{display:grid;grid-template-columns:minmax(0,1fr) 52px 86px 52px;gap:6px;align-items:center;margin:8px 0;text-align:center}.st>span{text-align:left;font-weight:600}.st button{font-size:22px;padding:0}
+.run{position:fixed;inset:0;z-index:15;background:#17463a;color:#fff;display:flex;flex-direction:column;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto;text-align:center}
+.run.work{background:#b9472a}.run button{background:transparent;border-color:#ffffffa0;color:#fff}.run button.go{background:var(--ball);color:#1d2205;border-color:var(--ball)}
+.run .t{font:700 clamp(96px,min(34vw,30vh),300px)/1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+.run h2{font-size:clamp(32px,6vw,60px);margin:4px 0}.run .mid{margin:auto;max-width:820px;width:100%}.run .ph{font-size:22px;font-weight:600}
+#o .it{color:var(--ink)}.rs{display:grid;grid-template-columns:76px 1fr 1fr;gap:8px;align-items:center}
+.bd{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;padding:2vh 2.5vw}.bd h2{font-size:clamp(28px,3.4vw,60px);margin:0}.bc{columns:280px;column-gap:3vw;margin-top:2vh}.bc section{break-inside:avoid;margin-bottom:2.4vh}.bc h3{font-size:clamp(20px,1.9vw,36px);background:var(--clay);color:#fff;padding:4px 10px;border-radius:6px}.bc p{font-size:clamp(16px,1.35vw,26px);line-height:1.25;margin:9px 0}
+@media(max-width:600px){.run .b2 button,.run .b2 .bt{flex:1 1 45%;padding:8px 6px}.run .has canvas.fg{height:clamp(130px,22vh,230px)}.run .has .t{font-size:clamp(84px,min(28vw,20vh),170px)}}
+.bt2{display:inline-flex;align-items:center;min-height:44px;border-radius:10px;padding:8px 18px;background:var(--ball);color:#1d2205;font-weight:600;text-decoration:none}
+.run .bt{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #ffffffa0;border-radius:10px;padding:8px 14px;color:#fff;font-weight:600;text-decoration:none}
+.run .b3 button{flex:1 1 90px;min-height:54px;max-width:240px}
+.run .stb{background:#fff;color:#8a5a00;border-color:#fff}
+.stars{color:#ffd43b;letter-spacing:2px;font-size:1.5em;line-height:1}#m .stars,.sh .stars{color:light-dark(#c98a00,#ffd43b)}.sl{min-height:1.6em;margin-top:6px}
+.sb{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;color:#fff;background:#0007;font:700 clamp(44px,8vw,120px)/1.1 "Barlow Condensed","Arial Narrow",sans-serif;text-align:center}.sb i{font-style:normal;color:#ffd43b;font-size:3em;line-height:1;animation:sb .5s cubic-bezier(.2,1.6,.4,1)}@keyframes sb{from{transform:scale(.2) rotate(-60deg)}}
+.ps{border-bottom:1px solid var(--line)}.ps summary{display:flex;justify-content:space-between;font-size:18px;padding:14px 2px;list-style:none}.ps summary::-webkit-details-marker{display:none}.ps summary span{color:var(--mut)}.ps summary span::after{content:' +'}.ps[open] summary span::after{content:' −'}.ps .it:last-of-type{border:0}
+.sc{font:700 clamp(24px,4vw,44px) "Barlow Condensed","Arial Narrow",sans-serif;margin:4px 0}
+.run .b2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+canvas.fg{display:block;width:100%;height:230px;background:#fff;border-radius:14px}
+.run canvas.fg{height:clamp(170px,30vh,330px);max-width:520px;margin:10px auto 4px}
+@media(min-aspect-ratio:1/1){.run .mid.has{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:4vw;align-items:center;max-width:1300px}.run .has canvas.fg{height:62vh;max-width:none}.run .has .t{font-size:min(24vw,38vh)}}
+@media(min-width:1100px){.run{font-size:clamp(20px,1.7vw,34px)}.run .ph{font-size:1.4em}.run button{font-size:.95em}.run .ctl{max-width:1000px}}
+.run .ctl{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px;max-width:720px;width:100%;margin:10px auto 0}.run .ctl button{min-height:62px}
+.pg{height:8px;background:#ffffff3d;border-radius:4px;margin:8px 0}.pg i{display:block;height:100%;background:var(--ball);border-radius:4px}
+.toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:520px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 14px;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px}
+.toast button{background:none;color:inherit;border-color:currentColor}
+.rpe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.rpe button{padding:0}
+.wk{display:flex;gap:6px;align-items:flex-end;height:150px}.wk div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px}.wk i{display:block;background:var(--clay);border-radius:4px 4px 0 0;min-height:2px}
+.tst{border-bottom:1px solid var(--line);padding:16px 0}.tst svg{width:100%;height:130px;display:block}
+</style>
+<main id="m"></main>
+<nav id="n"></nav><div id="r"></div><div id="o"></div><div id="z" role="status"></div>
+<script>
+const FIG=(()=>{
+/* figurína z appky Svaly v pohybu */
+let ctx,t=0,exKey='drep',fit=null,W=0,Hh=0;const hl=null,dpr=1;
+const DEG = Math.PI / 180;
+const V = (x, y) => ({x, y});
+const add = (a, b) => V(a.x + b.x, a.y + b.y);
+const sub = (a, b) => V(a.x - b.x, a.y - b.y);
+const mul = (a, k) => V(a.x * k, a.y * k);
+const len = a => Math.hypot(a.x, a.y);
+const norm = a => mul(a, 1 / (len(a) || 1));
+const lerp = (a, b, t) => a + (b - a) * t;
+const lerpV = (a, b, t) => V(lerp(a.x, b.x, t), lerp(a.y, b.y, t));
+const H = deg => V(Math.cos(deg * DEG), Math.sin(deg * DEG));          // 0 = doprava, 90 = nahoru
+const upDir = deg => V(Math.sin(deg * DEG), Math.cos(deg * DEG));      // od svislice nahoru, + = dopředu
+const downDir = deg => V(Math.sin(deg * DEG), -Math.cos(deg * DEG));   // od svislice dolů, + = dopředu
+const rotCW = v => V(v.y, -v.x);
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const ease = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
+const r = (a, b, p, k = 1) => a + (b - a) * Math.pow(p, k);
+const angLerp = (a, b, k) => a + ((((b - a) % 360) + 540) % 360 - 180) * k;
+function bumpC(x, c, w, per = 1) { let m = (((x - c) % per) + per) % per; if (m > per / 2) m -= per; const d = Math.abs(m); return d >= w ? 0 : Math.pow(Math.cos(d / w * Math.PI / 2), 2); }
+function win(p, a, b) { return (p < a || p > b) ? 0 : Math.sin(Math.PI * (p - a) / (b - a)); }
+function ik(A, B, L1, L2, s) {
+  const d = sub(B, A); let D = len(d); const u = mul(d, 1 / D);
+  D = Math.min(Math.max(D, Math.abs(L1 - L2) + 0.01), L1 + L2 - 0.01);
+  const a = (L1 * L1 - L2 * L2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  return add(add(A, mul(u, a)), mul(V(-u.y, u.x), s * h));
+}
+function angleAt(a, b, c) { const u = sub(a, b), v = sub(c, b); return Math.round(Math.acos(Math.max(-1, Math.min(1, (u.x * v.x + u.y * v.y) / (len(u) * len(v))))) / DEG); }
+const headFrom = (sh, dir) => { const neck = add(sh, mul(dir, 7)); return {neck, head: add(neck, mul(dir, 12))}; };
+const footHeel = (ankle, fd) => add(add(ankle, mul(fd, -5)), mul(rotCW(fd), 4));
+
+// ================= svaly =================
+const MUSCLE_NAMES = {
+  quads:'Čtyřhlavý sval stehenní', glutes:'Hýžďové svaly', hams:'Hamstringy (zadní stehno)', adductors:'Přitahovače stehna',
+  calves:'Lýtka', abs:'Břišní svaly (přímý)', obliques:'Šikmé břišní svaly', erectors:'Vzpřimovače páteře',
+  lats:'Široký sval zádový', chest:'Prsní sval', delts:'Deltový sval', biceps:'Biceps', triceps:'Triceps', forearms:'Předloktí (úchop)'
+};
+const SIDE_IDS = ['quads','glutes','hams','calves','abs','erectors','lats','chest','delts','biceps','triceps','forearms'];
+const FRONT_IDS = [...SIDE_IDS, 'adductors', 'obliques'];
+const SIDE_SHAPES = [
+  {id:'glutes',   seg:'thigh', t0:-0.2, t1:0.32, off:-6.5, w:15},
+  {id:'quads',    seg:'thigh', t0:0.12, t1:0.9,  off:3.2,  w:9},
+  {id:'hams',     seg:'thigh', t0:0.25, t1:0.88, off:-3.5, w:8},
+  {id:'calves',   seg:'shin',  t0:0.08, t1:0.55, off:-2.6, w:8},
+  {id:'abs',      seg:'torso', t0:0.08, t1:0.6,  off:-7,   w:8},
+  {id:'chest',    seg:'torso', t0:0.66, t1:0.92, off:-7.5, w:10},
+  {id:'erectors', seg:'torso', t0:0.04, t1:0.62, off:8,    w:7},
+  {id:'lats',     seg:'torso', t0:0.45, t1:0.86, off:6.5,  w:10},
+  {id:'delts',    seg:'uarm',  t0:-0.12,t1:0.38, off:0,    w:11},
+  {id:'biceps',   seg:'uarm',  t0:0.3,  t1:0.88, off:2,    w:6},
+  {id:'triceps',  seg:'uarm',  t0:0.28, t1:0.88, off:-2.2, w:6.5},
+  {id:'forearms', seg:'farm',  t0:0.05, t1:0.6,  off:0.6,  w:6.5},
+];
+const FRONT_LIMB_SHAPES = [
+  {id:'glutes',    seg:'thigh', t0:-0.18, t1:0.18, offIn:-6,  w:7},
+  {id:'quads',     seg:'thigh', t0:0.12,  t1:0.88, offIn:-0.8,w:10},
+  {id:'adductors', seg:'thigh', t0:0.04,  t1:0.5,  offIn:4.5, w:6},
+  {id:'calves',    seg:'shin',  t0:0.1,   t1:0.5,  offIn:-2.8,w:5.5},
+  {id:'delts',     seg:'uarm',  t0:-0.12, t1:0.32, offIn:0,   w:11},
+  {id:'biceps',    seg:'uarm',  t0:0.3,   t1:0.85, offIn:0,   w:6},
+  {id:'forearms',  seg:'farm',  t0:0.05,  t1:0.6,  offIn:0,   w:6},
+];
+const FRONT_TORSO_SHAPES = [
+  {id:'abs',      t0:0.06, t1:0.55, offs:[0],      w:11},
+  {id:'obliques', t0:0.1,  t1:0.5,  offs:[-9, 9],  w:5.5},
+  {id:'chest',    t0:0.66, t1:0.9,  offs:[-7, 7],  w:11},
+  {id:'lats',     t0:0.52, t1:0.78, offs:[-13.5, 13.5], w:5},
+];
+const VISIBLE = {
+  side: new Set(SIDE_SHAPES.map(m => m.id)),
+  front: new Set([...FRONT_LIMB_SHAPES, ...FRONT_TORSO_SHAPES].map(m => m.id))
+};
+const LIMB = new Set(['glutes','quads','hams','calves','adductors','delts','biceps','triceps','forearms']);
+
+// ================= pózy: pomocné stavebnice =================
+// kinematika ze zadaných úhlů (FK) + automatické položení na zem
+const ANG_KEYS = ['T','Th','Sh','F','U','Fa','Th2','Sh2','F2','U2','Fa2','Hd'];
+function fk(k) {
+  const hip = V(k.hip[0], k.hip[1]);
+  const leg = (Th, Sh, F) => { const knee = add(hip, mul(H(Th), 46)), ankle = add(knee, mul(H(Sh), 45)), fd = H(F); return {knee, ankle, toe: add(ankle, mul(fd, 20)), heel: footHeel(ankle, fd)}; };
+  const shoulder = add(hip, mul(H(k.T), 52));
+  const arm = (U, Fa) => { const elbow = add(shoulder, mul(H(U), 30)), wrist = add(elbow, mul(H(Fa), 27)); return {elbow, wrist, hand: add(wrist, mul(H(Fa), 8))}; };
+  const L = leg(k.Th, k.Sh, k.F), L2 = leg(k.Th2, k.Sh2, k.F2), A = arm(k.U, k.Fa), A2 = arm(k.U2, k.Fa2);
+  const P = {hip, ...L, shoulder, ...A, ...headFrom(shoulder, H(k.T + (k.Hd || 0))), farLeg: L2, farArm: A2};
+  groundIt(P, k.air || 0);
+  return P;
+}
+const RAD = {toe:1, heel:2, ankle:4, knee:6, hip:10, shoulder:9, elbow:4, wrist:3, hand:2, head:11};
+function eachPt(P, fn) { for (const k in P) { const v = P[k]; if (!v) continue; if (typeof v.x === 'number') fn(v, k); else if (typeof v === 'object') for (const j in v) if (v[j] && typeof v[j].x === 'number') fn(v[j], j); } }
+function groundIt(P, air) {
+  let m = 1e9; eachPt(P, (q, n) => { if (RAD[n] != null) m = Math.min(m, q.y - RAD[n]); });
+  const dy = air - m; eachPt(P, q => { q.y += dy; });
+}
+function normKey(k) { const o = {Hd: 0, air: 0, ...k}; o.Th2 ??= o.Th; o.Sh2 ??= o.Sh; o.F2 ??= o.F; o.U2 ??= o.U; o.Fa2 ??= o.Fa; return o; }
+function keyInterp(keys, p, angular) {
+  let i = keys.length - 1;
+  for (let j = 0; j < keys.length; j++) if (keys[j][0] <= p) i = j;
+  const [t0, a] = keys[i], nxt = keys[(i + 1) % keys.length], t1 = i + 1 < keys.length ? nxt[0] : nxt[0] + 1, b = nxt[1];
+  const k = ease((p - t0) / (t1 - t0)), o = {};
+  for (const key in a) {
+    const A = a[key], B = b[key] ?? A;
+    if (Array.isArray(A)) o[key] = A.map((v, n) => lerp(v, B[n], k));
+    else o[key] = angular && ANG_KEYS.includes(key) ? angLerp(A, B, k) : lerp(A, B, k);
+  }
+  return o;
+}
+function actKeys(keys, ids) {
+  const full = keys.map(([t, a]) => { const o = {}; for (const id of ids) o[id] = a[id] ?? 0.05; return [t, o]; });
+  return p => keyInterp(full, p, false);
+}
+function fill(ids, a) { const o = {}; for (const id of ids) o[id] = a[id] ?? 0.05; return o; }
+
+function squatSag(d) {
+  const ankle = V(0, 8), hip = V(lerp(-3, -31, d), lerp(97, 47, d));
+  return {ankle, hip, knee: ik(ankle, hip, 45, 46, -1), lean: lerp(4, 42, d)};
+}
+const PU_TOP = 16.5;
+const PU_WX = -20 * Math.sin(PU_TOP * DEG) + 143 * Math.cos(PU_TOP * DEG);
+function pushupPose(thDeg) {
+  const th = thDeg * DEG, d = V(Math.cos(th), Math.sin(th)), n = V(-Math.sin(th), Math.cos(th));
+  const toe = V(0, 0), ankle = V(-20 * Math.sin(th), 20 * Math.cos(th));
+  const knee = add(ankle, mul(d, 45)), hip = add(knee, mul(d, 46)), shoulder = add(hip, mul(d, 52));
+  const heel = add(add(ankle, mul(n, 4)), mul(d, -2));
+  const wrist = V(PU_WX + 2, 4), elbow = ik(shoulder, wrist, 30, 27, -1), hand = V(wrist.x + 8, 1.5);
+  return {hip, knee, ankle, heel, toe, shoulder, elbow, wrist, hand, ...headFrom(shoulder, norm(add(d, mul(n, .2))))};
+}
+function legFrom(hip, Th, Sh, F) {
+  const knee = add(hip, mul(H(Th), 46)), ankle = add(knee, mul(H(Sh), 45)), fd = H(F);
+  return {knee, ankle, toe: add(ankle, mul(fd, 20)), heel: footHeel(ankle, fd)};
+}
+function bikeLeg(hip, crank, R, th) {
+  const pedal = add(crank, V(R * Math.sin(th), R * Math.cos(th)));
+  const ankle = add(pedal, V(-6, 6));
+  return {pedal, ankle, toe: add(pedal, V(11, -1)), heel: add(ankle, V(-6, -2)), knee: ik(ankle, hip, 45, 46, -1)};
+}
+function bikeAct(A) { // A = úhel kliky ve stupních od horní úvrati
+  return {quads:.1 + .75 * bumpC(A, 80, 80, 360), glutes:.1 + .6 * bumpC(A, 110, 70, 360), hams:.1 + .5 * bumpC(A, 170, 70, 360), calves:.1 + .45 * bumpC(A, 130, 70, 360)};
+}
+
+// front view: frontální rovina, x = do stran
+function frontPose({d = 0, footW = 15, arms = 10, air = 0, kneeOut = 4}) {
+  const s = squatSag(d);
+  const legMax = 90;
+  const hipY = Math.min(s.hip.y, 8 + Math.sqrt(Math.max(0, legMax * legMax - (footW - 9) ** 2)));
+  const kneeY = d > 0.02 ? s.knee.y : lerp(8, hipY, 45 / 91);
+  const shY = hipY + 52 * Math.cos(s.lean * DEG);
+  const neckBase = V(0, shY), pelvis = V(0, hipY);
+  const side = sg => {
+    const hip = V(sg * 9, hipY), ankle = V(sg * footW, 8), knee = V(sg * ((9 + footW) / 2 + kneeOut * d), kneeY), toe = V(sg * (footW + 4), 1.5);
+    const sh = V(sg * 16, shY), dir = V(sg * Math.sin(arms * DEG), -Math.cos(arms * DEG));
+    const el = add(sh, mul(dir, 30)), wr = add(el, mul(dir, 27));
+    return {hip, knee, ankle, toe, sh, el, wr, hand: add(wr, mul(dir, 8))};
+  };
+  const P = {view:'front', L: side(-1), R: side(1), pelvis, neckBase, neck: V(0, shY + 7), head: V(0, shY + 19),
+    kneeAng: angleAt(s.hip, s.knee, s.ankle), hipAng: angleAt(add(s.hip, upDir(s.lean)), s.hip, s.knee), armAng: Math.round(arms)};
+  if (air) eachPt(P, q => { q.y += air; });
+  return P;
+}
+function sidePlankPose(drop, sway) {
+  const th = (18 + sway) * DEG, u = V(-Math.cos(th), Math.sin(th));
+  const ankleC = V(70, 6), hip0 = add(ankleC, mul(u, 91)), neckB = add(hip0, mul(u, 52));
+  const hipC = add(hip0, V(0, -drop)), kneeC = lerpV(ankleC, hipC, 45 / 91);
+  const tu = norm(sub(neckB, hipC)), n = V(tu.y, -tu.x); // n = horní strana
+  const bot = {hip: sub(hipC, mul(n, 7)), knee: sub(kneeC, mul(n, 5)), ankle: sub(ankleC, mul(n, 3)), sh: sub(neckB, mul(n, 16))};
+  bot.toe = add(bot.ankle, V(4, -3));
+  bot.el = V(bot.sh.x, 4); bot.wr = add(bot.el, V(8, -1)); bot.hand = add(bot.wr, V(5, 0));
+  const top = {hip: add(hipC, mul(n, 7)), knee: add(kneeC, mul(n, 5)), ankle: add(ankleC, mul(n, 3)), sh: add(neckB, mul(n, 16))};
+  top.toe = add(top.ankle, V(4, -3));
+  top.el = add(top.sh, V(0, 30)); top.wr = add(top.el, V(0, 27)); top.hand = add(top.wr, V(0, 8));
+  const neck = add(neckB, mul(tu, 7));
+  return {view:'front', L: bot, R: top, pelvis: hipC, neckBase: neckB, neck, head: add(neck, mul(tu, 12)), tilt: Math.round(18 + sway), drop};
+}
+
+// ================= stroje (kreslení) =================
+const M = {}; // naplní se v render (barvy)
+function mLine(a, b, w, col) { line(a, b, w, col || C.machine); }
+function mCircle(c, R, fill, stroke, lw) {
+  const s = S(c); ctx.beginPath(); ctx.arc(s.x, s.y, R * fit.sc, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = (lw || 2) * fit.sc; ctx.stroke(); }
+}
+
+// ================= katalog cviků =================
+const STAND = {hip:[0,98], T:90, Th:-90, Sh:-90, F:-24, U:-90, Fa:-90};
+const BIKE = {hip: V(-5, 105), crank: V(28, 30), R: 17};
+
+const EX = {
+  // ---------- STROJE ----------
+  airbike: {
+    name:'Airbike', group:'Stroje', view:'side', mode:'cyc', period:.85, ground:true,
+    cue:['Airbike', 'Tlač a táhni rukama současně se šlapáním, záda drž rovná a ramena dole. Při sprintu zrychli kadenci, ne jen sílu.'],
+    pose(p) {
+      const th = p * 2 * Math.PI, hip = BIKE.hip;
+      const L = bikeLeg(hip, BIKE.crank, BIKE.R, th), L2 = bikeLeg(hip, BIKE.crank, BIKE.R, th + Math.PI);
+      const shoulder = add(hip, mul(upDir(27), 52));
+      const grip = a => add(V(45, 58), mul(upDir(6 - 12 * Math.cos(a)), 66));
+      const wrist = grip(th), wrist2 = grip(th + Math.PI);
+      const elbow = ik(shoulder, wrist, 30, 27, -1), elbow2 = ik(shoulder, wrist2, 30, 27, -1);
+      return {hip, ...L, shoulder, elbow, wrist, hand: add(wrist, V(2, 6)), ...headFrom(shoulder, upDir(12)),
+        farLeg: L2, farArm: {elbow: elbow2, wrist: wrist2, hand: add(wrist2, V(2, 6))}, crankTh: th};
+    },
+    alt:true,
+    act(p) {
+      const A = p * 360, push = bumpC(A, 90, 95, 360), pull = bumpC(A, 270, 95, 360);
+      return fill(SIDE_IDS, {...bikeAct(A), chest:.08 + .55 * push, triceps:.1 + .5 * push, delts:.2 + .35 * push + .25 * pull,
+        lats:.1 + .55 * pull, biceps:.1 + .5 * pull, forearms:.4, abs:.45, erectors:.3});
+    },
+    label: p => (p < .5 ? {text:'Bližší noha tlačí, ruka tlačí', cls:'con'} : {text:'Bližší noha se vrací, ruka táhne', cls:'con'}),
+    info: m => `${Math.round(60 / (.85 / m))} ot./min`,
+    bounds: [V(-30, 0), V(115, 160), V(-40, 100)],
+    machine(P, layer) {
+      const th = P.crankTh;
+      if (layer === 'back') {
+        mLine(V(-30, 0), V(110, 0), 4); mLine(V(-20, 2), V(-12, 92), 5); mLine(V(-12, 60), V(78, 45), 5);
+        mLine(V(-26, 98), V(4, 98), 6, C.ink);                                   // sedlo
+        mCircle(V(78, 48), 30, C.grid, C.machine, 2.5);                            // ventilátor
+        for (let i = 0; i < 8; i++) { const a = th * 2.2 + i * Math.PI / 4; mLine(V(78, 48), add(V(78, 48), V(28 * Math.cos(a), 28 * Math.sin(a))), 1.2); }
+        mLine(V(45, 58), add(V(45, 58), mul(upDir(6 - 12 * Math.cos(th + Math.PI)), 70)), 3.5);   // vzdálenější rukojeť
+        mLine(BIKE.crank, P.farLeg.pedal, 3, C.ink); mLine(add(P.farLeg.pedal, V(-4, 0)), add(P.farLeg.pedal, V(8, 0)), 3, C.ink);
+      } else if (layer === 'mid') {
+        mCircle(BIKE.crank, 5, C.machine);
+        mLine(BIKE.crank, P.pedal, 3.5, C.ink); mLine(add(P.pedal, V(-4, 0)), add(P.pedal, V(8, 0)), 3.5, C.ink);
+        mLine(V(45, 58), add(V(45, 58), mul(upDir(6 - 12 * Math.cos(th)), 70)), 4, C.ink);        // bližší rukojeť
+      }
+    }
+  },
+  rotoped: {
+    name:'Rotoped', group:'Stroje', view:'side', mode:'cyc', period:.75, ground:true,
+    cue:['Cyklotrenažér', 'Sedlo nastav tak, aby v dolní poloze zůstalo koleno mírně pokrčené (asi 25–35°). Šlapej plynule dokola, ne jen tlakem dolů.'],
+    pose(p) {
+      const th = p * 2 * Math.PI, hip = BIKE.hip;
+      const L = bikeLeg(hip, BIKE.crank, BIKE.R, th), L2 = bikeLeg(hip, BIKE.crank, BIKE.R, th + Math.PI);
+      const shoulder = add(hip, mul(upDir(35), 52)), wrist = V(60, 120);
+      const elbow = ik(shoulder, wrist, 30, 27, -1);
+      return {hip, ...L, shoulder, elbow, wrist, hand: add(wrist, V(8, 0)), ...headFrom(shoulder, upDir(18)), farLeg: L2, crankTh: th};
+    },
+    alt:true,
+    act: p => fill(SIDE_IDS, {...bikeAct(p * 360), abs:.25, erectors:.3, delts:.15, biceps:.12, triceps:.15, forearms:.2, lats:.1}),
+    label: p => (p < .5 ? {text:'Bližší noha: tlak dolů', cls:'con'} : {text:'Bližší noha: návrat nahoru', cls:''}),
+    info: m => `${Math.round(60 / (.75 / m))} ot./min`,
+    bounds: [V(-35, 0), V(110, 160)],
+    machine(P, layer) {
+      if (layer === 'back') {
+        mLine(V(-30, 0), V(100, 0), 4); mLine(V(-20, 2), V(-12, 92), 5); mLine(V(-12, 60), V(70, 30), 5);
+        mLine(V(70, 30), V(64, 118), 5); mLine(V(56, 120), V(72, 120), 5, C.ink);
+        mCircle(V(78, 30), 20, C.grid, C.machine, 3);
+        mLine(V(-26, 98), V(4, 98), 6, C.ink);
+        mLine(BIKE.crank, P.farLeg.pedal, 3, C.ink); mLine(add(P.farLeg.pedal, V(-4, 0)), add(P.farLeg.pedal, V(8, 0)), 3, C.ink);
+      } else if (layer === 'mid') {
+        mCircle(BIKE.crank, 5, C.machine);
+        mLine(BIKE.crank, P.pedal, 3.5, C.ink); mLine(add(P.pedal, V(-4, 0)), add(P.pedal, V(8, 0)), 3.5, C.ink);
+      }
+    }
+  },
+  pas: {
+    name:'Běžecký pás', group:'Stroje', view:'side', mode:'cyc', period:.72, ground:true,
+    cue:['Běh na pásu', 'Dopadej pod těžiště, ne patou daleko před tělo. Lehký předklon z kotníků, ruce se pohybují dopředu a dozadu, ne přes tělo.'],
+    pose(p) {
+      const run = ph => {
+        const k = keyInterp(RUN_KEYS, ph, false), a = k.a, sh = a - k.k;
+        const shH = -90 + sh;
+        return {Th: -90 + a, Sh: shH, F: shH + 90 - 24 + k.g};
+      };
+      const a1 = run(p), a2 = run((p + .5) % 1), hip0 = V(0, 0);
+      const L = legFrom(hip0, a1.Th, a1.Sh, a1.F), L2 = legFrom(hip0, a2.Th, a2.Sh, a2.F);
+      const minY = Math.min(L.toe.y - 1, L.heel.y - 2, L2.toe.y - 1, L2.heel.y - 2);
+      const hip = V(0, 12 - minY);
+      const sh = q => add(q, hip);
+      for (const o of [L, L2]) for (const k in o) o[k] = sh(o[k]);
+      const shoulder = add(hip, mul(upDir(8), 52));
+      const alpha1 = keyInterp(RUN_KEYS, p, false).a, alpha2 = keyInterp(RUN_KEYS, (p + .5) % 1, false).a;
+      const arm = al => { const ua = downDir(-(al - 7) * 1.1), elbow = add(shoulder, mul(ua, 30)), fa = downDir(-(al - 7) * 1.1 + 88), wrist = add(elbow, mul(fa, 27)); return {elbow, wrist, hand: add(wrist, mul(fa, 6))}; };
+      const A = arm(alpha2), A2 = arm(alpha1); // ruka jde proti noze stejné strany
+      return {hip, ...L, shoulder, ...A, ...headFrom(shoulder, upDir(5)), farLeg: L2, farArm: A2, beltP: p};
+    },
+    alt:true,
+    act: p => fill(SIDE_IDS, {quads:.15 + .75 * bumpC(p, .06, .14), glutes:.15 + .65 * bumpC(p, .04, .16), hams:.15 + .6 * bumpC(p, .9, .14) + .3 * bumpC(p, .15, .1),
+      calves:.1 + .8 * bumpC(p, .27, .14), abs:.35, erectors:.35, delts:.25, biceps:.15, triceps:.1, forearms:.1, lats:.2, chest:.1}),
+    label: p => (p < .4 ? {text:'Bližší noha: opora a odraz', cls:'con'} : {text:'Bližší noha: švih vpřed', cls:''}),
+    info: m => `${Math.round(120 / (.72 / m))} kroků/min`,
+    bounds: [V(-85, 0), V(95, 175)],
+    machine(P, layer) {
+      if (layer !== 'back') return;
+      mLine(V(-80, 3), V(-80, 0), 4); mLine(V(70, 3), V(70, 0), 4);
+      ctx.fillStyle = C.machine; const a = S(V(-82, 11)), b = S(V(74, 4)); ctx.fillRect(a.x, a.y, b.x - a.x, b.y - a.y);
+      mCircle(V(-80, 7.5), 4, C.grid, C.machine, 1.5); mCircle(V(72, 7.5), 4, C.grid, C.machine, 1.5);
+      // pohyblivé značky na pásu
+      ctx.strokeStyle = C.grid; ctx.lineWidth = 1.5 * fit.sc;
+      const off = (P.beltP * 100) % 25;
+      for (let x = 70 - off; x > -80; x -= 25) { const s1 = S(V(x, 11)), s2 = S(V(x - 6, 11)); ctx.beginPath(); ctx.moveTo(s1.x, s1.y - 1); ctx.lineTo(s2.x, s2.y - 1); ctx.stroke(); }
+      mLine(V(66, 10), V(82, 122), 5); mLine(V(82, 118), V(42, 112), 4);
+      ctx.fillStyle = C.machine; const c1 = S(V(74, 140)), c2 = S(V(96, 122)); ctx.fillRect(c1.x, c1.y, c2.x - c1.x, c2.y - c1.y);
+    }
+  },
+  veslo: {
+    name:'Veslovací trenažér', group:'Stroje', view:'side', mode:'cyc', period:2.3, ground:true,
+    cue:['Veslování', 'Pořadí v záběru: nohy – trup – ruce, při návratu obráceně: ruce – trup – nohy. Asi 60 % síly jde z nohou, ne z rukou.'],
+    pose(p) {
+      const Lg = p < .25 ? ease(p / .25) : p < .6 ? 1 : 1 - ease((p - .6) / .4);
+      const B = p < .12 ? 28 : p < .32 ? lerp(28, -20, ease((p - .12) / .2)) : p < .47 ? -20 : p < .62 ? lerp(-20, 28, ease((p - .47) / .15)) : 28;
+      const Ar = p < .25 ? 0 : p < .4 ? ease((p - .25) / .15) : p < .5 ? 1 - ease((p - .4) / .1) : 0;
+      const hip = V(lerp(-8, -52, Lg), 32), ankle = V(33, 30), fd = H(55);
+      const toe = add(ankle, mul(fd, 20)), heel = add(ankle, V(-3, -6));
+      const knee = ik(ankle, hip, 45, 46, -1);
+      const tu = upDir(B), shoulder = add(hip, mul(tu, 52)), fwd = rotCW(tu);
+      const wS = add(shoulder, mul(downDir(68), 56)), wP = add(add(shoulder, mul(tu, -20)), mul(fwd, 9));
+      const wrist = lerpV(wS, wP, Ar), elbow = ik(shoulder, wrist, 30, 27, -1);
+      return {hip, knee, ankle, heel, toe, shoulder, elbow, wrist, hand: add(wrist, mul(fwd, 6)), ...headFrom(shoulder, upDir(B * .6)), rowP: p};
+    },
+    act(p) {
+      const drive = win(p, 0, .28), swing = win(p, .1, .34), arms = win(p, .22, .42), recov = win(p, .45, .65), slide = win(p, .6, 1);
+      return fill(SIDE_IDS, {quads:.1 + .85 * drive, glutes:.1 + .7 * drive, hams:.1 + .35 * drive + .3 * swing + .15 * slide, calves:.15 + .35 * drive,
+        erectors:.2 + .55 * swing + .2 * drive, abs:.25 + .35 * recov + .15 * swing, lats:.1 + .8 * arms + .15 * swing, biceps:.08 + .75 * arms,
+        delts:.12 + .45 * arms, forearms:.45 + .2 * arms, triceps:.08, chest:.05});
+    },
+    label(p) {
+      if (p < .25) return {text:'Záběr: odraz nohama', cls:'con'};
+      if (p < .32) return {text:'Záběr: záklon trupu', cls:'con'};
+      if (p < .42) return {text:'Záběr: přítah rukama', cls:'con'};
+      if (p < .5) return {text:'Návrat: ruce vpřed', cls:''};
+      if (p < .62) return {text:'Návrat: předklon trupu', cls:''};
+      return {text:'Návrat: přísun do přípravy', cls:''};
+    },
+    info: m => `${Math.round(60 / (2.3 / m))} temp/min`,
+    bounds: [V(-95, 0), V(122, 140)],
+    machine(P, layer) {
+      if (layer === 'back') {
+        mLine(V(-88, 22), V(-88, 0), 4); mLine(V(-88, 21), V(92, 21), 5); mLine(V(104, 24), V(110, 0), 5);
+        mLine(V(27, 22), V(48, 48), 5, C.ink);                     // opěra nohou
+        mCircle(V(98, 45), 22, C.grid, C.machine, 3);                // setrvačník
+        mLine(V(98, 67), V(84, 104), 3); ctx.fillStyle = C.machine; const c1 = S(V(76, 116)), c2 = S(V(94, 100)); ctx.fillRect(c1.x, c1.y, c2.x - c1.x, c2.y - c1.y);
+        mLine(P.hand, V(90, 50), 1.2, C.muted);                     // řetěz
+        const s1 = S(V(P.hip.x - 13, 27)), s2 = S(V(P.hip.x + 13, 22)); ctx.fillStyle = C.ink; ctx.fillRect(s1.x, s1.y, s2.x - s1.x, s2.y - s1.y);
+      } else if (layer === 'front') {
+        mLine(add(P.hand, V(0, -5)), add(P.hand, V(0, 5)), 3, C.ink);  // madlo
+      }
+    }
+  },
+
+  // ---------- VLASTNÍ VÁHA ----------
+  drep: {
+    name:'Dřep', group:'Vlastní váha', view:'side', mode:'rep', ground:true, concUp:false, peakLabel:'Výdrž dole',
+    cue:['Dřep', 'Kolena míří ve směru špiček, paty zůstávají na zemi a záda neutrální. Do hloubky jdi tak daleko, jak udržíš rovná záda.'],
+    pose(p) {
+      const s = squatSag(p), td = upDir(s.lean), shoulder = add(s.hip, mul(td, 52)), ad = downDir(lerp(82, 92, p));
+      const elbow = add(shoulder, mul(ad, 30)), wrist = add(elbow, mul(ad, 27));
+      return {hip:s.hip, knee:s.knee, ankle:s.ankle, heel:V(-7, 1), toe:V(19, 0), shoulder, elbow, wrist, hand:add(wrist, mul(ad, 8)), ...headFrom(shoulder, upDir(lerp(3, 22, p)))};
+    },
+    act: p => fill(SIDE_IDS, {quads:r(.25,.9,p), glutes:r(.15,.85,p,1.6), hams:r(.1,.4,p), calves:r(.2,.35,p), abs:r(.3,.55,p), erectors:r(.2,.6,p), delts:.25, forearms:.08, lats:.1})
+  },
+  vyskok: {
+    name:'Výskok z dřepu', group:'Vlastní váha', view:'side', mode:'cyc', period:2.2, ground:true,
+    cue:['Výskok z dřepu', 'Odraz je výbušný z celé nohy přes špičky, ruce švihem pomáhají nahoru. Dopadni měkce na přední část chodidla a pokrč kolena.'],
+    pose(p) {
+      let d = 0, lift = 0, toe01 = 0, arm = 0, k;
+      if (p < .35) { k = ease(p / .35); d = k; arm = lerp(0, -40, k); }
+      else if (p < .47) { k = ease((p - .35) / .12); d = 1 - k; arm = lerp(-40, 170, k); toe01 = clamp01((p - .42) / .05); }
+      else if (p < .67) { k = (p - .47) / .2; toe01 = 1; arm = 170; lift = 24 * Math.sin(Math.PI * k); }
+      else if (p < .8) { k = ease((p - .67) / .13); toe01 = 1 - k; d = .45 * k; arm = lerp(170, 20, k); }
+      else { k = ease((p - .8) / .2); d = .45 * (1 - k); arm = lerp(20, 0, k); }
+      const toe = V(19, lift), fd = H(lerp(-24, -72, toe01)), ankle = sub(toe, mul(fd, 20)), heel = footHeel(ankle, fd);
+      const hip = V(lerp(-3, -31, d) + (ankle.x - .7) * .6, lerp(97, 47, d) + (ankle.y - 8));
+      const knee = ik(ankle, hip, 45, 46, -1), shoulder = add(hip, mul(upDir(lerp(4, 42, d)), 52)), ad = downDir(arm);
+      const elbow = add(shoulder, mul(ad, 30)), wrist = add(elbow, mul(ad, 27));
+      return {hip, knee, ankle, heel, toe, shoulder, elbow, wrist, hand:add(wrist, mul(ad, 8)), ...headFrom(shoulder, upDir(lerp(3, 22, d)))};
+    },
+    act: actKeys([
+      [0,   {quads:.25, glutes:.15, hams:.1, calves:.2, abs:.3, erectors:.2, delts:.2}],
+      [.35, {quads:.75, glutes:.6, hams:.3, calves:.3, abs:.45, erectors:.5, delts:.25}],
+      [.43, {quads:1, glutes:.95, hams:.5, calves:.75, abs:.5, erectors:.6, delts:.45}],
+      [.5,  {quads:.5, glutes:.5, hams:.35, calves:.95, abs:.4, erectors:.4, delts:.4}],
+      [.6,  {quads:.15, glutes:.15, hams:.1, calves:.2, abs:.3, erectors:.2, delts:.25}],
+      [.72, {quads:.85, glutes:.6, hams:.35, calves:.8, abs:.45, erectors:.45, delts:.2}],
+      [.82, {quads:.6, glutes:.45, hams:.25, calves:.35, abs:.35, erectors:.35, delts:.15}],
+    ], SIDE_IDS),
+    label(p) {
+      if (p < .35) return {text:'Spouštění do dřepu', cls:'ecc'};
+      if (p < .47) return {text:'Odraz', cls:'con'};
+      if (p < .67) return {text:'Ve vzduchu', cls:''};
+      if (p < .8) return {text:'Dopad a tlumení', cls:'ecc'};
+      return {text:'Vzpřímení', cls:'con'};
+    }
+  },
+  podrep: {
+    name:'Podřep s rozpažením', group:'Vlastní váha', view:'front', mode:'rep', ground:true, concUp:false, peakLabel:'Výdrž v podřepu',
+    cue:['Podřep s rozpažením', 'Při spouštění do podřepu zvedni ruce do upažení (vodorovně se zemí). Ramena drž dole od uší, kolena nad špičkami.'],
+    pose: p => frontPose({d: p * .6, footW: 17, arms: lerp(12, 90, p)}),
+    act: p => fill(FRONT_IDS, {quads:r(.2,.7,p), glutes:r(.15,.55,p), adductors:r(.15,.4,p), hams:r(.1,.3,p), calves:.2, abs:.35, obliques:.25,
+      erectors:r(.2,.4,p), delts:r(.12,.8,p), lats:.15, biceps:.1, triceps:.12, forearms:.1, chest:.1}),
+    angles: P => [['Koleno', P.kneeAng + '°'], ['Kyčel', P.hipAng + '°'], ['Upažení', P.armAng + '°']]
+  },
+  vypad: {
+    name:'Výpad', group:'Vlastní váha', view:'side', mode:'rep', ground:true, concUp:false, peakLabel:'Výdrž dole',
+    cue:['Výpad', 'Trup zůstává vzpřímený, přední koleno nad kotníkem, zadní koleno klesá těsně k zemi. Odrážej se přes patu přední nohy.'],
+    pose(p) {
+      const ankle = V(30, 8), hip = V(lerp(-10, -9, p), lerp(88, 50, p)), knee = ik(ankle, hip, 45, 46, -1);
+      const bAnkle = V(-56, 14), bKnee = ik(bAnkle, hip, 45, 46, -1);
+      const shoulder = add(hip, mul(upDir(3), 52)), elbow = add(shoulder, mul(downDir(5), 30)), wrist = add(elbow, mul(downDir(12), 27));
+      return {hip, knee, ankle, heel:V(23, 1), toe:V(49, 0), shoulder, elbow, wrist, hand:add(wrist, mul(downDir(12), 8)), ...headFrom(shoulder, upDir(3)),
+        farLeg:{knee:bKnee, ankle:bAnkle, heel:V(-61, 18), toe:V(-40, 0)}};
+    },
+    farLegScale:.55,
+    act: p => fill(SIDE_IDS, {quads:r(.25,.92,p), glutes:r(.2,.9,p,1.4), hams:r(.15,.45,p), calves:r(.25,.4,p), abs:.4, erectors:.35, lats:.1})
+  },
+  klik: {
+    name:'Klik', group:'Vlastní váha', view:'side', mode:'rep', ground:true, concUp:false, peakLabel:'Výdrž dole',
+    cue:['Klik', 'Tělo drž jako prkno od hlavy po paty, lokty míří šikmo dozadu (asi 45° od těla). Hrudník jde až těsně nad zem.'],
+    pose: p => pushupPose(lerp(PU_TOP, 2.5, p)),
+    act: p => fill(SIDE_IDS, {chest:r(.35,.95,p), triceps:r(.45,.85,p), delts:r(.35,.8,p), abs:.6, glutes:.3, quads:.3, biceps:.12, lats:.2, forearms:.25, erectors:.2, hams:.1, calves:.15})
+  },
+  lehsedy: {
+    name:'Lehsedy', group:'Vlastní váha', view:'side', mode:'cyc', period:3.6, ground:true,
+    cue:['Lehsedy (burpees)', 'Dřep a ruce na zem, odskok do prkna, klik, přískok nohou k rukám a výskok s rukama nahoru. V prkně nenech propadnout bedra.'],
+    keys: [
+      [0,   STAND],
+      [.14, {hip:[-34,51], T:20, Th:0, Sh:-105, F:-10, U:-95, Fa:-95, Hd:10}],
+      [.28, {hip:[-40,47], T:15, Th:-165, Sh:-165, F:-75, U:-90, Fa:-90}],
+      [.38, {hip:[-36,26], T:3, Th:-177, Sh:-177, F:-87, U:-160, Fa:-35}],
+      [.48, {hip:[-40,47], T:15, Th:-165, Sh:-165, F:-75, U:-90, Fa:-90}],
+      [.6,  {hip:[-34,51], T:20, Th:0, Sh:-105, F:-10, U:-95, Fa:-95, Hd:10}],
+      [.72, {hip:[0,96], T:88, Th:-92, Sh:-90, F:-24, U:60, Fa:70}],
+      [.82, {hip:[0,98], T:90, Th:-88, Sh:-92, F:-65, U:95, Fa:95, air:16}],
+      [.92, {hip:[-6,90], T:80, Th:-80, Sh:-100, F:-24, U:-60, Fa:-60}],
+    ],
+    act: actKeys([
+      [0,   {quads:.2, glutes:.15, hams:.1, calves:.2, abs:.3, erectors:.25, delts:.15, lats:.1}],
+      [.14, {quads:.6, glutes:.5, hams:.3, calves:.25, abs:.4, erectors:.45, delts:.3, chest:.15, triceps:.2, lats:.15, forearms:.2}],
+      [.28, {quads:.35, glutes:.3, hams:.2, calves:.3, abs:.7, erectors:.3, delts:.55, chest:.4, triceps:.45, lats:.2, forearms:.3}],
+      [.38, {quads:.3, glutes:.3, hams:.15, calves:.2, abs:.65, erectors:.3, delts:.75, chest:.9, triceps:.8, biceps:.15, lats:.25, forearms:.3}],
+      [.48, {quads:.35, glutes:.3, hams:.2, calves:.3, abs:.7, erectors:.3, delts:.6, chest:.6, triceps:.7, lats:.2, forearms:.3}],
+      [.6,  {quads:.55, glutes:.45, hams:.3, calves:.35, abs:.75, erectors:.4, delts:.45, chest:.25, triceps:.3, lats:.15, forearms:.2}],
+      [.72, {quads:.85, glutes:.8, hams:.45, calves:.5, abs:.4, erectors:.55, delts:.35, lats:.1}],
+      [.82, {quads:.6, glutes:.55, hams:.35, calves:.9, abs:.35, erectors:.35, delts:.4}],
+      [.92, {quads:.75, glutes:.55, hams:.3, calves:.7, abs:.4, erectors:.35, delts:.2}],
+    ], SIDE_IDS),
+    label(p) {
+      const L = [[.14,'Dřep, ruce na zem','ecc'],[.28,'Odskok do prkna',''],[.38,'Klik dolů','ecc'],[.48,'Klik nahoru','con'],[.6,'Přískok nohou k rukám','con'],[.72,'Vztyk','con'],[.86,'Výskok','con'],[1,'Dopad','ecc']];
+      for (const [e, t, c] of L) if (p < e) return {text:t, cls:c};
+      return {text:'Výchozí poloha', cls:''};
+    }
+  },
+  horolezec: {
+    name:'Horolezec', group:'Vlastní váha', view:'side', mode:'cyc', period:.85, ground:true,
+    cue:['Horolezec', 'Ramena nad dlaněmi, boky v linii s tělem. Kolena přitahuj k hrudníku střídavě a rychle, bedra drž pevně, aby se nehoupala.'],
+    pose(p) {
+      const P = pushupPose(PU_TOP);
+      const leg = c => legFrom(P.hip, angLerp(-163.5, -25, c), angLerp(-163.5, -170, c), angLerp(-73.5, -80, c));
+      const c1 = (1 - Math.cos(2 * Math.PI * p)) / 2, c2 = (1 - Math.cos(2 * Math.PI * (p + .5))) / 2;
+      const L = leg(c1), L2 = leg(c2);
+      return {...P, ...L, farLeg: L2};
+    },
+    alt:true,
+    act(p) { const c = (1 - Math.cos(2 * Math.PI * p)) / 2;
+      return fill(SIDE_IDS, {quads:.2 + .5 * c, abs:.65 + .15 * c, glutes:.2 + .25 * (1 - c), hams:.1 + .2 * (1 - c), calves:.15 + .25 * (1 - c),
+        delts:.55, chest:.35, triceps:.4, lats:.2, forearms:.3, erectors:.2, biceps:.1}); },
+    label: p => (p >= .25 && p < .75 ? {text:'Bližší koleno k hrudníku', cls:'con'} : {text:'Vzdálenější koleno k hrudníku', cls:'con'})
+  },
+  panak: {
+    name:'Skákací panák', group:'Vlastní váha', view:'front', mode:'cyc', period:1, ground:true,
+    cue:['Skákací panák', 'Doskakuj na přední část chodidel s mírně pokrčenými koleny. Ruce jdou do vzpažení a zpět bokem, trup zůstává zpevněný.'],
+    pose(p) {
+      const o = (1 - Math.cos(2 * Math.PI * p)) / 2, air = 7 * Math.abs(Math.sin(2 * Math.PI * p));
+      const land = 1 - Math.abs(Math.sin(2 * Math.PI * p));
+      const P = frontPose({d: .1 * land, footW: lerp(9, 36, o), arms: lerp(10, 172, o), air, kneeOut: 0});
+      P.air = air; P.spread = Math.round(2 * Math.atan((lerp(9, 36, o) - 9) / 88) / DEG);
+      return P;
+    },
+    act(p) { const o = (1 - Math.cos(2 * Math.PI * p)) / 2, land = 1 - Math.abs(Math.sin(2 * Math.PI * p));
+      return fill(FRONT_IDS, {calves:.3 + .5 * land, delts:.2 + .55 * o, glutes:.2 + .5 * o, adductors:.2 + .45 * (1 - o), quads:.3 + .2 * land, abs:.35, obliques:.2,
+        lats:.15 + .3 * (1 - o), erectors:.25, hams:.15, triceps:.1, chest:.1}); },
+    label: p => (p < .5 ? {text:'Roznožení a vzpažení', cls:'con'} : {text:'Snožení a připažení', cls:'con'}),
+    angles: P => [['Roznožení', P.spread + '°'], ['Vzpažení', P.armAng + '°'], ['Výskok', Math.round(P.air) + ' cm']]
+  },
+  most: {
+    name:'Hýžďový most', group:'Vlastní váha', view:'side', mode:'rep', ground:true, concUp:true, peakLabel:'Výdrž nahoře', startLabel:'Pánev na zemi',
+    cue:['Hýžďový most', 'Tlač přes paty a zvedni pánev do linie ramena – kolena. Nahoře stiskni hýždě a nezaklánej bedra.'],
+    pose(p) {
+      const shoulder = V(0, 10), hip = add(shoulder, mul(H(lerp(0, 28, p)), 52)), ankle = V(88, 8);
+      return {hip, knee: ik(ankle, hip, 45, 46, -1), ankle, heel:V(82, 2), toe:V(107, 1), shoulder, elbow:V(29, 4), wrist:V(56, 3), hand:V(63, 2), neck:V(-7, 10), head:V(-19, 11)};
+    },
+    act: p => fill(SIDE_IDS, {glutes:r(.2,.95,p), hams:r(.15,.55,p), erectors:r(.2,.55,p), abs:.25, quads:r(.15,.3,p), calves:.1, triceps:.1, delts:.08})
+  },
+  zkrac: {
+    name:'Zkracovačky', group:'Vlastní váha', view:'side', mode:'rep', ground:true, concUp:true, peakLabel:'Výdrž nahoře', startLabel:'Leh na zádech',
+    cue:['Zkracovačky', 'Odlep od země jen lopatky, bedra zůstávají přitisknutá. Vydechni při zvedání a nepřitahuj hlavu rukama.'],
+    pose(p) {
+      const hip = V(50, 10), T = lerp(180, 155, p), shoulder = add(hip, mul(H(T), 52));
+      const ankle = V(98, 8), knee = ik(ankle, hip, 45, 46, -1), ad = norm(sub(knee, shoulder));
+      const elbow = add(shoulder, mul(ad, 30)), wrist = add(elbow, mul(ad, 27));
+      const neck = add(shoulder, mul(H(T - 10 * p), 7));
+      return {hip, knee, ankle, heel:V(92, 2), toe:V(117, 1), shoulder, elbow, wrist, hand:add(wrist, mul(ad, 8)), neck, head:add(neck, mul(H(T - 18 * p), 12))};
+    },
+    act: p => fill(SIDE_IDS, {abs:r(.2,.92,p), erectors:.1, quads:.1, hams:.1, glutes:.1, delts:r(.1,.25,p), chest:.1, lats:.08})
+  },
+
+  // ---------- PLANK ----------
+  plankP: {
+    name:'Plank na předloktí', group:'Plank', view:'side', mode:'static', period:4, ground:true,
+    cue:['Plank na předloktí', 'Lokty pod rameny, tělo v jedné linii. Stáhni břicho a hýždě, jako bys chtěl přitáhnout lokty ke špičkám.'],
+    pose: p => fk(normKey({hip:[0,0], T:5.2 + .5 * Math.sin(2 * Math.PI * p), Th:-174.8, Sh:-174.8, F:-84.8, U:-90, Fa:0, Hd:5})),
+    act: p => fill(SIDE_IDS, {abs:.75 + .03 * Math.sin(2 * Math.PI * p), delts:.5, glutes:.35, quads:.35, erectors:.25, chest:.3, triceps:.1, biceps:.15, lats:.25, forearms:.25, hams:.15, calves:.15})
+  },
+  plankD: {
+    name:'Plank na dlaních', group:'Plank', view:'side', mode:'static', period:4, ground:true,
+    cue:['Plank na dlaních', 'Dlaně pod rameny, lokty propnuté, ale nezamknuté. Lopatky lehce od sebe, pánev v linii s tělem.'],
+    pose: p => pushupPose(PU_TOP + .4 * Math.sin(2 * Math.PI * p)),
+    act: p => fill(SIDE_IDS, {abs:.65 + .03 * Math.sin(2 * Math.PI * p), delts:.5, triceps:.45, chest:.4, glutes:.3, quads:.35, erectors:.25, lats:.2, forearms:.3, biceps:.1, hams:.1, calves:.15})
+  },
+  plankN: {
+    name:'Plank se zdvihem nohy', group:'Plank', view:'side', mode:'cyc', period:3, ground:true,
+    cue:['Plank se zdvihem nohy', 'Nohu zvedej jen tak vysoko, aby se pánev nepřetočila ani neprohnula. Pohyb jde z hýždě, ne z beder.'],
+    pose(p) {
+      const cn = p < .5 ? Math.sin(2 * Math.PI * p) : 0, cf = p >= .5 ? Math.sin(2 * Math.PI * (p - .5)) : 0;
+      return fk(normKey({hip:[0,0], T:5.2, Th:-174.8 - 20 * cn, Sh:-174.8 - 20 * cn, F:-84.8 - 15 * cn, Th2:-174.8 - 20 * cf, Sh2:-174.8 - 20 * cf, F2:-84.8 - 15 * cf, U:-90, Fa:0, Hd:5}));
+    },
+    alt:true,
+    act(p) { const c = p < .5 ? Math.sin(2 * Math.PI * p) : 0;
+      return fill(SIDE_IDS, {glutes:.3 + .6 * c, hams:.2 + .45 * c, erectors:.35 + .15 * c, abs:.78, quads:.35, delts:.5, chest:.3, lats:.25, forearms:.25, biceps:.15, calves:.15}); },
+    label: p => (p < .5 ? {text:'Zdvih bližší nohy', cls:'con'} : {text:'Zdvih vzdálenější nohy', cls:'con'})
+  },
+  bocni: {
+    name:'Boční plank', group:'Plank', view:'front', mode:'static', period:4, ground:true,
+    cue:['Boční plank', 'Loket přesně pod ramenem, tělo v rovné linii od hlavy k patám. Tlač bok nahoru a nenechej ho klesat k zemi.'],
+    pose: p => sidePlankPose(0, .4 * Math.sin(2 * Math.PI * p)),
+    act: () => fill(FRONT_IDS, {obliques:.85, abs:.5, glutes:.6, adductors:.45, delts:.65, lats:.35, triceps:.15, quads:.25, erectors:.35, calves:.1, forearms:.2, chest:.15, hams:.15}),
+    angles: P => [['Sklon těla', P.tilt + '°'], ['Pokles pánve', Math.round(P.drop) + ' cm'], ['Loket', '90°']]
+  },
+  bocniD: {
+    name:'Boční plank – zdvihy pánve', group:'Plank', view:'front', mode:'rep', ground:true, concUp:false, peakLabel:'Pánev dole', startLabel:'Pánev v linii',
+    cue:['Boční plank se zdvihy pánve', 'Pomalu spusť bok k zemi a silou šikmých svalů ho vrať zpět do rovné linie. Rameno drž stabilní nad loktem.'],
+    pose: p => sidePlankPose(14 * p, 0),
+    act: p => fill(FRONT_IDS, {obliques:r(.65,.9,p), glutes:r(.45,.7,p), adductors:.4, abs:.5, delts:.65, lats:.35, quads:.25, erectors:.35, forearms:.2, triceps:.15, chest:.15}),
+    angles: P => [['Sklon těla', P.tilt + '°'], ['Pokles pánve', Math.round(P.drop) + ' cm'], ['Loket', '90°']]
+  },
+
+  // ---------- S NÁČINÍM ----------
+  tah: {
+    name:'Mrtvý tah', group:'S náčiním', view:'side', mode:'rep', ground:true, concUp:false, peakLabel:'Výdrž dole',
+    cue:['Rumunský mrtvý tah', 'Pohyb vychází z kyčlí: zadek jde dozadu, kolena jen lehce pokrčená, osa vede těsně podél nohou. Záda celou dobu rovná.'],
+    pose(p) {
+      const ankle = V(0, 8), hip = V(lerp(-2, -34, p), lerp(96, 82, p)), knee = ik(ankle, hip, 45, 46, -1);
+      const shoulder = add(hip, mul(upDir(lerp(3, 68, p)), 52)), ad = downDir(lerp(0, -10, p));
+      const elbow = add(shoulder, mul(ad, 30)), wrist = add(elbow, mul(ad, 27));
+      return {hip, knee, ankle, heel:V(-7, 1), toe:V(19, 0), shoulder, elbow, wrist, hand:add(wrist, mul(ad, 7)), ...headFrom(shoulder, upDir(lerp(3, 55, p)))};
+    },
+    plate: P => add(P.wrist, V(0, -2)),
+    act: p => fill(SIDE_IDS, {hams:r(.25,.95,p), glutes:r(.3,.8,p), erectors:r(.45,.9,p), lats:r(.3,.6,p), forearms:.7, abs:.5, quads:r(.2,.15,p), calves:.25, delts:.2, biceps:.1, triceps:.1})
+  },
+  shyb: {
+    name:'Shyb', group:'S náčiním', view:'side', mode:'rep', ground:false, concUp:true, peakLabel:'Výdrž nahoře', startLabel:'Vis',
+    cue:['Shyb', 'Začni stažením lopatek dolů, pak táhni lokty k bokům, dokud brada nepřejde nad hrazdu. Spouštěj se pomalu do plného visu.'],
+    pose(p) {
+      const wrist = V(0, 228), shoulder = V(lerp(-4, -9, p), lerp(171, 213, p)), elbow = ik(shoulder, wrist, 30, 27, -1);
+      const hip = sub(shoulder, mul(upDir(lerp(0, 8, p)), 52)), knee = add(hip, mul(downDir(lerp(4, 14, p)), 46)), ankle = add(knee, mul(downDir(-22), 45));
+      return {hip, knee, ankle, toe:add(ankle, V(13, -15)), heel:add(ankle, V(-4, 3)), shoulder, elbow, wrist, hand:V(2, 233), ...headFrom(shoulder, upDir(lerp(0, -6, p)))};
+    },
+    bounds: [V(-32, 240), V(40, 240)],
+    machine(P, layer) { if (layer === 'back') { mLine(V(-32, 231), V(40, 231), 3.2, C.muted); mLine(V(-32, 231), V(-32, 243), 3, C.machine); mLine(V(40, 231), V(40, 243), 3, C.machine); } },
+    act: p => fill(SIDE_IDS, {lats:r(.45,.95,p), biceps:r(.3,.9,p), forearms:.8, delts:r(.2,.55,p), abs:r(.3,.55,p), triceps:.15, chest:.15, erectors:.2, glutes:.1, quads:.1, hams:.1})
+  },
+};
+const RUN_KEYS = [
+  [0,   {a:24, k:15, g:0}],
+  [.12, {a:8, k:38, g:0}],
+  [.3,  {a:-12, k:25, g:-10}],
+  [.4,  {a:-20, k:30, g:-35}],
+  [.55, {a:-8, k:100, g:-20}],
+  [.72, {a:25, k:95, g:0}],
+  [.88, {a:34, k:35, g:5}],
+];
+// keyframové pózy: předpočítej normalizaci
+for (const ex of Object.values(EX)) if (ex.keys) { const ks = ex.keys.map(([t, k]) => [t, normKey(k)]); ex.pose = p => fk(keyInterp(ks, p, true)); }
+const REP_CYCLE = 4;
+const cycleLen = ex => ex.mode === 'rep' ? REP_CYCLE : ex.period;
+function repPhase(tt) {
+  if (tt < .4) return {p: ease(tt / .4), ph: 'down'};
+  if (tt < .5) return {p: 1, ph: 'holdB'};
+  if (tt < .85) return {p: 1 - ease((tt - .5) / .35), ph: 'up'};
+  return {p: 0, ph: 'holdT'};
+}
+
+const C={surface:'#fff',ink:'#241713',muted:'#6d574f',line:'#d9c6be',grid:'#eee',machine:'#8f8078',limb:'#dccbc3','limb-far':'#c2ada4',mono:'monospace'};
+function hexRgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+C.rgb=['#cdb3a8','#e39a2d','#c62f25'].map(hexRgb);
+function heat(a) {
+  a = clamp01(a); const [c0, c1, c2] = C.rgb; let A, B, k;
+  if (a < .5) { A = c0; B = c1; k = a / .5; } else { A = c1; B = c2; k = (a - .5) / .5; }
+  return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], k))).join(',')})`;
+}
+function computeFit() {
+  if (!W) return;
+  const ex = EX[exKey]; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  const take = q => { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); };
+  for (let i = 0; i <= 24; i++) {
+    const P = ex.pose(i / 24); eachPt(P, take);
+    if (ex.plate) { const c = ex.plate(P); take(add(c, V(-22, -22))); take(add(c, V(22, 22))); }
+  }
+  (ex.bounds || []).forEach(take);
+  if (ex.ground) y0 = Math.min(y0, 0);
+  const pad = 16; x0 -= pad; x1 += pad; y0 -= pad; y1 += pad + 14;
+  const sc = Math.min(W / (x1 - x0), Hh / (y1 - y0));
+  fit = {sc, ox: (W - (x1 - x0) * sc) / 2 - x0 * sc, oy: Hh - (Hh - (y1 - y0) * sc) / 2 + y0 * sc};
+}
+const S = q => V(fit.ox + q.x * fit.sc, fit.oy - q.y * fit.sc);
+
+function line(a, b, w, col) {
+  const A = S(a), B = S(b);
+  ctx.strokeStyle = col; ctx.lineWidth = w * fit.sc; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+}
+function blob(center, u, halfLen, halfW, a, id, alphaMul) {
+  const Cs = S(center), ang = Math.atan2(-u.y, u.x), dim = hl && hl !== id;
+  ctx.save(); ctx.translate(Cs.x, Cs.y); ctx.rotate(ang);
+  ctx.globalAlpha = alphaMul * (dim ? .28 : 1);
+  ctx.fillStyle = heat(a);
+  if (a > .6 && !dim) { ctx.shadowColor = heat(a); ctx.shadowBlur = (a - .6) * 30; }
+  ctx.beginPath(); ctx.ellipse(0, 0, Math.max(1, halfLen * fit.sc), Math.max(1, halfW * fit.sc), 0, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowBlur = 0;
+  if (hl === id && alphaMul === 1) { ctx.globalAlpha = 1; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]); }
+  ctx.restore();
+}
+function segMuscle(m, A, B, a, alphaMul, off) {
+  const d = sub(B, A), L = len(d); if (L < .001) return;
+  const u = mul(d, 1 / L), pp = V(-u.y, u.x);
+  const c = add(add(A, mul(u, (m.t0 + m.t1) / 2 * L)), mul(pp, off ?? m.off));
+  blob(c, u, (m.t1 - m.t0) / 2 * L, m.w / 2, a, m.id, alphaMul);
+}
+
+// ---------- boční pohled ----------
+const near = (a, b) => a && b && Math.abs(a.x - b.x) + Math.abs(a.y - b.y) < .6;
+function drawLegSide(L, hip, col, act, alpha) {
+  line(hip, L.knee, 15, col); line(L.knee, L.ankle, 11, col); line(L.ankle, L.toe, 6, col); line(L.ankle, L.heel, 7, col);
+  for (const m of SIDE_SHAPES) if (m.seg === 'thigh') segMuscle(m, hip, L.knee, act[m.id], alpha); else if (m.seg === 'shin') segMuscle(m, L.knee, L.ankle, act[m.id], alpha);
+}
+function drawArmSide(A, sh, col, act, alpha) {
+  line(sh, A.elbow, 9, col); line(A.elbow, A.wrist, 7.5, col); line(A.wrist, A.hand, 6, col);
+  for (const m of SIDE_SHAPES) if (m.seg === 'uarm') segMuscle(m, sh, A.elbow, act[m.id], alpha); else if (m.seg === 'farm') segMuscle(m, A.elbow, A.wrist, act[m.id], alpha);
+}
+function renderSide(ex, P, act, farAct) {
+  if (ex.machine) ex.machine(P, 'back');
+  const off = V(-2.5, 1.5);
+  let fa = P.farArm, fsh = P.shoulder;
+  if (!fa || (near(fa.elbow, P.elbow) && near(fa.wrist, P.wrist))) { fa = {elbow: add(P.elbow, off), wrist: add(P.wrist, off), hand: add(P.hand, off)}; fsh = add(P.shoulder, off); }
+  drawArmSide(fa, fsh, C['limb-far'], farAct, .5);
+  let fl = P.farLeg, fhip = P.hip;
+  if (!fl || (near(fl.knee, P.knee) && near(fl.ankle, P.ankle))) { fl = {knee: add(P.knee, off), ankle: add(P.ankle, off), heel: add(P.heel, off), toe: add(P.toe, off)}; fhip = add(P.hip, off); }
+  drawLegSide(fl, fhip, C['limb-far'], farAct, .5);
+  line(P.hip, P.shoulder, 23, C.limb); line(P.shoulder, P.neck, 8, C.limb);
+  for (const m of SIDE_SHAPES) if (m.seg === 'torso') segMuscle(m, P.hip, P.shoulder, act[m.id], 1);
+  const Hs = S(P.head); ctx.fillStyle = C.limb; ctx.beginPath(); ctx.arc(Hs.x, Hs.y, 11 * fit.sc, 0, Math.PI * 2); ctx.fill();
+  drawLegSide(P, P.hip, C.limb, act, 1);
+  if (ex.machine) ex.machine(P, 'mid');
+  if (ex.plate) {
+    const c = S(ex.plate(P)), R = 22 * fit.sc;
+    ctx.save(); ctx.globalAlpha = .18; ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(c.x, c.y, R, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = .9; ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.stroke(); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(c.x, c.y, R * .72, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  }
+  drawArmSide(P, P.shoulder, C.limb, act, 1);
+  if (ex.machine) ex.machine(P, 'front');
+}
+
+// ---------- čelní pohled ----------
+function renderFront(ex, P, act) {
+  const tu = norm(sub(P.neckBase, P.pelvis)), n = V(tu.y, -tu.x), TL = len(sub(P.neckBase, P.pelvis));
+  const limb = (Sd, refLeg, refArm) => {
+    line(Sd.hip, Sd.knee, 15, C.limb); line(Sd.knee, Sd.ankle, 11, C.limb); line(Sd.ankle, Sd.toe, 6, C.limb);
+    for (const m of FRONT_LIMB_SHAPES) {
+      if (m.seg !== 'thigh' && m.seg !== 'shin') continue;
+      const A = m.seg === 'thigh' ? Sd.hip : Sd.knee, B = m.seg === 'thigh' ? Sd.knee : Sd.ankle, u = norm(sub(B, A)), pp = V(-u.y, u.x);
+      const sgn = (pp.x * (refLeg.x - A.x) + pp.y * (refLeg.y - A.y)) >= 0 ? 1 : -1;
+      segMuscle(m, A, B, act[m.id], 1, m.offIn * sgn);
+    }
+  };
+  const arm = Sd => {
+    line(Sd.sh, Sd.el, 9, C.limb); line(Sd.el, Sd.wr, 7.5, C.limb); line(Sd.wr, Sd.hand, 6, C.limb);
+    for (const m of FRONT_LIMB_SHAPES) {
+      if (m.seg === 'uarm') segMuscle(m, Sd.sh, Sd.el, act[m.id], 1, 0);
+      if (m.seg === 'farm') segMuscle(m, Sd.el, Sd.wr, act[m.id], 1, 0);
+    }
+  };
+  limb(P.L, P.pelvis); limb(P.R, P.pelvis);
+  // trup
+  const q = [sub(P.pelvis, mul(n, 12)), add(P.pelvis, mul(n, 12)), add(P.neckBase, mul(n, 16)), sub(P.neckBase, mul(n, 16))].map(S);
+  ctx.fillStyle = C.limb; ctx.strokeStyle = C.limb; ctx.lineWidth = 8 * fit.sc; ctx.lineJoin = 'round';
+  ctx.beginPath(); q.forEach((s, i) => i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y)); ctx.closePath(); ctx.fill(); ctx.stroke();
+  line(P.neckBase, P.neck, 9, C.limb);
+  for (const m of FRONT_TORSO_SHAPES) for (const o of m.offs) {
+    const c = add(add(P.pelvis, mul(tu, (m.t0 + m.t1) / 2 * TL)), mul(n, o));
+    blob(c, tu, (m.t1 - m.t0) / 2 * TL, m.w / 2, act[m.id], m.id, 1);
+  }
+  arm(P.L); arm(P.R);
+  const Hs = S(P.head); ctx.fillStyle = C.limb; ctx.beginPath(); ctx.arc(Hs.x, Hs.y, 11 * fit.sc, 0, Math.PI * 2); ctx.fill();
+}
+
+// ---------- výpočet stavu ----------
+function stateAt(ex, tt) {
+  let p, ph = null, conc = false, label;
+  if (ex.mode === 'rep') {
+    ({p, ph} = repPhase(tt));
+    conc = (ph === 'up' && !ex.concUp) || (ph === 'down' && ex.concUp);
+    if (ph === 'holdB') label = {text: ex.peakLabel, cls: ''};
+    else if (ph === 'holdT') label = {text: ex.startLabel || 'Výchozí poloha', cls: ''};
+    else if (conc) label = {text: 'Koncentrická fáze · ' + (ex.concUp ? 'zvedání' : 'návrat nahoru'), cls: 'con'};
+    else label = {text: 'Excentrická fáze · ' + (ex.concUp ? 'spouštění' : 'spouštění dolů'), cls: 'ecc'};
+  } else {
+    p = tt;
+    label = ex.label ? ex.label(p) : {text: 'Izometrická výdrž', cls: ''};
+    conc = label.cls === 'con';
+  }
+  const base = ex.act(p), act = {};
+  for (const k in base) act[k] = clamp01(base[k] + (ex.mode === 'rep' && conc ? .07 : 0));
+  let farAct = act;
+  if (ex.alt) { farAct = {...act}; const f = ex.act((p + .5) % 1); for (const k of LIMB) if (k in f) farAct[k] = f[k]; }
+  if (ex.farLegScale) { farAct = {...act}; for (const k of ['quads','glutes','hams','calves']) farAct[k] = act[k] * ex.farLegScale; }
+  const shown = {};
+  for (const k in act) shown[k] = LIMB.has(k) ? Math.max(act[k], farAct[k] ?? 0) : act[k];
+  return {p, label, act, farAct, shown};
+}
+
+EX.horolezec.pose=p=>{
+  const P=pushupPose(PU_TOP),hip=V(P.hip.x+2,P.hip.y+13),leg=q=>{const c=(1-Math.cos(2*Math.PI*q))/2,ankle=V(lerp(P.ankle.x+9,hip.x+6,c),19+9*Math.sin(Math.PI*c)),fd=H(-75);
+    return{knee:ik(hip,ankle,46,45,1),ankle,toe:add(ankle,mul(fd,18)),heel:footHeel(ankle,fd)}};
+  const a=leg(p),b=leg(p+.5);return{...P,hip,...a,farLeg:b}};
+EX.beh={...EX.pas,machine:null,ground:false};
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function show(cv,k){
+  if(!cv||!EX[k])return;let last=0,tt=still?.45:0;
+  const frame=n=>{if(!cv.isConnected)return;
+    const b=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+    if(b.width){const w=Math.round(b.width*d),h=Math.round(b.height*d);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
+      const ex=EX[k];exKey=k;ctx=cv.getContext('2d');W=b.width;Hh=b.height;computeFit();
+      if(last&&!still)tt=(tt+Math.min(.1,(n-last)/1000)/cycleLen(ex))%1;last=n;
+      ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,Hh);
+      if(ex.ground){ctx.strokeStyle=C.line;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,fit.oy);ctx.lineTo(W,fit.oy);ctx.stroke()}
+      const st=stateAt(ex,tt),P=ex.pose(st.p);
+      if(ex.view==='front')renderFront(ex,P,st.act);else renderSide(ex,P,st.act,st.farAct)}
+    if(!still||!b.width)requestAnimationFrame(frame)};
+  requestAnimationFrame(frame)}
+return{show,keys:Object.keys(EX)}})();
+{
+const CAT={roz:'Rozcvička',ryc:'Rychlost a nohy',vyb:'Výbušnost',sil:'Síla',str:'Střed těla',vyt:'Vytrvalost',kli:'Zklidnění a protažení'};
+const ORD=Object.keys(CAT);
+const EQ={air:'Airbike',bik:'Cyklotrenažér',ves:'Veslovací trenažér',pas:'Běžecký pás',cin:'Jednoručky',ket:'Kettlebell',lav:'Lavice na bench',pre:'Předkopávání a zakopávání',seh:'Lavice na lehsedy',vel:'Stanoviště na dřepy s tyčí',sm:'SM lana',med:'Medicinbal',kol:'Posilovací kolečko',box:'Boxovací pytel',lap:'Lapy',mic:'Tenisové míčky',gym:'Velký gymnastický míč',rea:'Reakční míček',sli:'SlideFit deska',mad:'Madla na kliky',ezt:'EZ tyč',svih:'Švihadlo',kuz:'Kužely nebo značky',zeb:'Agility žebřík',gum:'Odporové gumy',bed:'Bedna na výskoky'};
+const EQ0=['air','bik','ves','pas','cin','ket','lav','pre','seh','vel','sm','med','kol','box','lap','mic','gym','svih','zeb','rea','sli','mad','ezt'];
+const FOC={mix:['Od všeho',[20,15,24,14,15]],ryc:['Rychlost a nohy',[35,15,18,10,10]],vyb:['Výbušnost',[15,32,22,11,8]],sil:['Síla a střed těla',[12,12,38,18,8]],vyt:['Vytrvalost',[15,8,20,13,32]]};
+const PL={f:'Fitko',h:'Kopce',o:'Ovál'},LEN={f:[30,45,60,90,120],h:[30,45,60,90],o:[30,45,60,90]},LEN0={f:120,h:60,o:60};
+const OUT={h:[18,14,12,0,34],o:[24,10,12,0,32]};
+const OUTOK='r1 r2 r3 r5 r7 r8 s2 s8 v1 v2 v3 f3 f4 f10 f12 k1 k2 k3 k4 k6 k7'.split(' '),TRENER='s1 s3'.split(' ');
+const DEN={volno:'Volno',leh:'Lehké rozhýbání',ryc:'Rychlé nohy',sil:'Síla a střed těla',klus:'Volný klus',tur:'Turnaj'};
+const TAG={skok:'skoky',beh:'běhání',rameno:'zátěž ramene'};
+/* id, název, kategorie, místo (f fitko, h kopce, o ovál; fk = fitko i jinde, viz inP), vybavení, opakování ('' = na čas), práce s, pauza s, série, tagy, popis */
+const LIB=[
+['r1','Lehký klus na místě a poskoky','roz','fk','','',120,0,1,'beh','Volně, dýchat nosem. Postupně přidat kolena a paty.'],
+['r2','Kroužky paží a ramen','roz','fk','','',60,0,1,'','Od malých kruhů k velkým, dopředu i dozadu.'],
+['r3','Výpad s rotací trupu','roz','fk','','',75,0,1,'','Dlouhý krok, zadní koleno nízko, trup se otáčí nad přední nohu.'],
+['r4','Housenka do planku','roz','fk','','',60,0,1,'','Z předklonu ručkovat do planku a zpět. Nohy co nejvíc natažené.'],
+['r5','Švihy nohou vpřed a do strany','roz','fk','','',90,0,1,'','V půlce vyměnit nohu. Trup drží, houpe se jen kyčel.'],
+['r6','Dřep s otevřením hrudníku','roz','fk','','',60,0,1,'','Hluboký dřep, střídavě jedna ruka ke stropu.'],
+['r7','Boční úkroky a zkřižmo','roz','fk','','',90,0,1,'beh','Nízký postoj, lehké nohy. Měnit směr.'],
+['r8','Kotníkové poskoky','roz','fk','','',45,15,2,'skok','Malé pružné odrazy ze špiček, kolena skoro nehnutá.'],
+['r9','Volné přeskoky přes švihadlo','roz','fk','svih','',90,20,1,'skok','Nízko, potichu, ruce u těla.'],
+['r10','Vnější rotace ramene s gumou','roz','fk','gum','',60,15,1,'','Loket u těla, pomalu zpět. Vyměnit ruku v půlce.'],
+['r11','Lopatky: Y, T, W v předklonu','roz','fk','','',75,0,1,'','Bez zátěže. Stáhnout lopatky dolů a k sobě.'],
+['r12','Most na zádech','roz','fk','','',60,0,1,'','Nahoře zatnout hýždě, nepropadat v bedrech.'],
+['r13','Rozjezd na kole','roz','f','bik','',180,0,1,'','Lehký odpor, postupně zrychlit kadenci.'],
+
+['r14','Volný rozklus','roz','ho','','',300,0,1,'beh','Úplně volně, aby se dalo mluvit.'],
+['r15','Liftink, skipink, zakopávání','roz','ho','','',60,20,2,'beh','Každé asi 20 vteřin. Lehce, vzpřímeně, práce kotníků.'],
+['h1','Krátký sprint do kopce','ryc','h','','1 sprint',8,80,5,'beh','Mírný předklon celým tělem, silná práce paží. Dolů vždy pomalu chůzí.'],
+['h2','Start do kopce po split stepu','ryc','h','','1 start',6,60,5,'beh','Reakce na povel, první tři kroky naplno.'],
+['o1','Sprint 30 m','ryc','o','','1 sprint',6,80,5,'beh','Naplno, ale uvolněná ramena. Zpět chůzí.'],
+['o2','Letmý úsek 20 m','ryc','o','','1 úsek',8,90,4,'beh','Rozběh asi 20 m, pak 20 m naplno a volně doběhnout.'],
+['o3','Starty z různých poloh','ryc','o','','1 start',6,60,5,'beh','Bokem, zády, z kleku. Vyběhnout na povel.'],
+['s1','Split step a výběh do strany','ryc','fk','','',15,45,5,'beh','Malý výskok, dopad na špičky a hned první krok. Směr ukazuje trenér.'],
+['s2','Rychlé nohy na místě','ryc','fk','','',12,40,5,'beh','Maximální frekvence, nízké těžiště, ruce pracují.'],
+['s3','Reakce na povel: vpravo, vlevo, vzad','ryc','fk','','',15,45,6,'beh','Trenér ukazuje rukou. Po každém kroku zpět do středu.'],
+['s4','Chytání padajícího míčku','ryc','fk','mic','',20,40,5,'beh','Trenér pustí míček z výšky ramen, ona ho chytí po prvním odskoku.'],
+['s5','Boční přesuny mezi kužely','ryc','fk','kuz','',15,50,5,'beh','Kužely 3 až 4 m od sebe. Nekřížit nohy, zůstat nízko.'],
+['s6','Žebřík: dovnitř a ven','ryc','fk','zeb','',15,40,5,'beh','Lehce po špičkách, dívat se před sebe.'],
+['s7','Žebřík: bokem dvě nohy','ryc','fk','zeb','',15,40,5,'beh','Obě nohy do každého pole. Vystřídat strany.'],
+['s8','Přeskoky přes čáru do stran','ryc','fk','','',12,45,5,'skok','Snožmo, nízko a co nejrychleji.'],
+['s9','Švihadlo na rychlost','ryc','fk','svih','',20,40,6,'skok','Krátký kontakt se zemí, lokty u těla.'],
+['s11','Sprint 10 m z tenisového postoje','ryc','o','','1 sprint',5,60,6,'beh','Start po split stepu, první tři kroky krátké a razantní.'],
+
+['s14','Lapy: rychlé reakce','ryc','fk','lap','',20,40,6,'rameno','Trenér ukazuje lapu na poslední chvíli. Po úderu hned krok a zpět do postoje.'],
+['s15','Lapy: úkrok a úder','ryc','fk','lap','',20,45,5,'beh,rameno','Trenér se posouvá do stran, ona ho dobíhá úkroky a udeří až z pevného postoje.'],
+
+['s16','Reakční míček: chytání po odskoku','ryc','fk','rea','',20,40,6,'beh','Trenér pustí míček z výšky ramen, odskočí nečekaně. Chytat v nízkém postoji, směrem od zrcadel.'],
+['v1','Výskok z podřepu','vyb','fk','','5×',12,75,4,'skok','Dopad měkce a potichu, kolena nad špičkami. Mezi skoky se srovnat.'],
+['v2','Bruslařské odrazy do stran','vyb','fk','','6× na stranu',20,70,4,'skok','Dopad na jednu nohu, na okamžik ustát.'],
+['v3','Skok daleký z místa','vyb','fk','','4×',16,75,4,'skok','Švih paží, dopad do podřepu a ustát.'],
+['v4','Výskok na bednu','vyb','fk','bed','4×',18,75,4,'skok','Bedna taková, aby dopad byl vysoko. Dolů vždy sestoupit.'],
+['v5','Hod medicinbalem z rotace (forhend)','vyb','fk','med','6×',20,60,3,'rameno','Síla jde z nohou a boků. Jen lehký míč, ne ten desetikilový. Házet trenérovi, nikdy směrem k zrcadlům.'],
+['v6','Hod medicinbalem z rotace (bekhend)','vyb','fk','med','6×',20,60,3,'rameno','Stejně na druhou stranu, natočit boky před rameny. Lehký míč, pryč od zrcadel.'],
+['v7','Hod medicinbalem o zem nad hlavou','vyb','fk','med','6×',18,60,4,'rameno','Jako při podání: natáhnout se a prudce dolů břichem. Lehký míč, pryč od zrcadel, pozor na odskok.'],
+['v8','Výměna nohou ve výpadu ve výskoku','vyb','fk','','4× na nohu',14,75,3,'skok','Jen když je dopad jistý. Trup rovně.'],
+['v9','Trčení medicinbalu od hrudi','vyb','fk','med','6×',18,60,4,'rameno','Z mírného podřepu, celým tělem dopředu. Lehký míč, pryč od zrcadel.'],
+['v10','Starty na airbiku','vyb','f','air','',10,65,5,'','Z klidu naplno, pak úplně volně.'],
+['v11','Rychlý výstup na lavici','vyb','f','lav','5× na nohu',18,60,3,'','Celé chodidlo na lavici, koleno prudce nahoru, pomalu dolů.'],
+
+['v12','Pytel: údery z rotace boků','vyb','f','box','6× na stranu',20,60,4,'rameno','Rukavice, pevné zápěstí. Síla jde z nohy přes bok, ruka jen dokončí. Obě strany stejně.'],
+
+['v13','Švih s kettlebellem','vyb','f','ket','10×',20,60,4,'','Pohyb z boků, ne z rukou. Záda rovná. Pryč od zrcadel, zařadit až po zvládnutí mrtvého tahu.'],
+
+['h3','Skipink do kopce','vyb','h','','',15,60,4,'beh','Vysoká kolena, rychlé odpichy ze špiček. Dolů chůzí.'],
+['h4','Odrazy z nohy na nohu do kopce','vyb','h','','10×',15,75,4,'skok','Dlouhé pružné odrazy, doskok pod tělo. Dolů chůzí.'],
+['h5','Boční běh do kopce','vyb','h','','',15,60,4,'beh','Každou sérii druhým bokem. Nízko, nekřížit nohy.'],
+['f1','Dřep s jednoručkou u hrudi','sil','f','cin','10×',35,75,3,'','Paty na zemi, kolena ven. Váha taková, aby zbyla dvě čistá opakování.'],
+['f2','Dřep se speciální tyčí','sil','f','vel','8×',35,90,3,'','Jen s jistou technikou a dohledem. Lehce, žádná maxima.'],
+['f3','Výpady vzad','sil','fk','','8× na nohu',45,60,3,'','Přední pata tlačí do země, koleno nepadá dovnitř.'],
+['f4','Boční výpad','sil','fk','','8× na nohu',45,60,3,'','Zadek dozadu, druhá noha natažená. Klíčové pro dobíhání do rohů.'],
+['f5','Rumunský mrtvý tah s jednoručkami','sil','f','cin','10×',35,75,3,'','Boky dozadu, záda rovná, činky těsně u nohou.'],
+['f6','Bulharský dřep','sil','f','lav','8× na nohu',50,75,3,'','Zadní noha na lavici, trup mírně vpřed.'],
+['f7','Přítah jednoručky v opoře','sil','f','cin,lav','10× na ruku',45,60,3,'','Loket k boku, trup se neotáčí.'],
+['f8','Klik','sil','fk','','8×',25,60,3,'rameno','Tělo v jedné přímce. Když to nejde čistě, ruce na lavici.'],
+['f9','Tlak s jednoručkami na lavici','sil','f','cin,lav','10×',35,75,3,'rameno','Lopatky stažené, dolů pomalu.'],
+['f10','Mrtvý tah na jedné noze','sil','fk','','8× na nohu',50,60,3,'','Boky rovně k zemi. Hlavně stabilita, zátěž až potom.'],
+['f11','Zvedání boků na lavici','sil','f','lav','12×',35,60,3,'','Nahoře na vteřinu zatnout hýždě.'],
+['f12','Výpony na jedné noze','sil','fk','','12× na nohu',45,45,3,'','Nahoru rychle, dolů tři vteřiny.'],
+['f13','Rozpažky v předklonu s lehkými činkami','sil','f','cin','12×',35,50,3,'','Zadní část ramen a lopatky. Velmi lehce.'],
+['f14','Vnější rotace s gumou','sil','fk','gum','12× na ruku',50,40,3,'','Prevence pro podávající rameno. Pomalu zpět.'],
+['f15','Sed u zdi','sil','fk','','',40,50,3,'','Kolena v pravém úhlu, záda na zdi.'],
+['f16','Záklony vleže na břiše','sil','fk','','12×',35,45,3,'','Zvednout hrudník i nohy jen mírně, výdrž vteřinu.'],
+
+['f17','Předkopávání','sil','f','pre','12×',35,60,3,'','Lehká váha, plynule, nahoře krátce zastavit. Při bolesti kolena vynechat.'],
+['f18','Zakopávání','sil','f','pre','10×',35,60,3,'','Dolů pomalu, tři vteřiny. Zadní stehna chrání koleno při brzdění.'],
+['f19','Benchpress s tyčí','sil','f','lav,vel','8×',30,90,3,'rameno','Vždy s dopomocí trenéra. Lehce, lopatky stažené.'],
+['f20','SM lana: stahování lopatek','sil','f','sm','10×',40,30,3,'','Lehký odpor, vzpřímený postoj. Ramena dolů, pohyb pomalý a plynulý.'],
+
+['f21','Dřep s kettlebellem u hrudi','sil','f','ket','10×',35,60,3,'','Držet za ucho u hrudníku, lokty mezi kolena, paty na zemi.'],
+['f22','Přenášení kettlebellu v jedné ruce','sil','f','ket','',40,40,3,'','Chůze uličkou tam a zpět, nenaklánět se. V půlce vyměnit ruku.'],
+
+['f23','Klik na madlech','sil','f','mad','8×',30,60,3,'rameno','Zápěstí rovně, hrudník mezi madla. Když to nejde čistě, z kolen.'],
+['f24','Přítah EZ tyče v předklonu','sil','f','ezt','10×',35,60,3,'','Lehká váha, rovná záda, lokty podél těla.'],
+['c1','Plank','str','fk','','',40,30,3,'','Pánev podsazená, neprohýbat se.'],
+['c2','Boční plank','str','fk','','',50,30,3,'','V půlce vyměnit stranu.'],
+['c3','Mrtvý brouk','str','fk','','8× na stranu',40,30,3,'','Bedra pořád přitisknutá k zemi.'],
+['c4','Ruská rotace s medicinbalem','str','fk','med','10× na stranu',30,35,3,'','Otáčí se hrudník, ne jen ruce.'],
+['c5','Posilovací kolečko z kolen','str','f','kol','8×',30,50,3,'rameno','Jen tak daleko, dokud se neprohnou záda.'],
+['c6','Pták a pes','str','fk','','8× na stranu',40,25,3,'','Protilehlá ruka a noha, boky bez pohybu.'],
+['c7','Plank s dotyky ramen','str','fk','','',30,35,3,'','Nohy širší, boky se nehoupou.'],
+['c8','Horolezec','str','fk','','',25,35,3,'','Ramena nad dlaněmi, plynulé tempo.'],
+['c9','Lehsedy na lavici','str','f','seh','12×',35,40,3,'','Netahat za hlavu, dolů pomalu.'],
+
+['c10','SM lana: rotace trupu','str','f','sm','8× na stranu',45,30,3,'','Lehký odpor, pánev stabilní, tělo se protahuje do výšky.'],
+['c11','Plank s předloktím na velkém míči','str','fk','gym','',30,35,3,'','Míč se skoro nehýbe, břicho zpevněné.'],
+['c12','Zakopávání na velkém míči v mostu','str','fk','gym','10×',35,40,3,'','Boky držet nahoře, míč přitahovat patami.'],
+
+['tb','Tabata z plakátu: Balóny','str','f','gym','',20,10,8,'','Osm cviků s velkým míčem podle plakátu na zdi.'],
+['ts','Tabata z plakátu: Statická','str','fk','','',20,10,8,'','Výdrže, bez hmitání. Dýchat.'],
+
+['c13','SlideFit: výjezd z kleku','str','f','sli','8×',30,50,3,'rameno','Pomalu vpřed a zpět, břicho zpevněné. Jen tak daleko, dokud se neprohnou záda.'],
+['d1','Souboj na airbiku','vyt','f','air','',60,20,3,'','Trenér jede první, ona se snaží vyrovnat nebo překonat. Kdo zrovna nejede, povzbuzuje.'],
+['d2','Souboj na běžeckém pásu','vyt','f','pas','',60,30,3,'beh','Každý jede svou rychlostí. Při střídání pás vždy zastavit.'],
+['d3','Souboj na veslu','vyt','f','ves','',60,20,3,'','Kdo ujede víc metrů. Záda rovná i v únavě.'],
+['py','Pyramida na pásu','vyt','f','pas','1 úsek',38,45,5,'beh','Pás rozjíždět postupně a v pauze ho zpomalit do chůze. Bezpečnostní šňůrka připnutá.'],
+['e1','Airbike intervaly 20/40','vyt','f','air','',20,40,8,'','Svižně, ale stejně rychle první i poslední.'],
+['e2','Veslo 1 minuta tempo','vyt','f','ves','',60,60,4,'','Nohy, záda, ruce. Rovná záda.'],
+['e3','Intervaly na pásu 30/30','vyt','f','pas','',30,30,8,'beh','Mezi úseky seskočit na boky jen když to umí, jinak pás zpomalit.'],
+['e4','Kolo v tempu','vyt','f','bik','',300,30,1,'','Tempo, při kterém řekne krátkou větu.'],
+['e5','Tenisový kruháč: výpady, boční kroky, angličáky','vyt','fk','','',40,20,6,'skok,beh','Každou sérii jiný cvik. Délka jako dlouhá výměna.'],
+['e6','Výměny na nečisto','vyt','fk','','',25,20,8,'beh','Pohyb jako při výměně s imitací úderů. Pauza jako mezi body.'],
+['e7','Člunkový běh','vyt','o','','',30,30,8,'beh','Od čáry k čáře, dotek země. Držet tempo.'],
+['e9','Švihadlo na výdrž','vyt','fk','svih','',60,30,4,'skok','Klidné tempo, střídat nohy.'],
+
+['e10','Boxovací pytel: kola','vyt','f','box','',60,45,4,'rameno','Rukavice. Lehké série úderů a pořád v pohybu na nohou.'],
+['e11','Lapy: kola s pohybem','vyt','fk','lap','',60,45,4,'rameno','Dva až tři údery, úkrok, znovu. Tempo jako dlouhá výměna.'],
+
+['h6','Svižný úsek do kopce','vyt','h','','',40,80,5,'beh','Tempo, které udrží stejné ve všech sériích. Dolů volně.'],
+['h7','Klus kopcovitou trasou','vyt','h','','',480,60,1,'beh','Volně, do kopce zkrátit krok.'],
+['h8','Rychlá chůze do prudkého kopce','vyt','h','','',120,60,3,'','Dlouhý krok, ruce pomáhají.'],
+['o4','Úseky 200 m','vyt','o','','200 m',45,90,4,'beh','Svižně a rovnoměrně, ne na krev. Mezi nimi chůze.'],
+['o5','Rovinky svižně, zatáčky volně','vyt','o','','',360,60,1,'beh','Střídat tempo plynule, bez zastavení.'],
+['o6','Volný klus na oválu','vyt','o','','',300,30,1,'beh','Dá se u toho mluvit.'],
+['tz','Tabata z plakátu: Základní','vyt','fk','','',20,10,8,'beh','Svižně, ale čistě. Pauza je jen na výměnu cviku.'],
+['tp','Tabata z plakátu: Protahovací','vyt','fk','','',20,10,8,'','Klidnější tempo, pohyb v plném rozsahu.'],
+
+['k1','Volná chůze a prodýchání','kli','fk','','',90,0,1,'','Nádech nosem, dlouhý výdech.'],
+['k2','Protažení zadních stehen','kli','fk','','',60,0,1,'','V půlce vyměnit nohu. Nehmitat.'],
+['k3','Protažení předních stehen','kli','fk','','',60,0,1,'','V půlce vyměnit nohu, kolena u sebe.'],
+['k4','Protažení kyčlí ve výpadu','kli','fk','','',80,0,1,'','V půlce vyměnit. Podsadit pánev.'],
+['k5','Holubí pozice na hýždě','kli','fk','','',80,0,1,'','V půlce vyměnit. Do mírného tahu, ne do bolesti.'],
+['k6','Protažení lýtek o zeď','kli','fk','','',60,0,1,'','V půlce vyměnit. Pata na zemi.'],
+['k7','Protažení zadní části ramene','kli','fk','','',60,0,1,'','Ruka přes hrudník, v půlce vyměnit.'],
+['k8','Protažení hrudníku o zeď','kli','fk','','',60,0,1,'','V půlce vyměnit stranu.'],
+['k9','Pozice dítěte','kli','fk','','',60,0,1,'','Dlaně daleko dopředu, klidně dýchat.'],
+['k10','Rotace vleže na zádech','kli','fk','','',80,0,1,'','V půlce vyměnit stranu, ramena na zemi.'],
+['k11','Protažení předloktí','kli','fk','','',60,0,1,'','Dlaň k sobě i od sebe, obě ruce. Důležité kvůli lokti.']
+].map(a=>({id:a[0],n:a[1],c:a[2],p:a[3],e:a[4]?a[4].split(','):[],reps:a[5],w:a[6],r:a[7],s:a[8],g:a[9]?a[9].split(','):[],d:a[10],...(/^d\d$/.test(a[0])?{du:1}:{})}));
+const TAB={
+tz:['Cyklo','Mike','Klik','Vysoká kolena','Nůžky','Horolezec','Prkno','Sumo'],
+tp:['Činka','Kříž','Véčko','Mike','Čísla','Výpon','Prkno','Klik'],
+tb:['Semafor','Sed leh','Klik','Rolovačka','Svíčka','Výpon','Podávačka','Čísla'],
+ts:['Sumo','Výpad levá','Výpad pravá','Výpon levá','Výpon pravá','Prkno levá','Prkno pravá','Sed-leh zabržděně']};
+const POZ={r3:'vypad',r6:'drep',r12:'most',r13:'rotoped',r14:'beh',v1:'vyskok',v10:'airbike',f1:'drep',f2:'drep',f3:'vypad',f8:'klik',f21:'drep',c1:'plankP',c2:'bocni',c7:'plankD',c8:'horolezec',c9:'zkrac',e1:'airbike',d1:'airbike',d2:'pas',d3:'veslo',py:'pas',e2:'veslo',e3:'pas',e4:'rotoped',o1:'beh',o2:'beh',o4:'beh',o5:'beh',o6:'beh',h7:'beh',
+Mike:'vypad',Klik:'klik',Horolezec:'horolezec',Prkno:'plankP',Sumo:'drep','Výpad levá':'vypad','Výpad pravá':'vypad','Prkno levá':'bocni','Prkno pravá':'bocni'};
+const poz=(i,tn)=>i.id=='tb'?null:tn?POZ[tn]:POZ[i.id];
+const TST=[
+{id:'t1',n:'Sprint 10 m',u:'s',lo:1,d:'Z tenisového postoje, lepší ze dvou pokusů.'},
+{id:'t2',n:'Obratnost 5-10-5',u:'s',lo:1,d:'Ze středu 5 m vpravo, 10 m vlevo, 5 m zpět.'},
+{id:'t3',n:'Skok daleký z místa',u:'cm',d:'Od čáry k patám, lepší ze tří pokusů.'},
+{id:'t4',n:'Výskok',u:'cm',d:'Rozdíl dosahu ve stoje a ve výskoku.'},
+{id:'t5',n:'Hod medicinbalem',u:'cm',d:'Obouruč od hrudi, pokaždé se stejně těžkým míčem.'},
+{id:'t6',n:'Plank',u:'s',d:'Konec, jakmile se prohne v bedrech.'},
+{id:'t7',n:'Člunkový běh',u:'úsek',d:'Pípací test na 20 m, počet zaběhnutých úseků.'}];
+const KEY='tenis-kondice-1';
+const DEF={name:'',eq:EQ0,snd:1,foc:'mix',len:120,place:'f',skip:[],plan:null,log:[],res:{},own:[],hid:[],ownT:[],run:null,fin:null,vol:null,pyr:[100,150,200,150,100],pyrV:15,tr:'Trenér',st:null,tur:[],zal:''};
+const opn=new Set();let SAM=false;try{SAM=top===self}catch(e){}
+let S={...DEF},tab='tr',cf='roz',undo=null,tm=0,sheet=null,armed=null;
+try{S={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const mig=()=>{(S.plan||[]).concat(S.run?.plan||[]).forEach(x=>{if(x.l&&!x.v)x.v=S.pyrV});if((S.v||0)<3){S.v=3;S.eq=[...new Set([...S.eq,'gym','ket','svih','zeb','rea','sli','mad','ezt'])]}};mig();
+if(!PL[S.place]){S.place='f';S.plan=null}
+let warned=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!warned++)toast('Pozor: tady se data neuloží.')}};
+const $=q=>document.querySelector(q),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>iso(new Date());
+const cz=d=>{const[a,b,c]=d.split('-');return+c+'. '+ +b+'. '+a},num=n=>String(n).replace('.',',');
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+pad(s%60)};
+const all=()=>LIB.concat(S.own),ch=c=>c=='roz'||c=='kli'?10:30;
+const cost=i=>i.br?i.w:i.du?i.s*2*i.w+(i.s*2-1)*i.r+ch(i.c):i.s*i.w+(i.s-1)*i.r+ch(i.c);
+const total=p=>p.reduce((a,i)=>a+cost(i),0);
+const pyr=(m,v)=>({l:m.map(q=>q+' m'),v,s:m.length,w:Math.round(m.reduce((a,b)=>a+b)/m.length/(v/3.6))});
+const li=i=>i.l||TAB[i.id],per=i=>i.du?2*(i.w+i.r):i.w+i.r;
+const dose=i=>i.br?Math.round(i.w/60)+' min':i.du?`${i.s} × každý ${i.w>=60?num(i.w/60)+' min':i.w+' s'}`:i.l?i.l.join(', ')+(i.v?' při '+num(i.v)+' km/h':'')+(i.r?', pauza '+i.r+' s':''):(i.s>1?i.s+' × ':'')+(i.reps?esc(i.reps).replace(/^(\d+)×/,'$1 opak.'):i.w>=120?num(i.w/60)+' min':i.w+' s')+(i.s>1&&i.r?', pauza '+i.r+' s':'');
+const copy=x=>({id:x.id,n:x.n,c:x.c,reps:x.reps,w:x.w,r:x.r,s:x.id=='py'?S.pyr.length:x.s,d:x.d,...(x.du?{du:1}:{}),...(x.id=='py'?pyr(S.pyr,S.pyrV):{})});
+const inP=(x,p)=>p=='f'?x.p.includes('f'):p=='d'?x.p=='fk'&&!x.own&&!x.e.length&&!TRENER.includes(x.id):x.p.includes(p)||!!x.own||OUTOK.includes(x.id);
+const NM=k=>FOC[k]?.[0]||PL[k]||'';
+const pool=(c,pl=S.place,sk=pl=='f'?S.skip:S.skip.filter(x=>x=='skok'))=>all().filter(x=>x.c==c&&!S.hid.includes(x.id)&&inP(x,pl)&&x.e.every(e=>S.eq.includes(e))&&!x.g.some(g=>sk.includes(g)));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const STAV={ok:'V pohodě',una:'Unavená',vyr:'Úplně vyřízená'};
+const stav=()=>S.st?.d==today()?S.st.v:'ok';
+const uprav=(m,pl,v)=>v=='una'?m.map((x,i)=>x*[.6,.35,.8,1.7,.6][i]):v=='vyr'?(pl=='f'?[0,0,8,24,0]:[0,0,0,0,30]):m;
+function gen(T,mix,pl,sk,lastP,v='ok'){
+  if(v!='ok')sk=[...new Set([...(sk||S.skip),'skok'])];
+  const pau=T>=120?420:T>=90?300:T>=60?180:0,A={15:8,20:4,30:5,45:8,60:9,90:12,120:15}[T],Z={15:6,20:3,30:4,45:5,60:6,90:8,120:10}[T];
+  const mid=T*60-pau-(A+Z)*60;let need=mix.slice();
+  const norm=()=>{const q=need.reduce((a,b)=>a+b);need=need.map(x=>x/(q||1)*mid)};norm();
+  for(;T<=60;){const n=need.filter(Boolean),m=Math.min(...n);if(n.length<3||m>=(T==60?290:240))break;need[need.indexOf(m)]=0;norm()}
+  const want=[A*60,...need,Z*60],last=new Set((lastP||[]).map(i=>i.id)),out={};let rem=0;
+  ORD.forEach((c,k)=>{
+    if(!want[k]){out[c]=[];return}
+    rem+=want[k];const its=[];
+    const p=shuf(pool(c,pl,sk)).sort((a,b)=>(b.id=='r14')-(a.id=='r14')||last.has(a.id)-last.has(b.id));
+    for(const x of p){const i=copy(x);if(v!='ok'&&i.r)i.r=Math.round(i.r*1.3/5)*5;if(i.du&&its.some(q=>q.du))continue;if(cost(i)<=rem){its.push(i);rem-=cost(i)}}
+    const top=c=='roz'||c=='kli'?2:c=='vyt'?12:7;let go=1;
+    while(go){go=0;for(const i of its.slice().sort((a,b)=>a.s-b.s)){const add=per(i);if(i.s<(i.du?5:top)&&!li(i)&&add<=rem){i.s++;rem-=add;go=1;break}}}
+    const W=['r1','r13','r14'];if(c=='roz')its.sort((a,b)=>W.includes(b.id)-W.includes(a.id));
+    if(c=='kli')its.sort((a,b)=>(b.id=='k1')-(a.id=='k1'));
+    out[c]=its});
+  const br=w=>({br:1,n:'Pauza na pití',c:'br',w:Math.round(w),s:1,r:0,d:'Napít se, vydýchat, připravit další část.'});
+  const p=[...out.roz,...out.ryc,...out.vyb],q=[...out.sil,...out.str],e=[...out.vyt,...out.kli],P=Math.min(pau+rem,900);
+  return T<60?[...p,...q,...e]:T==60?[...p,br(P),...q,...e]:[...p,br(P/2),...q,br(P/2),...e]}
+function make(){S.plan=gen(S.len,uprav(S.place=='f'?FOC[S.foc][1]:OUT[S.place],S.place,stav()),S.place,undefined,S.log[0]?.plan,stav());save()}
+const min=s=>Math.round(s/60);
+const COURT='<svg viewBox="0 0 780 360" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="5" aria-hidden="true"><path d="M20 20H760V340H20ZM20 60H760M20 300H760M190 60V300M590 60V300M190 180H590M390 4V356M20 180H34M746 180H760"/></svg>';
+const chips=(a,o,cur)=>'<div class="row">'+Object.entries(o).map(([k,v])=>`<button data-a="${a}" data-v="${k}" class="${(Array.isArray(cur)?cur.includes(k):cur==k)?'on':''}" aria-pressed="${Array.isArray(cur)?cur.includes(k):cur==k}">${v}</button>`).join('')+'</div>';
+function vTr(){
+  if(!S.plan)make();
+  const p=S.plan,t=total(p),l=S.log[0],g=[],lt=S.tur.filter(t=>t.b<=today()&&turZ(t)&&dni(t.b,today())<=10).sort((a,b)=>a.b<b.b?1:-1)[0],mm=l||lt?[...(lt?[['Turnaj:',lt.r],['Na turnaji se cítila:',lt.p&&POC[lt.p].toLowerCase()],['Po turnaji zapracovat na:',lt.next]]:[]),['Bolelo ji:',(l?.pain||[]).join(', ')],['Zapracovat na:',l?.next],['Povedlo se:',l?.note],['Škola, zeptej se:',l?.skola]].filter(x=>x[1]):[];
+  p.forEach((i,k)=>{const x=g[g.length-1];x&&x.c==i.c?x.a.push([i,k]):g.push({c:i.c,a:[[i,k]]})});
+  return `<div class="court">${COURT}<div class="w">
+  <div class="row sp" style="flex-wrap:nowrap"><div><div class="big">${min(t)} min</div>${S.name?esc(S.name)+', ':''}${PL[S.place]}${S.place=='f'?', '+FOC[S.foc][0].toLowerCase():''}${S.skip.length?', bez: '+S.skip.map(x=>TAG[x]).join(', '):''}</div><button data-a="mk" style="flex:none">Jiný návrh</button></div>
+  <div class="bar" aria-hidden="true">${g.map(x=>`<i class="${x.c=='br'?'b':x.c==S.foc?'f':''}" style="flex:${x.a.reduce((a,b)=>a+cost(b[0]),0)}"></i>`).join('')}</div>
+  <div class="lab">Kolik máte času</div>${chips('len',Object.fromEntries(LEN[S.place].map(x=>[x,x+' min'])),S.len)}
+  <div class="lab">Jak dnes přišla</div>${chips('stv',STAV,stav())}
+  <button class="go" data-a="start">${S.run?'Pokračovat v rozdělaném tréninku':'Spustit trénink'}</button>
+  <details data-o="more" ${opn.has('more')?'open':''}><summary>Další možnosti</summary>
+  <div class="lab" style="margin-top:0">Kde</div>${chips('place',PL,S.place)}
+  ${S.place=='f'&&stav()!='vyr'?`<div class="lab">Zaměření</div>${chips('foc',Object.fromEntries(Object.entries(FOC).map(([k,v])=>[k,v[0]])),S.foc)}`:''}
+  <div class="lab">Dnes vynechat</div>${chips('skip',S.place=='f'?TAG:{skok:'skoky'},S.skip)}
+  <div class="row" style="margin-top:14px"><button data-a="tab2" style="flex:1 1 200px">Ukázat plán na monitoru</button><button data-a="vol" style="flex:1 1 200px">Poslat plán na volné dny</button></div></details></div></div>
+  <div class="w">${vTur()}${mm.length?`<details class="ps" data-o="mm" ${opn.has('mm')?'open':''}><summary><b>Než začnete</b><span>z minula, jen pro tebe</span></summary>${mm.map(x=>`<p><b>${x[0]}</b> ${esc(x[1])}</p>`).join('')}</details>`:''}
+  <h2 style="font-size:22px;margin:16px 0 4px">Plán, ťukni pro cviky</h2>
+  ${g.filter(x=>x.c!='br').map(x=>`<details class="ps" data-o="${x.c}" ${opn.has(x.c)?'open':''}><summary><b>${CAT[x.c]}</b><span>${min(x.a.reduce((a,b)=>a+cost(b[0]),0))} min</span></summary>${x.a.map(([i,k])=>`<button class="it" data-a="it" data-v="${k}"><span><b>${esc(i.n)}</b><span>${dose(i)}</span></span><em>Upravit</em></button>`).join('')}<button class="txt" data-a="add" data-v="${x.c}" data-k="${x.a.at(-1)[1]}">Přidat cvik</button></details>`).join('')}</div>`}
+const dni=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5),turD=d=>S.tur.find(t=>d>=t.a&&d<=t.b);
+const slov=n=>n==1?'1 den':n<5?n+' dny':n+' dní',kdy=t=>t.a==t.b?cz(t.a):cz(t.a).replace(/ \d+$/,'')+' až '+cz(t.b);
+function vTur(){const h=S.tur.filter(t=>t.b<=today()&&!turZ(t)&&dni(t.b,today())<=21).sort((a,b)=>a.b<b.b?1:-1)[0];if(h)return `<div class="note row sp"><span><b>Jak dopadl turnaj?</b> ${h.n?esc(h.n)+', ':''}${kdy(h)}</span><span class="row"><button data-a="tr" data-v="${h.id}">Zapsat</button><button data-a="turn">Turnaje</button></span></div>`;const t=S.tur.filter(t=>t.b>=today()).sort((a,b)=>a.a<b.a?-1:1)[0],n=t?dni(today(),t.a):0;
+  return `<div class="note row sp"><span>${t?`<b>${n>0?'Do turnaje '+slov(n):'Turnaj právě běží'}</b>${t.n?', '+esc(t.n):''} (${kdy(t)})<br>${n<=0?'Dnes jen rozcvičení a protažení.':n<=2?'Už jen lehce, nic těžkého ani nového.':n<=4?'Můžete trénovat, ale uber objem a vynech těžké nohy.':'Je čas pořádně trénovat.'}`:'Žádný turnaj v plánu.'}</span><span class="row">${t&&n<=2&&stav()=='ok'?'<button data-a="lehce">Nastavit lehký trénink</button>':''}<button data-a="turn">Turnaje</button></span></div>`}
+const POC={skvele:'Skvěle',dobre:'Dobře',nicmoc:'Nic moc',tezce:'Těžce'},turZ=t=>t.r||t.p||t.ok||t.next;
+const turI=t=>[t.r&&'<b>Výsledek:</b> '+esc(t.r),t.p&&'<b>Cítila se:</b> '+POC[t.p].toLowerCase(),t.ok&&'<b>Povedlo se:</b> '+esc(t.ok),t.next&&'<b>Zapracovat na:</b> '+esc(t.next)].filter(Boolean).join('<br>');
+function shTR(id){sheet=id;const t=S.tur.find(x=>x.id==id);open(`<div class="row sp"><h3>${t.n?esc(t.n):'Turnaj'}, ${kdy(t)}</h3>${xb}</div><label for="xr">Jak to dopadlo</label><input id="xr" value="${esc(t.r)}" placeholder="např. čtvrtfinále, 6:4 4:6 10:7"><label>Jak se na něm cítila</label>${chips('tp',POC,t.p||'')}<label for="xo">Co se povedlo</label><textarea id="xo" rows="2">${esc(t.ok)}</textarea><label for="xn">Na čem zapracujeme</label><textarea id="xn" rows="2">${esc(t.next)}</textarea><p class="mut">Ukládá se samo.</p><button class="go" data-a="x" style="width:100%">Hotovo</button>`)}
+function shTur(){open(`<div class="row sp"><h3>Turnaje</h3>${xb}</div>${S.tur.slice().sort((a,b)=>a.a<b.a?-1:1).map(t=>`<div class="it"><span><b>${kdy(t)}</b><span>${esc(t.n)}</span></span><span class="row" style="flex:none">${t.a<=today()?`<button data-a="tr" data-v="${t.id}">${turZ(t)?'Upravit':'Zapsat'}</button>`:''}<button class="txt" data-a="deltur" data-v="${t.id}">Smazat</button></span></div>`).join('')||'<p>Zatím žádný. Zapiš sem celý rozpis, klidně až do března.</p>'}
+  <h3 style="margin-top:18px">Přidat turnaj</h3><div class="row" style="flex-wrap:nowrap"><div style="flex:1"><label for="ta">Od</label><input id="ta" type="date"></div><div style="flex:1"><label for="tb">Do</label><input id="tb" type="date"></div></div><label for="tj">Kde nebo jaký</label><input id="tj" placeholder="Nemusíš vyplňovat"><p><button class="go" data-a="addtur" style="width:100%">Přidat</button></p>`)}
+/* --- výkony --- */
+const UN={d1:'W',d2:'km/h',d3:'m',py:'km/h',e1:'W',e2:'m',e3:'km/h',e4:'W',v10:'W',o4:'s',o1:'s',o2:'s',s11:'s'};
+const unit=i=>UN[i.id]||(all().find(x=>x.id==i.id)?.e.some(e=>['cin','ket','vel','ezt','pre'].includes(e))?'kg':i.c=='kli'||i.c=='roz'||i.br?'':'opak.');
+const ONA=()=>S.name||'Ona',val=a=>(a||[]).map(x=>x?num(x):'–').join(', ')||'–';
+const resT=(i,o)=>o?(i.du?`${esc(o.tr||S.tr)} ${val(o.c)}, ${esc(ONA())} ${val(o.s)} ${o.u}`:`${val(o.s)} ${o.u}`):'';
+const minule=id=>S.log.find(l=>l.res?.[id])?.res[id];
+function skore(o){let a=0,b=0;(o?.s||[]).forEach((x,i)=>{const y=o.c?.[i];if(x&&y){if(x>y)b++;if(y>x)a++}});return a+b?`${esc(o.tr||S.tr)} ${a} : ${b} ${esc(ONA())}`:''}
+const best=(id,a)=>{const v=(a||[]).filter(Boolean);return v.length?(UN[id]=='s'?Math.min:Math.max)(...v):null};
+function rekord(id,o){const n=best(id,o?.s),h=S.log.map(l=>best(id,l.res?.[id]?.s)).filter(Boolean);if(!n||!h.length)return 0;const b=best(id,h);return UN[id]=='s'?n<b:n>b}
+const hv=n=>n==1?'1 hvězdička':n>1&&n<5?n+' hvězdičky':n+' hvězdiček';
+const stars=n=>n?`<span class="stars" aria-label="${hv(n)}">${n>12?'★ × '+n:'★'.repeat(n)}</span>`:'';
+function shRes(){const R=S.run,c=cur(),i=R.plan[c.k],o=(R.res||{})[i.id]||{},u=unit(i),f=(w,n)=>`<input inputmode="decimal" autocomplete="off" aria-label="${n+1}. kolo" data-res="${w}" data-n="${n}" value="${o[w]?.[n]?num(o[w][n]):''}">`,m=minule(i.id);
+  open(`<div class="row sp"><h3>Výkon: ${esc(i.n)}</h3>${xb}</div>${m?`<p class="mut">Minule: ${resT(i,m)}</p>`:''}<p>Zapisuj ${({W:'watty','km/h':'rychlost v km/h',m:'metry',s:'čas v sekundách',kg:'váhu v kg'})[u]||'počet opakování'}, ukládá se samo.</p><div class="rs">${i.du?`<b></b><b>${esc(S.tr)}</b><b>${esc(ONA())}</b>`:''}${Array.from({length:i.s},(_,n)=>`<span>${li(i)?.[n]?esc(li(i)[n]):n+1+'. kolo'}</span>${i.du?f('c',n):''}${f('s',n)}`).join('')}</div>`);
+  if(!i.du)$('.rs').style.gridTemplateColumns='110px 1fr'}
+/* --- změny za běhu --- */
+function shRun(){const R=S.run,c=cur(),i=R.plan[c.k];open(`<div class="row sp"><h3>Více</h3>${xb}</div><div class="row"><a class="go bt2" data-a="dart" href="https://thums111.github.io/Klienti-fitko/terc/" target="_blank" rel="noopener">Šipky</a><button data-a="pp2">${S.run.on?'Zastavit čas':'Spustit čas'}</button><button data-a="snd2">${S.snd?'Vypnout zvuk':'Zapnout zvuk'}</button></div>
+  ${i.br?'':`<label>${esc(i.n)}, celkem ${i.s} ${i.s==1?'kolo':i.s<5?'kola':'kol'}</label><div class="row"><button data-a="rs-">Ubrat kolo</button><button data-a="rs+">Přidat kolo</button><button data-a="rsw">Vyměnit cvik</button></div>${i.l?`<p><b>${i.l.join(', ')}</b></p>${stpP(i)}`:''}`}${(R.stars||0)?`<p><button class="txt" data-a="star-">Ubrat omylem přidanou hvězdičku</button></p>`:''}<div class="row" style="margin-top:8px"><button data-a="rsk">Přeskočit na další cvik</button></div>
+  <label>Přidat hned potom</label>${chips('radd',{souboj:'Souboj',...CAT},'')}
+  <label>Kolik času ještě máte?</label>${chips('rt',{10:'10 min',20:'20 min',30:'30 min',45:'45 min',60:'60 min'},'')}<p class="mut">Zbytek tréninku se zkrátí, protažení na konci zůstane.</p>
+  <label for="rn">Poznámka k dnešku</label><textarea id="rn" rows="3" placeholder="Co řekla, jak se cítí, co jí šlo">${esc(R.note||'')}</textarea>`)}
+function reb(){const R=S.run;steps=build(R.plan);R.i=Math.min(R.i,steps.length-1);if(R.ov)Object.keys(R.ov).forEach(k=>{if(+k>R.i)delete R.ov[k];else steps[k].w=R.ov[k]});save();RUN()}
+function trim(T){
+  const R=S.run,c=cur(),cu=R.plan[c.k],hd=R.plan.slice(0,c.k),j=()=>rest.reduce((a,x)=>a+cost(x),0);
+  if(!cu.br&&c.s&&cu.s>c.s&&T<=20)cu.s=c.s;
+  let own=cu.br?cu.w:steps.filter((x,n)=>n>=R.i&&x.k==c.k&&(!x.s||x.s<=cu.s)).reduce((a,x)=>a+x.w,0)-el();
+  let rest=R.plan.slice(c.k+1);const kl=[];let q=0;for(const x of rest.filter(x=>x.c=='kli')){if(q+cost(x)>Math.max(150,T*60*.15))continue;kl.push(x);q+=cost(x)}
+  let mid=rest.filter(x=>x.c!='kli');rest=[...mid,...kl];const L=T*60-Math.max(0,own);
+  while(j()>L){const m=mid.filter(x=>!x.br&&!li(x)&&x.s>2).sort((a,b)=>b.s-a.s)[0];if(m)m.s--;else if(mid.length){const b=mid.findIndex(x=>x.br);mid.splice(b>=0?b:mid.length-1,1)}else if(kl.length>1)kl.pop();else break;rest=[...mid,...kl]}
+  R.plan=[...hd,cu,...rest];reb()}
+/* --- monitor --- */
+function board(){const g=[];S.plan.forEach(i=>{const x=g.at(-1);x&&x.c==i.c?x.a.push(i):g.push({c:i.c,a:[i]})});
+  $('#r').innerHTML=`<div class="bd"><div class="row sp"><h2>${esc(S.name||'Dnešní trénink')}, ${min(total(S.plan))} minut</h2><span class="row"><button class="go" data-a="bstart">Spustit</button><button data-a="bx">Zavřít</button></span></div><div class="bc">${g.filter(x=>x.c!='br').map(x=>`<section><h3>${CAT[x.c]}, ${min(x.a.reduce((a,b)=>a+cost(b),0))} min</h3>${x.a.map(i=>`<p><b>${esc(i.n)}</b><br>${dose(i)}</p>`).join('')}</section>`).join('')}</div></div>`;full()}
+const full=()=>{try{const q=document.documentElement.requestFullscreen?.({navigationUI:'hide'});q?.catch?.(()=>{})}catch(e){}};
+const tests=()=>TST.concat(S.ownT);
+function vTe(){return `<div class="w"><h2>Testy</h2><p class="mut">Opakuj je tak po šesti týdnech, vždy odpočatá a za stejných podmínek.</p>${tests().map(t=>{
+  const a=(S.res[t.id]||[]).slice().sort((x,y)=>x.d<y.d?-1:1),z=a.at(-1),f=a[0],b=a.length?(t.lo?Math.min:Math.max)(...a.map(x=>x.v)):0,df=z?+(z.v-f.v).toFixed(2):0,ok=t.lo?df<0:df>0;
+  return `<div class="tst"><div class="row sp"><h3>${esc(t.n)}</h3><button data-a="res" data-v="${t.id}">Zapsat výsledek</button></div><p class="mut">${esc(t.d)}</p>${z?`<div class="row" style="gap:20px"><span class="big" style="font-size:38px">${num(z.v)} ${esc(t.u)}</span><span>${a.length>1?(df?`${ok?'zlepšení':'zhoršení'} o ${num(Math.abs(df))} ${esc(t.u)} od začátku`:'stejné jako na začátku'):'první měření '+cz(z.d)}<br><span class="mut">nejlepší ${num(b)} ${esc(t.u)}</span></span></div>${a.length>1?`<svg data-t="${t.id}" role="img" aria-label="Vývoj: ${esc(t.n)}"></svg>`:''}<button class="txt" data-a="hist" data-v="${t.id}">Všechny výsledky</button>`:''}</div>`}).join('')}<p><button data-a="newt">Přidat vlastní test</button></p></div>`}
+function draw(){document.querySelectorAll('svg[data-t]').forEach(v=>{const a=S.res[v.dataset.t].slice().sort((x,y)=>x.d<y.d?-1:1),W=v.clientWidth,H=130;if(!W)return;
+  const vs=a.map(x=>x.v),lo=Math.min(...vs),hi=Math.max(...vs),sp=hi-lo||1,X=i=>26+i*(W-52)/(a.length-1),Y=n=>98-(n-lo)/sp*66,ev=Math.ceil(a.length/Math.max(2,Math.floor(W/75)));
+  v.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  v.innerHTML=`<polyline fill="none" stroke="var(--clay)" stroke-width="3" points="${a.map((x,i)=>X(i)+','+Y(x.v)).join(' ')}"/>`+a.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.v)}" r="5" fill="var(--clay)"/>`+((a.length-1-i)%ev?'':`<text x="${X(i)}" y="${Y(x.v)-11}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">${num(x.v)}</text><text x="${X(i)}" y="124" text-anchor="middle" font-size="13" fill="var(--mut)">${cz(x.d).replace(/ \d+$/,'')}</text>`)).join('')})}
+const monday=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()-(x.getDay()+6)%7);return iso(x)};
+function vDe(){
+  const sum=S.log.reduce((a,l)=>a+(l.stars||0),0);
+  const wk=[];for(let k=7;k>=0;k--){const x=new Date(monday(today())+'T12:00');x.setDate(x.getDate()-7*k);const m=iso(x);wk.push([m,S.log.filter(l=>monday(l.d)==m).reduce((a,l)=>a+l.min*l.rpe,0)])}
+  const mx=Math.max(1,...wk.map(x=>x[1])),pr=wk.slice(3,7).map(x=>x[1]).filter(Boolean),avg=pr.reduce((a,b)=>a+b,0)/(pr.length||1),hot=pr.length>1&&wk[7][1]>avg*1.5;
+  return `<div class="w"><div class="row sp"><h2>Deník</h2><button data-a="man">Zapsat bez časovače</button></div>${S.log.length>4&&(!S.zal||dni(S.zal,today())>=14)?`<div class="note row sp"><span>Je čas uložit si zálohu, ať o historii nepřijdete.</span><button data-a="${SAM?'bf':'set'}">Zálohovat</button></div>`:''}${sum?`<p style="font-size:20px">${stars(1)} <b>Celkem ${hv(sum)}</b></p>`:''}${S.tur.some(turZ)?`<details class="ps" data-o="dt" ${opn.has('dt')?'open':''}><summary><b>Turnaje</b><span>${S.tur.filter(turZ).length}</span></summary>${S.tur.filter(turZ).sort((a,b)=>a.a<b.a?1:-1).map(t=>`<div style="padding:8px 2px"><b>${kdy(t)}${t.n?', '+esc(t.n):''}</b><br>${turI(t)} <button class="txt" data-a="tr" data-v="${t.id}">Upravit</button></div>`).join('')}</details>`:''}${S.log.length?`<h3>Zátěž po týdnech</h3><p class="mut">Minuty krát náročnost (1 až 10).</p><div class="wk">${wk.map(x=>`<div>${x[1]||''}<i style="height:${x[1]/mx*100}px"></i>${cz(x[0]).replace(/ \d+$/,'')}</div>`).join('')}</div>${hot?'<p class="note">Tenhle týden je o hodně náročnější než ty minulé. Zvaž lehčí trénink nebo volno.</p>':''}${S.log.map((l,k)=>`<section class="sec"><div class="row sp"><h3>${cz(l.d)}</h3><b>${l.min} min, náročnost ${l.rpe}</b></div>${l.stars?`<p>${stars(l.stars)}</p>`:''}<p>${esc(NM(l.foc))}${l.pain?.length?`. <b>Bolest: ${esc(l.pain.join(', '))}</b>`:''}</p>${l.st&&l.st!='ok'?`<p>Přišla: ${STAV[l.st].toLowerCase()}</p>`:''}${l.res?`<p>${Object.entries(l.res).map(([k,o])=>{const i=(l.plan||[]).find(x=>x.id==k)||{n:k};return `<b>${esc(i.n)}:</b> ${resT(i,o)}`}).join('<br>')}</p>`:''}${l.note?`<p>${esc(l.note)}</p>`:''}${l.next?`<p>Příště zapracovat na: ${esc(l.next)}</p>`:''}${l.skola?`<p>Škola: ${esc(l.skola)}</p>`:''}<div class="row">${l.plan?.length?`<button data-a="again" data-v="${k}">Zopakovat trénink</button>`:''}<button class="txt" data-a="dell" data-v="${k}">Smazat</button></div></section>`).join('')}`:'<p class="note">Zatím tu nic není. Jakmile dokončíš první trénink, zapíše se sem.</p>'}</div>`}
+function vCv(){const a=all().filter(x=>x.c==cf);return `<div class="w"><div class="row sp"><h2>Cviky</h2><button data-a="newc">Přidat vlastní cvik</button></div>${chips('cf',CAT,cf)}<p class="mut">Vypnutý cvik se do návrhů nedostane.</p>${a.map(x=>{const h=S.hid.includes(x.id),no=x.e.filter(e=>!S.eq.includes(e));return `<div class="it"><span><b>${esc(x.n)}</b><span>${dose(x)}. ${esc(x.d)}${no.length?` <b style="font-size:15px">Chybí: ${no.map(e=>EQ[e]).join(', ')}</b>`:''}</span></span><span class="row" style="flex:none;flex-direction:column"><button data-a="hid" data-v="${x.id}" class="${h?'':'on'}">${h?'Vypnuto':'Zapnuto'}</button>${x.own?`<button class="txt" data-a="delc" data-v="${x.id}">Smazat</button>`:''}</span></div>`}).join('')}</div>`}
+const V={tr:vTr,te:vTe,de:vDe,cv:vCv};
+function R(top){$('#m').innerHTML=V[tab]();$('#n').innerHTML=[['tr','Trénink'],['te','Testy'],['de','Deník'],['cv','Cviky']].map(([k,v])=>`<button data-a="tab" data-v="${k}" class="${k==tab?'on':''}">${v}</button>`).join('');if(tab=='te')draw();if(top)scrollTo(0,0)}
+const R0=()=>R();
+function toast(t,u){undo=u||null;$('#z').innerHTML=`<div class="toast"><span>${esc(t)}</span>${u?'<button data-a="undo">Vrátit</button>':''}</div>`;clearTimeout(tm);tm=setTimeout(()=>{$('#z').innerHTML='';undo=null},6000)}
+const open=h=>{$('#o').innerHTML=`<div class="ov"><div class="sh" role="dialog" aria-modal="true">${h}</div></div>`},close=()=>{$('#o').innerHTML='';sheet=null};
+const xb='<button data-a="x">Zavřít</button>';
+const stp=(l,k,v)=>`<div class="st"><span>${l}</span><button data-a="stp" data-v="${k}" data-k="-1" aria-label="${l} méně">−</button><b>${v}</b><button data-a="stp" data-v="${k}" data-k="1" aria-label="${l} více">+</button></div>`;
+function shIt(k){sheet=k;const i=S.plan[k];open(`<div class="row sp"><h3>${esc(i.n)}</h3>${xb}</div>${POZ[i.id]?'<canvas class="fg" id="fs" aria-hidden="true"></canvas><p class="mut">Červeně svaly, které pracují nejvíc.</p>':''}<p>${esc(i.d)}</p>${TAB[i.id]?`<p>${TAB[i.id].join(', ')}</p>`:''}${i.br?stp('Délka','w',mmss(i.w)):(i.l?'':stp(i.du?'Kola':'Série','s',i.s))+(i.l?`<label for="pl">Délky úseků v metrech</label><input id="pl" inputmode="text" value="${i.l.map(parseFloat).join(', ')}">${stpP(i)}${minP()?`<p>Minule: ${dose(minP())}</p>`:''}`:i.reps?`<label for="rp">Opakování</label><input id="rp" value="${esc(i.reps)}">`:stp('Práce','w',mmss(i.w)))+stp('Pauza','r',i.r+' s')}<div class="row" style="margin-top:16px">${i.br?'':'<button data-a="swap">Vyměnit za jiný</button>'}<button data-a="mv" data-v="-1">Posunout výš</button><button data-a="mv" data-v="1">Posunout níž</button><button data-a="deli">Odebrat</button></div>`);if(POZ[i.id])FIG.show($('#fs'),POZ[i.id])}
+const stpP=i=>`<div class="st"><span>Rychlost v km/h</span><button data-a="pv2" data-v="-0.5" aria-label="Pomaleji">−</button><b>${num(i.v)}</b><button data-a="pv2" data-v="0.5" aria-label="Rychleji">+</button></div><div class="st"><span>Metry u všech úseků</span><button data-a="pm2" data-v="-10" aria-label="Kratší úseky">−</button><b>10 m</b><button data-a="pm2" data-v="10" aria-label="Delší úseky">+</button></div><p class="mut">Přidávej vždy jen jedno, buď rychlost, nebo metry.</p>`;
+const minP=()=>S.log.flatMap(l=>l.plan||[]).find(x=>x.id=='py'&&x.v);
+const pick=(a,act)=>a.map(x=>`<button class="it" data-a="${act}" data-v="${x.id}"><span><b>${esc(x.n)}</b><span>${dose(x)}</span></span><em>Vybrat</em></button>`).join('')||'<p>Žádný další cvik k dispozici. Zapni vybavení v Nastavení nebo přidej vlastní.</p>';
+
+/* --- časovač --- */
+let steps=[],ac=null,wl=null,lastB=-1,ival=0,lastSave=0;
+const build=p=>p.flatMap((i,k)=>{if(i.br)return[{t:'br',k,w:i.w}];const o=[{t:'pre',k,w:ch(i.c)}];if(i.du){for(let s=1;s<=i.s;s++)for(const q of'cs'){if(o.length>1&&i.r)o.push({t:'rest',k,s,q,w:i.r});o.push({t:'work',k,s,q,w:i.w})}return o}for(let s=1;s<=i.s;s++){o.push({t:'work',k,s,w:i.w,m:!!i.reps});if(s<i.s&&i.r)o.push({t:'rest',k,s,w:i.r})}return o});
+function beep(f,d){if(!S.snd||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.4,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+async function lock(){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function start(){
+  try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch(e){}
+  if(!S.run)S.run={plan:JSON.parse(JSON.stringify(S.plan)),foc:S.place=='f'?S.foc:S.place,i:0,el:0,act:0};
+  steps=build(S.run.plan);Object.entries(S.run.ov||{}).forEach(([k,w])=>{if(steps[k])steps[k].w=w});S.run.i=Math.min(S.run.i,steps.length-1);S.run.on=1;S.run.at=Date.now();lastB=-1;save();lock();full();clearInterval(ival);ival=setInterval(tick,200);RUN()}
+const cur=()=>steps[S.run.i],el=()=>S.run.el+(S.run.on?(Date.now()-S.run.at)/1000:0);
+const bank=()=>{const r=S.run;if(r.on){const n=Date.now(),d=(n-r.at)/1000;r.el+=d;r.act+=d;r.at=n}};
+function goS(d){const r=S.run;bank();const n=r.i+d;if(n>=steps.length)return fin();r.i=Math.max(0,n);r.el=0;lastB=-1;save();RUN()}
+function tick(){
+  const r=S.run;if(!r||!r.on)return;let ch=0;
+  while(!cur().m&&el()>=cur().w){const over=el()-cur().w;bank();if(r.i+1>=steps.length)return fin();r.i++;r.el=over;r.at=Date.now();ch=1;lastB=-1}
+  if(ch){save();beep(cur().t=='work'?1200:600,.6);try{navigator.vibrate?.(300)}catch(e){}RUN()}
+  else{const c=cur(),l=Math.ceil(c.w-el());if(!c.m&&l<=3&&l>0&&l!=lastB){lastB=l;beep(880,.15)}
+    if(Date.now()-lastSave>5000){lastSave=Date.now();bank();save()}
+    const t=$('#t');if(t)t.textContent=mmss(c.m?Math.floor(el()):c.w-el())}}
+function RUN(){
+  const r=S.run,c=cur(),i=r.plan[c.k],nx=r.plan[c.k+1],left=steps.slice(r.i).reduce((a,s)=>a+s.w,0)-Math.min(el(),c.w);
+  const tn=li(i)?.[c.t=='rest'?c.s:c.t=='pre'?0:c.s-1],who=c.q=='c'?S.tr:ONA(),wx=i.du&&c.t!='work'?steps.findIndex((x,n)=>n>=r.i&&x.t=='work'):-1,rs=r.res?.[i.id],ml=minule(i.id);
+  const pz=i.br?null:poz(i,i.l?null:tn);
+  const ph={pre:'Připravte se',work:i.du?`Jede ${who}, kolo ${c.s} z ${i.s}`:i.s>1?`Série ${c.s} z ${i.s}`:'Cvičíte',rest:i.du?`Střídání, připraví se ${who}`:`Pauza, pak série ${c.s+1} z ${i.s}`,br:'Pauza'}[c.t];
+  $('#r').innerHTML=`<div class="run ${c.t=='work'?'work':''}"><div class="row sp" style="flex-wrap:nowrap"><button data-a="rx">Ukončit</button><span>zbývá asi ${Math.max(1,min(left))} min</span><span></span></div><div class="sl">${stars(r.stars)}</div><div class="pg"><i style="width:${r.i/steps.length*100}%"></i></div>
+  <div class="mid ${pz?'has':''}">${pz?'<canvas class="fg" id="fg" aria-hidden="true"></canvas>':''}<div><div class="ph">${esc(ph)}</div><h2>${esc(tn?(c.t=='rest'?'Další: ':'')+tn+(i.v?', '+num(i.v)+' km/h':''):i.n)}</h2><div class="ph">${tn?esc(i.n)+(i.l?'':', '):''}${i.br||i.du?'':i.l?'':dose({...i,s:1})}</div><div class="t" id="t">${mmss(c.m?Math.floor(el()):c.w-el())}</div>${i.du&&skore(rs)?`<div class="sc">${skore(rs)}</div>`:''}${wx>=0?`<div class="b2">${[30,45,60,90].map(w=>`<button data-a="rw" data-v="${w}" data-k="${wx}" ${steps[wx].w==w?'style="background:#fff;color:#17463a"':''}>${w<60?w+' s':num(w/60)+' min'}</button>`).join('')}</div>`:''}${rs?`<p><b>Dnes: ${resT(i,rs)}</b></p>`:''}${rekord(i.id,rs)?'<div class="sc">Osobní rekord!</div>':''}${i.l&&minP()?`<p>Minule: ${dose(minP())}</p>`:''}${ml?`<p>Minule: ${resT(i,ml)}</p>`:''}${rs||i.du?'':`<p>${esc(i.d)}</p>`}<p>${nx?'Potom: <b>'+esc(nx.n)+'</b>':'Poslední cvik'}</p></div></div>
+  <div class="ctl"><button data-a="pv">Zpět</button>${c.m&&r.on?'<button class="go" data-a="nx">Série hotová</button>':`<button class="go" data-a="pp">${r.on?'Zastavit čas':'Pokračovat'}</button>`}<button data-a="nx">Další</button></div><div class="b2 b3"><button data-a="star" class="stb">★ Pochvala</button>${unit(i)?'<button data-a="rres">Výkon</button>':''}<button data-a="rch">Více</button></div></div>`;if(pz)FIG.show($('#fg'),pz)}
+function stop(){try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}clearInterval(ival);try{wl?.release()}catch(e){}wl=null;$('#r').innerHTML=''}
+function fin(){bank();const r=S.run;S.fin={d:today(),min:Math.max(1,Math.round(r.act/60)),rpe:6,pain:[],note:r.note||'',foc:r.foc,plan:r.plan,res:r.res,st:stav(),stars:r.stars||0,next:''};S.run=null;stop();close();save();beep(1200,1);tab='de';R(1);shF()}
+const PAIN=['rameno','loket','zápěstí','záda','kyčel','koleno','kotník','pata'];
+function shF(){const f=S.fin;const rk=Object.keys(f.res||{}).filter(id=>rekord(id,f.res[id]));open(`<h3>${f.stars?'Skvělá práce!':'Jak to šlo?'}</h3>${f.stars?`<p>${stars(f.stars)} ${hv(f.stars)}</p>`:''}${rk.length?`<p><b>Osobní rekord:</b> ${rk.map(id=>esc(f.plan.find(x=>x.id==id)?.n||id)).join(', ')}</p>`:''}<div class="row" style="flex-wrap:nowrap"><div style="flex:1"><label for="fd">Datum</label><input id="fd" type="date" value="${f.d}"></div><div style="flex:1"><label for="fm">Minut</label><input id="fm" inputmode="numeric" value="${f.min}"></div></div>
+  <label>Jak náročné to pro ni bylo? Nech ji vybrat.</label><div class="rpe">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-a="rpe" data-v="${n}" class="${n==f.rpe?'on':''}">${n}</button>`).join('')}</div><p class="mut">1 = úplná pohoda, 10 = naprosté maximum</p>
+  <label>Bolí ji něco?</label>${chips('pain',Object.fromEntries(PAIN.map(p=>[p,p])),f.pain)}${f.pain.length?'<p class="note">Bolest kloubu, která trvá i druhý den nebo se vrací, patří k lékaři nebo fyzioterapeutovi. V růstu se nepřechází.</p>':''}
+  <label for="fn">Co se jí povedlo a co říkala</label><textarea id="fn" rows="2">${esc(f.note)}</textarea><label for="fq">Příště zapracujeme na</label><textarea id="fq" rows="2">${esc(f.next)}</textarea><label for="fk">Co ve škole</label><textarea id="fk" rows="2" placeholder="Písemka, spolužáci, co ji těší...">${esc(f.skola)}</textarea><div class="row" style="margin-top:16px"><button class="go" data-a="fs" style="flex:1">Uložit do deníku</button><button data-a="fx">Zahodit</button></div>`)}
+function shSet(){open(`<div class="row sp"><h3>Nastavení</h3>${xb}</div><label for="nm">Jméno nebo přezdívka</label><input id="nm" value="${esc(S.name)}" placeholder="Nemusíš vyplňovat"><label for="tm">Trenér (kvůli soubojům)</label><input id="tm" value="${esc(S.tr)}"><label>Co máte k dispozici</label>${chips('eq',EQ,S.eq)}<label>Záloha</label><p class="mut">Data jsou jen v tomhle zařízení. Zálohu si ulož i jinam, třeba na Disk nebo do počítače.</p>${S.zal?`<p>Poslední záloha: ${cz(S.zal)}</p>`:''}<div class="row">${SAM?'<button data-a="bf">Stáhnout zálohu</button>':'<button data-a="bk">Zkopírovat zálohu</button>'}<button data-a="rs">Obnovit ze zálohy</button></div><div id="bb"></div>`)}
+/* --- plán na volné dny --- */
+const plus=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return iso(x)},DNY=['Ne','Po','Út','St','Čt','Pá','So'],den=d=>DNY[new Date(d+'T12:00').getDay()]+' '+cz(d).replace(/ \d+$/,'');
+const volDays=()=>Array.from({length:S.vol.n},(_,i)=>plus(S.vol.from,i));
+const VZOR=['ryc','volno','sil','klus','volno','sil','volno'];
+function shVol(txt){
+  if(!S.vol||S.vol.from<today())S.vol={from:plus(today(),1),n:7,len:30,pop:0,d:S.vol?.d||{}};
+  volDays().forEach((d,i)=>S.vol.d[d]=S.vol.d[d]||(turD(d)?'tur':turD(plus(d,1))?'leh':turD(plus(d,-1))?'volno':VZOR[i%7]));save();const v=S.vol;
+  open(`<div class="row sp"><h3>Plán na volné dny</h3>${xb}</div><p>Cviky bez náčiní, které zvládne sama. U každého dne vyber, co má dělat.</p>
+  <label for="vf">Od kdy</label><input id="vf" type="date" value="${v.from}" min="${today()}"><label>Kolik dní</label>${chips('vn',{3:'3',5:'5',7:'7',10:'10',14:'14'},v.n)}<label>Délka jednoho tréninku</label>${chips('vl',{20:'20 min',30:'30 min',45:'45 min'},v.len)}<label>Vysvětlení cviků</label>${chips('vp',{0:'Bez popisu',1:'S popisem'},v.pop)}
+  <div style="margin-top:14px">${volDays().map(d=>`<div style="display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;margin:6px 0"><label for="v${d}" style="margin:0">${den(d)}</label><select id="v${d}" data-day="${d}">${Object.entries(DEN).map(([k,n])=>`<option value="${k}" ${v.d[d]==k?'selected':''}>${n}</option>`).join('')}</select></div>`).join('')}</div>
+  <p class="mut">Když zadáš turnaj, den předtím se nastaví lehké rozhýbání a den potom volno.</p>
+  <p><button class="go" data-a="vt" style="width:100%">Připravit zprávu</button></p>${txt?`<label for="vx">Zpráva, můžeš ji ještě upravit</label><textarea id="vx" rows="14">${esc(txt)}</textarea><div class="row" style="margin-top:10px">${navigator.share?'<button class="go" data-a="vs" style="flex:1">Poslat</button>':''}<button class="${navigator.share?'':'go'}" data-a="vc" style="flex:1">Zkopírovat zprávu</button></div>`:''}`);
+  if(txt)$('#vx').scrollIntoView({block:'center'})}
+function volText(){
+  const v=S.vol,used=new Map();let last=[];
+  const o=volDays().map(d=>{const t=v.d[d],h=den(d)+': '+DEN[t];
+    if(t=='volno')return h+', odpočívej.';if(t=='tur')return h+'. Pořádně se rozcvič a užij si to!';
+    if(t=='klus')return h+`, ${v.len} minut. Tak volně, abys mohla mluvit. Běhej za světla a dej doma vědět, kudy poběžíš.`;
+    const p=t=='leh'?gen(15,[0,0,0,0,0],'d',['skok'],last):gen(v.len,t=='ryc'?[24,8,0,10,10]:[0,6,26,16,0],'d',S.skip,last);last=p;p.forEach(i=>used.set(i.id,i));
+    return h+`, asi ${min(total(p))} minut\n`+p.map((i,k)=>`${k+1}. ${i.n}: ${new DOMParser().parseFromString(dose(i),'text/html').body.textContent}${TAB[i.id]?' ('+TAB[i.id].join(', ')+')':''}`).join('\n')});
+  return `Ahoj${S.name?' '+S.name:''}, tady je plán na volné dny.${S.log[0]?.stars?` Minule sis zasloužila ${hv(S.log[0].stars).replace('hvězdička','hvězdičku')}, paráda!`:''}\n\n${o.join('\n\n')}\n\n${v.pop&&used.size?'Jak na to:\n'+[...used.values()].map(i=>`${i.n}: ${i.d}`).join('\n')+'\n\n':''}Kdyby něco bolelo, cvik vynech a napiš mi.`}
+function pch(f){const R=S.run?.on!==undefined&&$('.run'),x=R?S.run.plan[cur().k]:S.plan[sheet];Object.assign(x,f(x));S.pyr=x.l.map(parseFloat);S.pyrV=x.v;save();if(R){reb();shRun()}else{const y=$('.sh').scrollTop;shIt(sheet);$('.sh').scrollTop=y;R0()}}
+const num1=v=>{v=parseFloat(String(v).replace(',','.'));return isFinite(v)&&v>0?v:null};
+const near=(p,k,d)=>Math.max(0,Math.min(p.length-1,k+d));
+const A={
+tab:v=>{tab=v;R(1)},stv:v=>{const o=S.st;S.st={d:today(),v};re(()=>{});const u=undo;undo=()=>{u();S.st=o}},lehce:()=>{S.st={d:today(),v:'una'};re(()=>S.len=Math.min(S.len,60))},
+turn:shTur,tr:v=>shTR(v),tp:v=>{const t=S.tur.find(x=>x.id==sheet);t.p=t.p==v?'':v;save();shTR(sheet)},addtur:()=>{const a=$('#ta').value,b=$('#tb').value||a;if(!a)return toast('Vyber datum turnaje.');if(b<a)return toast('Konec je dřív než začátek.');S.tur.push({id:'t'+Date.now(),a,b,n:$('#tj').value.trim()});if(S.vol)S.vol.d={};save();shTur();toast('Turnaj přidán.')},
+deltur:v=>{const k=S.tur.findIndex(x=>x.id==v),[o]=S.tur.splice(k,1);if(S.vol)S.vol.d={};save();shTur();toast('Turnaj smazán.',()=>S.tur.push(o))},
+tab2:()=>board(),bx:()=>stop(),bstart:()=>start(),
+pv2:v=>pch(x=>pyr(x.l.map(parseFloat),Math.max(5,Math.min(22,(x.v||15)+ +v)))),pm2:v=>pch(x=>pyr(x.l.map(q=>Math.max(20,parseFloat(q)+ +v)),x.v||15)),
+star:()=>{const R=S.run;R.stars=(R.stars||0)+1;save();[880,1175,1568].forEach((f,n)=>setTimeout(()=>beep(f,.35),n*120));RUN();const q=['Paráda!','Skvělá práce!','Výborně!','To je ono!','Super!','Jen tak dál!'];const e=document.createElement('div');e.className='sb';e.innerHTML=`<i>★</i><b>${q[Math.floor(Math.random()*q.length)]}</b>`;document.body.append(e);setTimeout(()=>e.remove(),1700)},
+'star-':()=>{S.run.stars=Math.max(0,(S.run.stars||0)-1);save();RUN();shRun()},
+dart:()=>{close();const R=S.run;if(R.on){bank();R.on=0;save();RUN()}},
+rres:shRes,rch:shRun,rw:(v,k)=>{const R=S.run;(R.ov=R.ov||{})[k]=+v;steps[k].w=+v;save();RUN()},
+'rs-':()=>{const i=S.run.plan[cur().k],c=cur();if(i.s<=Math.max(1,c.s||1))return toast('Tohle je už poslední kolo.');if(i.l)i.l.pop();else if(li(i))return toast('Tabatu nech celou, nebo ji přeskoč.');i.s--;reb();shRun()},
+'rs+':()=>{const i=S.run.plan[cur().k];if(i.l)i.l.push(i.l.at(-1));else if(li(i))return toast('Tabata má pevných osm kol.');if(i.s>=20)return;i.s++;reb();shRun()},
+rsk:()=>{const k=cur().k,n=steps.findIndex(x=>x.k>k);close();n<0?fin():goS(n-S.run.i)},
+rsw:()=>{const i=S.run.plan[cur().k],u=S.run.plan.map(x=>x.id);open(`<div class="row sp"><h3>Vyměnit: ${esc(i.n)}</h3>${xb}</div>${pick(pool(i.c).filter(x=>!u.includes(x.id)),'rsw2')}`)},
+rsw2:v=>{const R=S.run,k=cur().k;R.plan[k]=copy(all().find(x=>x.id==v));bank();R.i=steps.findIndex(x=>x.k==k);R.el=0;close();reb()},
+radd:v=>{const u=S.run.plan.map(x=>x.id),p=v=='souboj'?pool('vyt').filter(x=>x.du):pool(v);open(`<div class="row sp"><h3>Přidat hned potom</h3>${xb}</div>${pick(p.filter(x=>!u.includes(x.id)),'radd2')}`)},
+radd2:v=>{S.run.plan.splice(cur().k+1,0,copy(all().find(x=>x.id==v)));close();reb();toast('Přidáno, přijde hned potom.')},
+rt:v=>{const o=JSON.stringify(S.run.plan);trim(+v);close();toast(`Zbytek upraven na ${v} min.`,()=>{if(S.run){S.run.plan=JSON.parse(o);reb()}})},
+set:shSet,vol:()=>shVol(),vn:v=>{S.vol.n=+v;shVol()},vl:v=>{S.vol.len=+v;shVol()},vp:v=>{S.vol.pop=+v;shVol()},vt:()=>shVol(volText()),
+vc:()=>{const t=$('#vx');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('Zkopírováno. Vlož to do WhatsAppu nebo zprávy.'),()=>toast('Označ text a zkopíruj ho.'))},
+vs:()=>navigator.share({text:$('#vx').value}).catch(e=>{if(e.name!='AbortError')A.vc()}),
+x:()=>{close();R()},undo:()=>{undo&&undo();undo=null;$('#z').innerHTML='';save();R()},
+foc:v=>re(()=>S.foc=v),place:v=>re(()=>{S.place=v;S.len=LEN0[v]}),len:v=>re(()=>S.len=+v),skip:v=>re(()=>S.skip=tog(S.skip,v)),mk:()=>re(()=>{}),
+start:()=>start(),it:v=>shIt(+v),
+stp:(v,k)=>{const i=S.plan[sheet];if(v=='s')i.s=Math.max(1,Math.min(20,i.s+ +k));if(v=='w'){const q=i.w>=120?30:5;i.w=Math.max(5,Math.min(3600,i.w+q*k))}if(v=='r')i.r=Math.max(0,Math.min(300,i.r+5*k));save();shIt(sheet);R()},
+swap:()=>{const i=S.plan[sheet],u=S.plan.map(x=>x.id),k=sheet;open(`<div class="row sp"><h3>Vyměnit: ${esc(i.n)}</h3>${xb}</div>${pick(pool(i.c).filter(x=>!u.includes(x.id)),'sw2')}`);sheet=k},
+sw2:v=>{const o=S.plan[sheet],k=sheet;S.plan[k]=copy(all().find(x=>x.id==v));save();close();R();toast('Vyměněno.',()=>S.plan[k]=o)},
+mv:v=>{const p=S.plan,n=near(p,sheet,+v);if(n==sheet)return;[p[sheet],p[n]]=[p[n],p[sheet]];save();R();shIt(n);toast('Posunuto na '+(n+1)+'. místo.')},
+deli:()=>{const k=sheet,[o]=S.plan.splice(k,1);save();close();R();toast('Odebráno.',()=>S.plan.splice(k,0,o))},
+add:(v,k)=>{const u=S.plan.map(x=>x.id);open(`<div class="row sp"><h3>Přidat: ${CAT[v]}</h3>${xb}</div>${pick(pool(v).filter(x=>!u.includes(x.id)),'ad2')}`);sheet=+k},
+ad2:v=>{S.plan.splice(sheet+1,0,copy(all().find(x=>x.id==v)));save();close();R();toast('Přidáno.')},
+pp:()=>{const r=S.run;if(r.on){bank();r.on=0}else{r.on=1;r.at=Date.now();lock()}save();RUN()},nx:()=>goS(1),pv:()=>goS(-1),snd2:()=>{S.snd=S.snd?0:1;save();shRun()},pp2:()=>{A.pp();close()},
+rx:()=>{bank();S.run.on=0;save();RUN();open('<h3>Ukončit trénink?</h3><div class="row" style="margin-top:14px"><button class="go" data-a="rf">Ukončit a zapsat</button><button data-a="rl">Nechat na později</button><button data-a="rd">Zahodit</button><button data-a="xx">Zpět k tréninku</button></div>')},
+xx:()=>{close();A.pp()},rf:()=>fin(),rl:()=>{close();stop();R(1)},rd:()=>{const o=S.run;S.run=null;save();close();stop();R(1);toast('Trénink zahozen.',()=>S.run=o)},
+rpe:v=>{S.fin.rpe=+v;save();shF()},pain:v=>{S.fin.pain=tog(S.fin.pain,v);save();shF()},
+fs:()=>{const f=S.fin,m=num1(f.min);if(!m||!f.d)return toast('Doplň datum a počet minut.');f.min=Math.round(m);f.plan=(f.plan||[]).map(({d,...x})=>x);S.log.unshift(f);S.log.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}S.fin=null;save();close();tab='de';R(1);toast('Uloženo do deníku.')},
+fx:()=>{const f=S.fin;S.fin=null;save();close();toast('Zápis zahozen.',()=>{S.log.unshift(f);S.log.sort((a,b)=>a.d<b.d?1:-1)})},
+man:()=>{S.fin={d:today(),min:120,rpe:6,pain:[],note:'',foc:S.foc,plan:[]};if(S.place!='f')S.fin.foc=S.place;save();shF()},
+again:v=>{const l=S.log[+v];S.plan=l.plan.map(x=>({...x,d:x.br?'Napít se, vydýchat, připravit další část.':all().find(q=>q.id==x.id)?.d||''}));if(PL[l.foc])S.place=l.foc;else{S.place='f';S.foc=l.foc}if(!LEN[S.place].includes(S.len))S.len=LEN0[S.place];save();tab='tr';R(1);toast('Trénink z '+cz(l.d)+' je připravený.')},
+dell:v=>{const[o]=S.log.splice(+v,1);save();R();toast('Zápis smazán.',()=>S.log.splice(+v,0,o))},
+res:v=>{const t=tests().find(x=>x.id==v);open(`<div class="row sp"><h3>${esc(t.n)}</h3>${xb}</div><p>${esc(t.d)}</p><label for="rv">Výsledek (${esc(t.u)})</label><input id="rv" inputmode="decimal" autocomplete="off"><label for="rd">Datum</label><input id="rd" type="date" value="${today()}"><p><button class="go" data-a="rsv" data-v="${v}" style="width:100%">Uložit</button></p>`);$('#rv').focus()},
+rsv:v=>{const n=num1($('#rv').value),d=$('#rd').value;if(!n||!d)return toast('Zadej výsledek jako číslo a datum.');(S.res[v]=S.res[v]||[]).push({d,v:n});save();close();R();toast('Výsledek uložen.')},
+hist:v=>{const t=tests().find(x=>x.id==v);open(`<div class="row sp"><h3>${esc(t.n)}</h3>${xb}</div>${S.res[v].map((x,k)=>[x,k]).sort((a,b)=>a[0].d<b[0].d?1:-1).map(([x,k])=>`<div class="it"><span><b>${num(x.v)} ${esc(t.u)}</b><span>${cz(x.d)}</span></span><button class="txt" data-a="delr" data-v="${v}" data-k="${k}">Smazat</button></div>`).join('')}`)},
+delr:(v,k)=>{const[o]=S.res[v].splice(+k,1);save();close();R();toast('Výsledek smazán.',()=>S.res[v].push(o))},
+newt:()=>open(`<div class="row sp"><h3>Vlastní test</h3>${xb}</div><label for="tn">Název</label><input id="tn"><label for="tu">Jednotka</label><input id="tu" placeholder="s, cm, počet"><label for="tl">Co je lepší</label><select id="tl"><option value="">Vyšší číslo</option><option value="1">Nižší číslo</option></select><p><button class="go" data-a="newt2" style="width:100%">Přidat test</button></p>`),
+newt2:()=>{const n=$('#tn').value.trim();if(!n)return toast('Napiš název testu.');S.ownT.push({id:'x'+Date.now(),n,u:$('#tu').value.trim(),lo:$('#tl').value?1:0,d:''});save();close();R();toast('Test přidán.')},
+cf:v=>{cf=v;R()},hid:v=>{S.hid=tog(S.hid,v);save();R()},
+delc:v=>{const k=S.own.findIndex(x=>x.id==v),[o]=S.own.splice(k,1);save();R();toast('Cvik smazán.',()=>S.own.splice(k,0,o))},
+newc:()=>open(`<div class="row sp"><h3>Vlastní cvik</h3>${xb}</div><label for="cn">Název</label><input id="cn"><label for="cc">Část tréninku</label><select id="cc">${ORD.map(c=>`<option value="${c}" ${c==cf?'selected':''}>${CAT[c]}</option>`).join('')}</select><label for="cr">Počet opakování (prázdné = cvičí se na čas)</label><input id="cr" placeholder="např. 8× na nohu"><label for="cw">Jak dlouho trvá jedna série (s)</label><input id="cw" inputmode="numeric" value="30"><label for="cp">Pauza (s)</label><input id="cp" inputmode="numeric" value="45"><label for="cs">Série</label><input id="cs" inputmode="numeric" value="3"><label for="cd">Na co dát pozor</label><textarea id="cd" rows="2"></textarea><p><button class="go" data-a="newc2" style="width:100%">Přidat cvik</button></p>`),
+newc2:()=>{const n=$('#cn').value.trim(),w=num1($('#cw').value),s=num1($('#cs').value),r=parseInt($('#cp').value)||0;if(!n||!w||!s)return toast('Doplň název, délku a počet sérií.');cf=$('#cc').value;S.own.push({own:1,id:'o'+Date.now(),n,c:cf,p:'fk',e:[],reps:$('#cr').value.trim(),w:Math.round(w),r:Math.max(0,r),s:Math.min(20,Math.max(1,Math.round(s))),g:[],d:$('#cd').value.trim()});save();close();R();toast('Cvik přidán.')},
+eq:v=>{S.eq=tog(S.eq,v);save();const y=$('.sh').scrollTop;shSet();$('.sh').scrollTop=y;toast('Projeví se v příštím návrhu.')},
+bf:()=>{S.zal=today();save();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='tenis-kondice-zaloha-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);if($('.sh'))close();R();toast('Záloha se stahuje.')},
+bk:()=>{S.zal=today();save();const t=JSON.stringify(S);$('#bb').innerHTML='<label for="bt">Text zálohy</label><textarea id="bt" rows="4" readonly></textarea>';$('#bt').value=t;$('#bt').select();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Záloha zkopírována.'),()=>toast('Označ text v rámečku a zkopíruj ho.'))},
+rs:()=>{$('#bb').innerHTML=`${SAM?'<label for="bfi">Vyber soubor zálohy</label><input type="file" id="bfi" accept=".json,application/json">':''}<label for="bt">Nebo sem vlož text zálohy</label><textarea id="bt" rows="4"></textarea><p><button data-a="rs2">Nahradit data zálohou</button></p>`},
+rs2:()=>{let n;try{n=JSON.parse($('#bt').value);if(!Array.isArray(n.log)||!n.res||!Array.isArray(n.eq))throw 0}catch(e){return toast('Tohle není platná záloha.')}const o=S;S={...DEF,...n,run:null,fin:null};mig();save();close();R(1);toast('Data obnovena.',()=>S=o)}};
+const tog=(a,v)=>a.includes(v)?a.filter(x=>x!=v):a.concat(v);
+function re(f){const o={plan:S.plan,foc:S.foc,place:S.place,len:S.len,skip:S.skip};f();make();R();toast('Nový návrh je hotový.',()=>Object.assign(S,o))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b.dataset.k)});
+document.addEventListener('input',e=>{const i=e.target.id,v=e.target.value;if(i=='nm')S.name=v;else if(i=='xr'||i=='xo'||i=='xn')S.tur.find(x=>x.id==sheet)[{xr:'r',xo:'ok',xn:'next'}[i]]=v;else if(i=='tm')S.tr=v||'Trenér';else if(i=='rn')S.run.note=v;else if(e.target.dataset.res){const R=S.run,x=R.plan[cur().k],o=((R.res=R.res||{})[x.id]=R.res[x.id]||{u:unit(x),s:[],...(x.du?{c:[],tr:S.tr}:{})});o[e.target.dataset.res][+e.target.dataset.n]=num1(v)}else if(i=='pl'){const m=v.split(/[^\d]+/).map(Number).filter(x=>x>=20&&x<=5000);if(!m.length)return;const x=S.plan[sheet];Object.assign(x,pyr(m,x.v||S.pyrV));S.pyr=m}else if(i=='rp')S.plan[sheet].reps=v;else if(S.fin&&i=='fd')S.fin.d=v;else if(S.fin&&i=='fm')S.fin.min=v;else if(S.fin&&i=='fn')S.fin.note=v;else if(S.fin&&i=='fq')S.fin.next=v;else if(S.fin&&i=='fk')S.fin.skola=v;else return;save()});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset.day;if(t.id=='bfi'&&t.files[0]){t.files[0].text().then(x=>$('#bt').value=x);return}if(t.id=='vf'&&t.value){S.vol.from=t.value<today()?today():t.value;shVol()}
+  else if(d){const m=S.vol.d;m[d]=t.value;if(t.value=='tur'){const a=plus(d,-1),b=plus(d,1);if(m[a]!='tur')m[a]='leh';if(m[b]!='tur')m[b]='volno'}const y=$('.sh').scrollTop;shVol();$('.sh').scrollTop=y}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.run){bank();save()}}else if(S.run?.on){lock();tick()}});
+document.addEventListener('toggle',e=>{const o=e.target.dataset?.o;if(o)e.target.open?opn.add(o):opn.delete(o)},true);
+addEventListener('resize',()=>{if(tab=='te')draw()});
+if(S.run)S.run.on=0;
+R();if(S.fin)shF();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.__t={start,trim,left:()=>steps.slice(S.run.i).reduce((a,x)=>a+x.w,0)/60,steps:()=>steps,POZ,S:()=>S,make,total,volText};
+}
+</script></body></html>

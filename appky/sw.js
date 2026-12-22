@@ -1,6 +1,6 @@
 // Service worker rozcestníku – jde otevřít i bez internetu.
 // Nejdřív zkusí internet (vždy nejnovější verze), bez internetu vezme uloženou kopii.
-const CACHE = 'appky-v1.3';
+const CACHE = 'appky-v1.4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './ikona-192.png', './ikona-512.png', './favicon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

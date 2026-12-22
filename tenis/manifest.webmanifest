@@ -1,0 +1,31 @@
+{
+  "id": "tenis-kondice",
+  "name": "Tenis kondice",
+  "short_name": "Tenis",
+  "description": "Kondiční trénink tenistky: plán, časovač, výkony a deník",
+  "lang": "cs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#b9472a",
+  "theme_color": "#b9472a",
+  "icons": [
+    {
+      "src": "ikona-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "ikona-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "ikona-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
