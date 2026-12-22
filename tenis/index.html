@@ -36,6 +36,8 @@ header small{font:500 14px Barlow,sans-serif;margin-left:6px}
 .eqr{display:grid;grid-template-columns:84px minmax(0,1fr) 40px;gap:4px 10px;align-items:center}.eqr label{margin:0}.eqr b{text-align:right}input[type=range]{padding:0;border:0;accent-color:var(--clay);background:none}
 header h1{white-space:nowrap}@media(max-width:430px){header h1{font-size:23px}header .row{gap:6px}header button{padding:8px 10px}}
 .hp ol{margin:0 0 8px;padding-left:22px}.hp li{margin:6px 0}
+.ic,header .ik{display:inline-flex;align-items:center;justify-content:center}.ic{width:44px;padding:0!important;flex:none}header .ik{display:none}#ub{border-color:transparent}#ub.on{background:var(--ball);color:#1d2205}#ub.toci svg{animation:toc 1s linear infinite}@keyframes toc{to{transform:rotate(360deg)}}
+@media(max-width:600px){header .ik{display:inline-flex}header .tx{display:none}header .row>button:not(.ic){width:44px;padding:0}}
 #sy{display:block;font-size:14px;min-height:20px;line-height:20px}
 #rb.on,.rb2.on{background:var(--ball)!important;color:#1d2205!important;border-color:var(--ball)!important}
 header button{background:none;border-color:#ffffff88;color:#fff}
@@ -43,7 +45,7 @@ nav{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid va
 nav button{flex:1;max-width:215px;border:0;border-radius:0;border-top:4px solid transparent;min-height:60px;background:none;padding:6px 2px}
 nav button.on{background:none;color:var(--link);border-color:var(--clay)}
 </style>
-<header><div class="w"><div><h1>Tenis kondice<small>v2.2</small></h1><span id="sy" role="status"></span></div><div class="row" style="flex-wrap:nowrap"><button data-a="rad" id="rb">Rádio</button><button data-a="set">Nastavení</button></div></div></header>
+<header><div class="w"><div><div class="row" style="flex-wrap:nowrap;gap:6px"><h1>Tenis kondice<small>v2.3</small></h1><button data-a="upd" id="ub" class="ic" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></div><span id="sy" role="status"></span></div><div class="row" style="flex-wrap:nowrap"><button data-a="cela" id="fb" class="ic" title="Celá obrazovka (klávesa F)" aria-label="Celá obrazovka"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button data-a="rad" id="rb" aria-label="Rádio"><span class="ik"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M19 15a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/></svg></span><span class="tx">Rádio</span></button><button data-a="set" aria-label="Nastavení"><span class="ik"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6"/></svg></span><span class="tx">Nastavení</span></button></div></div></header>
 <style>
 .court{background:var(--clay);color:#fff;position:relative;overflow:hidden}
 .court>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.16}
@@ -1117,7 +1119,10 @@ function trim(T){
 /* --- monitor --- */
 function board(){const g=[];S.plan.forEach(i=>{const x=g.at(-1);x&&x.c==i.c?x.a.push(i):g.push({c:i.c,a:[i]})});
   $('#r').innerHTML=`<div class="bd"><div class="row sp"><h2>${esc(S.name||'Dnešní trénink')}, ${min(total(S.plan))} minut</h2><span class="row"><button class="go" data-a="bstart">Spustit</button><button data-a="bx">Zavřít</button></span></div><div class="bc">${g.filter(x=>x.c!='br').map(x=>`<section><h3>${CAT[x.c]}, ${min(x.a.reduce((a,b)=>a+cost(b),0))} min</h3>${x.a.map(i=>`<p><b>${esc(i.n)}</b><br>${dose(i)}</p>`).join('')}</section>`).join('')}</div></div>`;full()}
-const full=()=>{try{const q=document.documentElement.requestFullscreen?.({navigationUI:'hide'});q?.catch?.(()=>{})}catch(e){}};
+/* celá obrazovka: tlačítko a klávesa F; volba se pamatuje a po otevření appky se vrátí prvním ťuknutím */
+let fsA=0;const FK='tenis-kondice-cela',fsOn=()=>!!document.fullscreenElement;
+function cela(){if(fsOn()){fsA=0;document.exitFullscreen().catch(()=>{});try{localStorage.removeItem(FK)}catch(e){}}else{full();fsA=0;try{localStorage.setItem(FK,'1')}catch(e){}}}
+const full=()=>{if(fsOn())return;fsA=1;try{const q=document.documentElement.requestFullscreen?.({navigationUI:'hide'});q?.catch?.(()=>{})}catch(e){}};
 const tests=()=>TST.map(x=>S.uprT[x.id]?{...x,...S.uprT[x.id]}:x).concat(S.ownT.map(x=>({...x,u:x.j||'',own:1})));
 const CH={},tsel={};
 /* karta s hodnotou a grafem; u měření za čas se porovnává vždy jen stejný čas */
@@ -1186,7 +1191,7 @@ function RUN(){
   $('#r').innerHTML=`<div class="run ${c.t=='work'?'work':''}"><div class="row sp" style="flex-wrap:nowrap"><button data-a="rx">Ukončit</button><span>zbývá asi ${Math.max(1,min(left))} min</span><button data-a="rad" class="rb2 ${RD.on?'on':''}">Rádio</button></div><div class="sl">${stars(r.stars)}</div><div class="pg"><i style="width:${r.i/steps.length*100}%"></i></div>
   <div class="mid ${pz?'has':''}">${pz?'<canvas class="fg" id="fg" aria-hidden="true"></canvas>':''}<div><div class="ph">${esc(ph)}</div><h2>${esc(tn?(c.t=='rest'?'Další: ':'')+tn+(i.v?', '+num(i.v)+' km/h':''):i.n)}</h2><div class="ph">${tn?esc(i.n)+(i.l?'':', '):''}${i.br||i.du?'':i.l?'':dose({...i,s:1})}</div><div class="t" id="t">${mmss(c.m?Math.floor(el()):c.w-el())}</div>${i.du&&skore(rs)?`<div class="sc">${skore(rs)}</div>`:''}${wx>=0?`<div class="b2">${[30,45,60,90].map(w=>`<button data-a="rw" data-v="${w}" data-k="${wx}" ${steps[wx].w==w?'style="background:#fff;color:#17463a"':''}>${w<60?w+' s':num(w/60)+' min'}</button>`).join('')}</div>`:''}${rs?`<p><b>Dnes: ${resT(i,rs)}</b></p>`:''}${rekord(i.id,rs)?'<div class="sc">Osobní rekord!</div>':''}${i.l&&minP()?`<p>Minule: ${dose(minP())}</p>`:''}${ml?`<p>Minule: ${resT(i,ml)}</p>`:''}${rs||i.du?'':`<p>${esc(i.d)}</p>`}<p>${nx?'Potom: <b>'+esc(nx.n)+'</b>':'Poslední cvik'}</p></div></div>
   <div class="ctl"><button data-a="pv">Zpět</button>${c.m&&r.on?'<button class="go" data-a="nx">Série hotová</button>':`<button class="go" data-a="pp">${r.on?'Zastavit čas':'Pokračovat'}</button>`}<button data-a="nx">Další</button></div><div class="b2 b3"><button data-a="star" class="stb">★ Pochvala</button>${unit(i)?'<button data-a="rres">Výkon</button>':''}<button data-a="rch">Více</button></div></div>`;if(pz)FIG.show($('#fg'),pz)}
-function stop(){try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}clearInterval(ival);try{wl?.release()}catch(e){}wl=null;$('#r').innerHTML=''}
+function stop(){if(fsA&&fsOn()){fsA=0;try{document.exitFullscreen().catch(()=>{})}catch(e){}}clearInterval(ival);try{wl?.release()}catch(e){}wl=null;$('#r').innerHTML=''}
 function fin(){bank();const r=S.run;S.fin={d:today(),min:Math.max(1,Math.round(r.act/60)),rpe:6,pain:[],note:r.note||'',foc:r.foc,plan:r.plan,res:r.res,st:stav(),stars:r.stars||0,next:''};S.run=null;stop();close();save();beep(1200,1);tab='de';R(1);shF()}
 const PAIN=['rameno','loket','zápěstí','záda','kyčel','koleno','kotník','pata'];
 function shF(){const f=S.fin;const rk=Object.keys(f.res||{}).filter(id=>rekord(id,f.res[id],f.plan));open(`<h3>${f.stars?'Skvělá práce!':'Jak to šlo?'}</h3>${f.stars?`<p>${stars(f.stars)} ${hv(f.stars)}</p>`:''}${rk.length?`<p><b>Osobní rekord:</b> ${rk.map(id=>esc(f.plan.find(x=>x.id==id)?.n||id)).join(', ')}</p>`:''}<div class="row" style="flex-wrap:nowrap"><div style="flex:1"><label for="fd">Datum</label><input id="fd" type="date" value="${f.d}"></div><div style="flex:1"><label for="fm">Minut</label><input id="fm" inputmode="numeric" value="${f.min}"></div></div>
@@ -1207,11 +1212,11 @@ const HELP=[
 ['Plán na volné dny a WhatsApp',['<b>Další možnosti → Poslat plán na volné dny</b>.','Vyber dny a co má kdy dělat.','<b>Připravit zprávu → Poslat na WhatsApp</b> a vyber komu.'],'Text můžeš před odesláním upravit.'],
 ['Úprava a mazání cviků',['Záložka <b>Cviky</b>, vyber část a u cviku dej <b>Upravit</b>.','Přepiš, co chceš, a dej <b>Uložit</b>. Je tam i <b>Smazat cvik</b>.','Smazané cviky jsou úplně dole a jdou obnovit.'],'<b>Zapnuto / Vypnuto</b> určuje, jestli se cvik dostane do návrhů.'],
 ['Rádio Evropa 2',['Nahoře ťukni na <b>Rádio</b> a pusť ho.','Hlasitost, basy, středy a výšky nastavíš tamtéž.'],'Hraje dál i při tréninku.'],
-['Plán na monitoru a televizi',['<b>Další možnosti → Ukázat plán na monitoru</b>.','Odtud jde trénink rovnou spustit.'],'Trénink spouštěj a zapisuj vždy na jednom zařízení.'],
+['Celá obrazovka, monitor a televize',['Nahoře ťukni na <b>čtyři rohy</b>, na počítači stačí klávesa <b>F</b>. Stejně to i vypneš.','<b>Další možnosti → Ukázat plán na monitoru</b>.','Odtud jde trénink rovnou spustit.'],'Trénink spouštěj a zapisuj vždy na jednom zařízení.'],
 ['Víc zařízení',['<b>Nastavení → Propojit zařízení</b>, vlož klíč a heslo. Stačí jednou.','Nahoře pak svítí <b>Uloženo</b> a zápisy se do minuty objeví všude.','Nechceš čekat? <b>Nastavení → Zařízení je propojené → Srovnat teď</b>.'],'Klíč a heslo nikomu nedávej. Kdo má obojí, vidí celý deník.'],
-['Aktualizace a zálohy',['Novou verzi appka sama ohlásí. Ručně: <b>Nastavení → Aktualizovat appku</b>.','Zálohu stáhneš v <b>Nastavení → Záloha</b>.'],'Když něco smažeš omylem, ťukni hned dole na <b>Vrátit</b>.']];
+['Aktualizace a zálohy',['Novou verzi appka sama ohlásí. Ručně: ťukni na <b>kulatou šipku vedle čísla verze</b>.','Zálohu stáhneš v <b>Nastavení → Záloha</b>.'],'Když něco smažeš omylem, ťukni hned dole na <b>Vrátit</b>.']];
 function shHelp(){open(`<div class="row sp"><h3>Nápověda</h3>${xb}</div><p class="mut">Ťukni na to, co tě zajímá.</p>${HELP.map(h=>`<details class="ps hp" name="hp"><summary><b>${h[0]}</b><span></span></summary><ol>${h[1].map(k=>`<li>${k}</li>`).join('')}</ol>${h[2]?`<p class="mut">${h[2]}</p>`:''}</details>`).join('')}<label for="hn">Moje poznámky</label><textarea id="hn" rows="4" placeholder="Co si chceš pamatovat">${esc(S.pozn)}</textarea>`)}
-function shSet(){open(`<div class="row sp"><h3>Nastavení</h3>${xb}</div>${SAM?`<p class="row sp"><span>Verze ${VER}</span><button data-a="upd">Aktualizovat appku</button></p>`:''}<label for="nm">Jméno nebo přezdívka</label><input id="nm" value="${esc(S.name)}" placeholder="Nemusíš vyplňovat"><label for="tm">Trenér (kvůli soubojům)</label><input id="tm" value="${esc(S.tr)}"><label>Co máte k dispozici</label>${chips('eq',EQ,S.eq)}${SYN?`<label>Mobil, tablet a počítače</label><button data-a="syns">${Y?'Zařízení je propojené':'Propojit zařízení'}</button>`:''}<label>Záloha</label><p class="mut">${Y?'Data se samy ukládají do tvého úložiště.':'Data jsou jen v tomhle zařízení.'} Zálohu si ulož i jinam, třeba na Disk nebo do počítače.</p>${S.zal?`<p>Poslední záloha: ${cz(S.zal)}</p>`:''}<div class="row">${SAM?'<button data-a="bf">Stáhnout zálohu</button>':'<button data-a="bk">Zkopírovat zálohu</button>'}<button data-a="rs">Obnovit ze zálohy</button></div><div id="bb"></div>`)}
+function shSet(){open(`<div class="row sp"><h3>Nastavení</h3>${xb}</div><label for="nm">Jméno nebo přezdívka</label><input id="nm" value="${esc(S.name)}" placeholder="Nemusíš vyplňovat"><label for="tm">Trenér (kvůli soubojům)</label><input id="tm" value="${esc(S.tr)}"><label>Co máte k dispozici</label>${chips('eq',EQ,S.eq)}${SYN?`<label>Mobil, tablet a počítače</label><button data-a="syns">${Y?'Zařízení je propojené':'Propojit zařízení'}</button>`:''}<label>Záloha</label><p class="mut">${Y?'Data se samy ukládají do tvého úložiště.':'Data jsou jen v tomhle zařízení.'} Zálohu si ulož i jinam, třeba na Disk nebo do počítače.</p>${S.zal?`<p>Poslední záloha: ${cz(S.zal)}</p>`:''}<div class="row">${SAM?'<button data-a="bf">Stáhnout zálohu</button>':'<button data-a="bk">Zkopírovat zálohu</button>'}<button data-a="rs">Obnovit ze zálohy</button></div><div id="bb"></div>`)}
 /* --- plán na volné dny --- */
 const plus=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return iso(x)},DNY=['Ne','Po','Út','St','Čt','Pá','So'],den=d=>DNY[new Date(d+'T12:00').getDay()]+' '+cz(d).replace(/ \d+$/,'');
 const volDays=()=>Array.from({length:S.vol.n},(_,i)=>plus(S.vol.from,i));
@@ -1237,8 +1242,8 @@ function pch(f){const R=S.run?.on!==undefined&&$('.run'),x=R?S.run.plan[cur().k]
 /* --- aktualizace --- */
 const VER=document.querySelector('h1 small').textContent.slice(1);let nova='';
 const cisl=v=>v.split('.').reduce((a,x,i)=>a+x/1000**i,0);
-async function zjisti(){if(!SAM||!location.protocol.startsWith('http')||document.hidden)return;try{const t=await(await fetch('sw.js',{cache:'no-store'})).text(),v=t.match(/tenis-v([\d.]+)/)?.[1];if(v&&cisl(v)>cisl(VER)&&nova!=v){nova=v;if(volno()&&!$('.run'))R()}return v}catch(e){return null}}
-async function aktual(){toast('Zjišťuji novou verzi…');const v=await zjisti();if(!v)return toast('Nejde se připojit. Zkontroluj internet.');if(cisl(v)<=cisl(VER))return toast('Máš nejnovější verzi '+VER+'.');
+async function zjisti(){if(!SAM||!location.protocol.startsWith('http')||document.hidden)return;try{const t=await(await fetch('sw.js',{cache:'no-store'})).text(),v=t.match(/tenis-v([\d.]+)/)?.[1];if(v&&cisl(v)>cisl(VER)&&nova!=v){nova=v;$('#ub').classList.add('on');if(volno()&&!$('.run'))R()}return v}catch(e){return null}}
+async function aktual(){$('#ub').classList.add('toci');const v=await zjisti();$('#ub').classList.remove('toci');if(!v)return toast('Nejde se připojit. Zkontroluj internet.');if(cisl(v)<=cisl(VER))return toast('Máš nejnovější verzi '+VER+'.');
   if(S.run){bank();save()}try{await fetch('./',{cache:'reload'});await(await navigator.serviceWorker?.getRegistration())?.update()}catch(e){}location.reload()}
 /* --- rádio Evropa 2 s ekvalizérem (stejné zapojení jako appka Rádio) --- */
 const RK='tenis-kondice-radio',RD={on:0,st:'',n:0,url:''};let RP={h:70,b:0,s:0,v:0,no:[]};try{RP={...RP,...JSON.parse(localStorage.getItem(RK)||'{}')}}catch(e){}
@@ -1351,7 +1356,7 @@ rsw2:v=>{const R=S.run,k=cur().k;R.plan[k]=copy(all().find(x=>x.id==v));bank();R
 radd:v=>{const u=S.run.plan.map(x=>x.id),p=v=='souboj'?pool('vyt').filter(x=>x.du):pool(v);open(`<div class="row sp"><h3>Přidat hned potom</h3>${xb}</div>${pick(p.filter(x=>!u.includes(x.id)),'radd2')}`)},
 radd2:v=>{S.run.plan.splice(cur().k+1,0,copy(all().find(x=>x.id==v)));close();reb();toast('Přidáno, přijde hned potom.')},
 rt:v=>{const o=JSON.stringify(S.run.plan);trim(+v);close();toast(`Zbytek upraven na ${v} min.`,()=>{if(S.run){S.run.plan=JSON.parse(o);reb()}})},
-upd:()=>aktual(),help:shHelp,rad:()=>shRad(),rpl:()=>RD.on?rStop():rGo(),rp:v=>{[RP.b,RP.s,RP.v]=v.split(',').map(Number);saveR();$('#req').innerHTML=rEq();rZm()},
+upd:()=>aktual(),cela:()=>cela(),help:shHelp,rad:()=>shRad(),rpl:()=>RD.on?rStop():rGo(),rp:v=>{[RP.b,RP.s,RP.v]=v.split(',').map(Number);saveR();$('#req').innerHTML=rEq();rZm()},
 syns:()=>shSyn(),ycb:async()=>{let t='';try{t=(await navigator.clipboard.readText()).trim()}catch(e){$('#y2').focus();return $('#y5').textContent='Prohlížeč vložení nepovolil. Podrž prst v políčku a dej Vložit.'}
   if(!/^(github_pat_|ghp_)\w+$/.test(t))return $('#y5').textContent='Klíč není zkopírovaný. Vrať se na GitHub a zkopíruj ho ikonkou vedle klíče.';$('#y2').value=t;$('#y5').textContent='Klíč je vložený. Teď napiš heslo.';$('#y3').focus()},syn1:()=>{close();sync()},synx:()=>{const o=Y;Y=null;saveY();syM('');shSyn();toast('Odpojeno, zápisy tu zůstaly.',()=>{Y=o;saveY();close()})},
 syn:async()=>{const v=['y1','y2','y3'].map(i=>$('#'+i).value.trim()),m=t=>$('#y4')&&($('#y4').innerHTML='<b>'+t+'</b>');
@@ -1422,6 +1427,10 @@ if(S.run)S.run.on=0;
 if(Y&&SYN)setTimeout(sync,300);
 setInterval(()=>{if(!document.hidden)sync()},60000);
 addEventListener('online',()=>sync());
+if(!SAM||!document.documentElement.requestFullscreen)$('#fb').style.display='none';
+document.addEventListener('fullscreenchange',()=>{$('#fb').title=fsOn()?'Ukončit celou obrazovku (F)':'Celá obrazovka (klávesa F)'});
+addEventListener('keydown',e=>{if(e.key.toLowerCase()=='f'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))cela()});
+try{if(SAM&&localStorage.getItem(FK))document.addEventListener('click',e=>{if(!e.target.closest?.('[data-a=cela],[data-a=upd]')){full();fsA=0}},{once:true})}catch(e){}
 setTimeout(zjisti,2500);setInterval(zjisti,18e5);
 addEventListener('storage',e=>{if(e.key==KEY&&e.newValue&&!S.run&&volno()){S={...nd(),...JSON.parse(e.newValue)};basel();R()}if(e.key==SKEY)Y=JSON.parse(e.newValue||'null')});
 R();if(S.fin)shF();
