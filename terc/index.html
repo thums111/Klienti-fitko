@@ -190,10 +190,28 @@
   #napovedaBox { margin-top:auto; display:flex; flex-direction:column; align-items:flex-end; gap:.4em; }
   #napoveda { font-size:.7em; color:var(--muted); line-height:1.6; background:var(--panel); border-radius:10px; padding:.6em .8em; align-self:stretch; }
   #bNapoveda { font-size:.8em; padding:.35em .8em; }
-  #primBox, #sadaBox { font-size:.85em; color:var(--muted); display:flex; align-items:center; gap:.35em; }
-  #primBox[hidden], #sadaBox[hidden] { display:none; }
-  #primBox button, #sadaBox button { min-width:2.4em; padding:.35em .5em; font-weight:bold; }
-  #primBox button.vybrano, #sadaBox button.vybrano { background:var(--acc); color:#1a1300; }
+  .primBox, .sadaBox { font-size:.85em; color:var(--muted); display:flex; align-items:center; gap:.35em; }
+  .primBox[hidden], .sadaBox[hidden] { display:none; }
+  .primBox button, .sadaBox button { min-width:2.4em; padding:.35em .5em; font-weight:bold; }
+  .primBox button.vybrano, .sadaBox button.vybrano { background:var(--acc); color:#1a1300; }
+  /* 🏋️ počítadlo sérií cvičení */
+  .serie { display:flex; gap:.4em; align-items:stretch; }
+  #levy > .serie { margin-top:auto; position:sticky; bottom:0; background:var(--bg); padding-top:.3em; }
+  .serie .plus { flex:1; display:flex; align-items:center; justify-content:space-between; gap:.5em; background:#24507a; padding:.35em .8em; font-weight:bold; }
+  .serie .plus b { font-size:2.6em; line-height:1; font-variant-numeric:tabular-nums; }
+  .serie .plus.blik { background:var(--ok); }
+  .serie .vedle { display:flex; flex-direction:column; gap:.3em; }
+  .serie .vedle button { flex:1; min-width:2.8em; padding:.3em .5em; font-weight:bold; }
+  .karta .serie { margin:0 0 1em; }
+  /* otázka před hrou: sada šipek + primární číslo */
+  #predHrou { position:fixed; inset:0; background:rgba(5,8,10,.85); display:none; align-items:center; justify-content:center; z-index:25; padding:1em; }
+  #predHrou.vidit { display:flex; }
+  #predHrou .primBox, #predHrou .sadaBox { flex-direction:column; font-size:1.1em; color:var(--text); margin-bottom:1em; }
+  #predHrou .rada3 { display:flex; gap:.5em; width:100%; }
+  #predHrou .rada3 button { flex:1; font-size:1.6em; padding:.5em; }
+  #predHrou .primBox[hidden] { display:none; }
+  #bHrat { width:100%; padding:.9em; font-size:1.3em; }
+  #vysledek .primBox:not([hidden]), #vysledek .sadaBox:not([hidden]) { display:inline-flex; margin:0 .5em .8em; }
   .forma .sady { font-size:.85em; color:var(--muted); margin:-.1em 0 .4em 5.6em; }
   .forma .sady b.nej { color:#7ee787; }
   kbd { background:#2a333d; border-radius:4px; padding:0 .35em; font-family:inherit; color:var(--text); }
@@ -363,7 +381,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.01</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.02</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -515,6 +533,7 @@
     <div id="koloInfo"></div>
     <table id="kriket" style="display:none"></table>
     <div id="statKola"></div>
+    <div class="serie"></div>
   </div>
 
   <!-- uprostřed: terč (pořád vidět) -->
@@ -540,10 +559,20 @@
         <kbd>Backspace</kbd> oprava · <kbd>Esc</kbd> smazat<br>
         <kbd>mezerník</kbd> další hráč hned · <kbd>Z</kbd> zpět · <kbd>M</kbd> mimo · <kbd>F</kbd> celá obrazovka
       </div>
-      <div id="primBox" hidden>🎯 Primárně na <button data-prim="20">20</button><button data-prim="19">19</button></div>
-      <div id="sadaBox" hidden>🎯 Míra hází sadou <button data-sada="1">1</button><button data-sada="2">2</button><button data-sada="3">3</button></div>
+      <div class="primBox" hidden>🎯 Primárně na <button data-prim="20">20</button><button data-prim="19">19</button></div>
+      <div class="sadaBox" hidden>🎯 Míra hází sadou <button data-sada="1">1</button><button data-sada="2">2</button><button data-sada="3">3</button></div>
       <button id="bNapoveda">⌨ Nápověda</button>
     </div>
+  </div>
+</div>
+
+<!-- ===================== PŘED HROU ===================== -->
+<div id="predHrou">
+  <div class="karta">
+    <h2>🎯 Než začneš</h2>
+    <div class="sadaBox">Kterou sadou házíš?<div class="rada3"><button data-sada="1">1</button><button data-sada="2">2</button><button data-sada="3">3</button></div></div>
+    <div class="primBox">Primárně na<div class="rada3"><button data-prim="20">20</button><button data-prim="19">19</button></div></div>
+    <button id="bHrat" class="hlavni">▶ Hrát</button>
   </div>
 </div>
 
@@ -554,6 +583,9 @@
     <h2 id="vitezJm"></h2>
     <table id="vysledekTab"></table>
     <div id="vysledekStat"></div>
+    <div class="serie"></div>
+    <div class="sadaBox" hidden>🎯 Další hra sadou <button data-sada="1">1</button><button data-sada="2">2</button><button data-sada="3">3</button></div>
+    <div class="primBox" hidden>🎯 Primárně na <button data-prim="20">20</button><button data-prim="19">19</button></div>
     <div class="tl">
       <button id="bDalsiLeg" class="hlavni">Další leg</button>
       <button id="bZpetVysl">↶ Zpět</button>
@@ -579,7 +611,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.01';
+const VERZE = '2.02';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1101,9 +1133,21 @@ el('zavriCast').onchange = ulozZavri;
 
 el('bStart').onclick = () => {
   if (!nast.jmena || !nast.jmena.length) { alert('Nejdřív zaškrtni aspoň jednoho hráče.'); return; }
+  if (nast.jmena.includes(MAJITEL_SAD)) { el('predHrou').classList.add('vidit'); kresliSady(); kresliPrim(); return; }
+  zacniHru();
+};
+function zacniHru() {
+  el('predHrou').classList.remove('vidit');
   try { novaHra(true); }
   catch (e) { ukazChybu(e.message + ' | ' + String(e.stack || '').split('\n').slice(1, 3).join(' ')); }
-};
+}
+el('bHrat').onclick = zacniHru;
+el('predHrou').onclick = e => { if (e.target === el('predHrou')) el('predHrou').classList.remove('vidit'); };   // ťuknutí vedle = zpět do nastavení
+document.addEventListener('keydown', e => {
+  if (!el('predHrou').classList.contains('vidit')) return;
+  if (e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); zacniHru(); }
+  if (e.key === 'Escape') el('predHrou').classList.remove('vidit');
+});
 el('bPokracovat').onclick = () => ukazObrazovku('hra');
 el('bMenu').onclick = () => { kresliNastaveni(); ukazObrazovku('nastaveni'); };
 
@@ -1236,6 +1280,7 @@ el('bZpetVysl').onclick = zpet;
 function zpet() {
   zrusAutoDalsi();
   if (!historie.length) return;
+  ztichni();
   stav = JSON.parse(historie.pop());
   if (stav && !stav.konec) { smazZapas(stav.idHry); vratRekordy(stav.idHry); vratFormu(stav.idHry); }     // výhra vrácena Zpět → zápas se z bilance odebere
   if (stav) { nast.jmena = stav.hraci.map(h => h.jmeno); uloz(KLIC_NAST, nast); }
@@ -1445,6 +1490,7 @@ function hod(s) {
   else if (stav.typ === 'x01') hodX01(s);
   else if (stav.typ === 'trenink') hodTrenink(s);
   else hodKriket(s);
+  zahodRadu();
   if (nast.hlas) hlasHodu(s, h, bylRozhoz, markyPred);
   ulozStav();
   if (stav.koloHotovo && !stav.konec) spustAutoDalsi();
@@ -1480,6 +1526,7 @@ function sipkaSlovy(s) {
 // šipka + po 3. šipce součet kola (X01) / získané body (kriket) + na konci vítěz
 function hlasHodu(s, h, bylRozhoz, markyPred) {
   const t = [];
+  let rada = '';
   if (!bylRozhoz) t.push(sipkaSlovy(s));
   if (stav.typ === 'kriket' && markyPred && h.marky) {          // „dvacet zavřeno“, „střed zavřeno“
     const nove = Object.keys(h.marky).filter(n => (markyPred[n] || 0) < 3 && h.marky[n] >= 3);
@@ -1493,19 +1540,36 @@ function hlasHodu(s, h, bylRozhoz, markyPred) {
   } else if (stav.typ === 'x01' && !stav.koloHotovo && !stav.rozhoz && !bylRozhoz && (s.b || 0) > 0) {
     // během kola: šipka tě srazila na číslo, které zavřeš jedním doublem → hned poradí (121 → 21, 60 → „hraj dabl dvacet“)
     const dbl = stav.doubleOut !== false && zavreniKonec(h.zbyva, true);
-    if (dbl) t.push('hraj ' + tipSlovy(dbl[0]));
+    if (dbl) rada = 'hraj ' + tipSlovy(dbl[0]);
   } else if (stav.koloHotovo && !stav.rozhoz) {
     if (stav.typ === 'x01') {
       const sum = stav.kolo.reduce((a, x) => a + (x.b || 0), 0);
       if (stav.prehoz) t.push('přehoz');
       else if (sum === 180) { rekni(t.join('. ')); rekni('Sto osmdesát!', { pitch: 1.4, rate: .9 }); t.length = 0; }
-      else t.push(cisloSlovy(sum));                     // jen číslo náhozu
-      const dbl = stav.doubleOut !== false && zavreniKonec(h.zbyva, true);   // jen když jde zavřít jednou šipkou: „hraj dabl dvacet“
-      if (dbl) t.push('hraj ' + tipSlovy(dbl[0]));
+      else if (sum && cisloSlovy(sum) !== sipkaSlovy(s)) t.push(cisloSlovy(sum));   // jen číslo náhozu; „mimo, mimo, dvacet“ už podruhé dvacet neříká
+      // rada na double tu není – zazní až hráči, který jde házet (hlasNaRade)
     }
     if (stav.typ === 'kriket') { const z = (h.body || 0) - (stav.bodyNaZacatku || 0); if (z > 0) t.push('plus ' + cisloSlovy(z) + ' bodů'); }
   }
   if (t.length) rekni(t.join('. '));
+  if (rada) rekni(rada, { rada: true });
+}
+// Hráč jde házet a může zavřít jednou šipkou → jednou za kolo: „Nela hraje dabl šestnáct“ (sám: „hraj dabl šestnáct“)
+function hlasNaRade() {
+  if (!nast.hlas || !stav || stav.konec || stav.rozhoz || stav.typ !== 'x01' || stav.doubleOut === false) return;
+  const h = stav.hraci[stav.tah], dbl = zavreniKonec(h.zbyva, true);
+  if (dbl) rekni((stav.hraci.length > 1 ? h.jmeno + ' hraje ' : 'hraj ') + tipSlovy(dbl[0]), { rada: true });
+}
+// Rada, která se nestihla říct před další šipkou, už neplatí → zahodit
+let hlasRadaBezi = false;
+function zahodRadu() {
+  hlasFronta = hlasFronta.filter(x => !x.o.rada);
+  if (hlasRadaBezi && 'speechSynthesis' in window) speechSynthesis.cancel();
+  hlasRadaBezi = false;
+}
+function ztichni() {                                // Zpět: co se mělo říct o vrácené šipce, neplatí
+  hlasFronta = []; clearTimeout(hlasCas); hlasRadaBezi = false;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
 }
 // „Nový rekord“ – zazní až po šipce a vítězi (setTimeout = zařadí se na konec fronty řeči)
 function hlasRekordu(seznam) {
@@ -1529,6 +1593,7 @@ function ceskyHlas() {
 // Řeč se nejdřív krátce posbírá (třeba 3× mimo) a pak řekne vcelku – rychle za sebou
 // zadané věty by jinak první slovo „polkly“ (hlavně přes Bluetooth repráček, který se probouzí).
 let hlasFronta = [], hlasCas = null, hlasKoloKlic = null;
+const hlasKolaRecena = new Set();
 // Zvuk přes TV (HDMI) nebo Bluetooth se v tichu uspává a probouzí se pozdě → polyká začátek řeči.
 // Dokud je hlas zapnutý, hraje proto neslyšitelný „šum“, který výstup drží vzhůru.
 let budik = null;
@@ -1568,7 +1633,7 @@ function rekniTed() {
   const kusy = [];                                  // stejné nastavení hlasu → jedna věta
   for (const x of f) {
     const p = kusy[kusy.length - 1];
-    if (p && p.o.pitch === x.o.pitch && p.o.rate === x.o.rate) p.text += '. ' + x.text; else kusy.push({ ...x });
+    if (p && p.o.pitch === x.o.pitch && p.o.rate === x.o.rate && !p.o.rada === !x.o.rada) p.text += '. ' + x.text; else kusy.push({ ...x });
   }
   kusy.forEach(k => { k.text = zhustiOpakovani(k.text); });
   kusy.forEach((k, i) => rekniJedno((i === 0 ? ', ' : '') + k.text, k.o));   // čárka na začátek = krátký nádech
@@ -1577,6 +1642,7 @@ function rekniJedno(text, o) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'cs-CZ'; u.rate = (o && o.rate) || 1.1; u.pitch = (o && o.pitch) || 1;
   const v = ceskyHlas(); if (v) u.voice = v;
+  if (o && o.rada) { hlasRadaBezi = true; u.onend = u.onerror = () => { hlasRadaBezi = false; }; }
   speechSynthesis.speak(u);
 }
 document.addEventListener('pointerdown', () => { if (nast.hlas) udrzZvuk(); });
@@ -1683,6 +1749,7 @@ function dalsiHrac(uzZapamatovano) {
   psaniSmaz();
   ulozStav();
   prekresli();
+  setTimeout(hlasNaRade, 0);        // až po „druhé kolo“
 }
 
 function vyhra(rozhozem) {
@@ -2645,21 +2712,50 @@ el('bUkoncit').onclick = () => {
 const KLIC_FORMA = 'terc_forma';
 // 🎯 Sady šipek (jen pro Míru): u každé hry se zapíše, kterou sadou házel → statistika sad ve Vývoji formy
 const MAJITEL_SAD = 'Míra';
+// Stejná volba je na 3 místech: před hrou (platí nastavení), při hře a u výsledku (platí rozehraná hra)
 function kresliSady() {
-  const box = el('sadaBox'); if (!box) return;
-  box.hidden = !(stav && stav.hraci.some(h => h.jmeno === MAJITEL_SAD));
-  box.querySelectorAll('button').forEach(b => {
-    b.classList.toggle('vybrano', String(nast.sada || 1) === b.dataset.sada);
-    b.onclick = () => { nast.sada = Number(b.dataset.sada); uloz(KLIC_NAST, nast); kresliSady(); };
+  document.querySelectorAll('.sadaBox').forEach(box => {
+    box.hidden = box.closest('#predHrou') ? false : !(stav && stav.hraci.some(h => h.jmeno === MAJITEL_SAD));
+    box.querySelectorAll('button').forEach(b => {
+      b.classList.toggle('vybrano', String(nast.sada || 1) === b.dataset.sada);
+      b.onclick = () => { nast.sada = Number(b.dataset.sada); uloz(KLIC_NAST, nast); kresliSady(); };
+    });
   });
 }
 // 🎯 Primární číslo v X01 (20 nebo 19) – jen pro Míru; ovlivní radu na zavření a statistiku
 function kresliPrim() {
-  const box = el('primBox'); if (!box) return;
-  box.hidden = !(stav && stav.typ === 'x01' && stav.hraci.some(h => h.jmeno === MAJITEL_SAD));
-  box.querySelectorAll('button').forEach(b => {
-    b.classList.toggle('vybrano', String(nast.prim || 20) === b.dataset.prim);
-    b.onclick = () => { nast.prim = Number(b.dataset.prim); uloz(KLIC_NAST, nast); prekresli(); };
+  document.querySelectorAll('.primBox').forEach(box => {
+    box.hidden = box.closest('#predHrou') ? klicKol(nast.hra) !== 'x01'
+      : !(stav && stav.typ === 'x01' && stav.hraci.some(h => h.jmeno === MAJITEL_SAD));
+    box.querySelectorAll('button').forEach(b => {
+      b.classList.toggle('vybrano', String(nast.prim || 20) === b.dataset.prim);
+      b.onclick = () => { nast.prim = Number(b.dataset.prim); uloz(KLIC_NAST, nast); if (box.closest('#pravy')) prekresli(); else kresliPrim(); };
+    });
+  });
+}
+// 🏋️ Počítadlo sérií cvičení mezi hrami. Ťuknutí = +1, − ubere, 0 vynuluje (a jde vrátit).
+//    Nezávisí na hře – drží i po nové hře a zavření appky. Po 6 hodinách klidu začne samo od nuly.
+const KLIC_SERIE = 'terc_serie';
+let serieVratit = 0, serieCas = 0;
+function serieKolik() { const x = nacti(KLIC_SERIE, null); return x && Date.now() - x.cas < 6 * 3600e3 ? x.n : 0; }
+function serieNastav(n, blik) { uloz(KLIC_SERIE, { n, cas: Date.now() }); kresliSerie(blik); }
+function kresliSerie(blik) {
+  const n = serieKolik();
+  document.querySelectorAll('.serie').forEach(box => {
+    box.innerHTML = '<button class="plus" title="Ťukni po každé odcvičené sérii">🏋️ Série <b>' + n + '</b></button>' +
+      '<div class="vedle"><button class="minus" title="Ubrat jednu">−</button><button class="nula" title="' +
+      (serieVratit ? 'Vrátit ' + serieVratit : 'Začít od nuly') + '">' + (serieVratit ? '↶ ' + serieVratit : '0') + '</button></div>';
+    const plus = box.querySelector('.plus');
+    if (blik) { plus.classList.add('blik'); setTimeout(() => plus.classList.remove('blik'), 400); }
+    plus.onclick = () => {
+      if (Date.now() - serieCas < 500) return;          // dvojité ťuknutí omylem = jedna série
+      serieCas = Date.now(); serieVratit = 0; serieNastav(serieKolik() + 1, true);
+    };
+    box.querySelector('.minus').onclick = () => { serieVratit = 0; serieNastav(Math.max(0, serieKolik() - 1)); };
+    box.querySelector('.nula').onclick = () => {
+      const zpetNa = serieVratit; serieVratit = zpetNa ? 0 : serieKolik(); serieNastav(zpetNa);
+    };
+    box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (document.activeElement) document.activeElement.blur(); }));   // mezerník pak nepřidá sérii
   });
 }
 function ulozFormu(id, jmeno, v) {
@@ -2884,6 +2980,7 @@ el('bNapoveda').onclick = () => {
 function prekresli() {
   kresliSady();
   kresliPrim();
+  kresliSerie();
   if (!stav) return;
   const zbyva = (stav.konec || stav.koloHotovo) ? 0 : 3 - stav.kolo.length;
   const sipkyText = stav.konec ? '' : zbyva === 0 ? ' · hotovo' : zbyva === 1 ? ' · 1 šipka' : ' · ' + zbyva + ' šipky';
@@ -2900,7 +2997,7 @@ function prekresli() {
       : 'Kolo ' + (max ? Math.min(k, max) + ' / ' + max : k);
     // hlas: nové kolo → „kolo tři“, poslední → „poslední kolo“ (až po hlášení šipky)
     const klic = stav.idHry + ':' + (stav.rozhoz ? 'r' : Math.min(k, max || k));
-    if (nast.hlas && !stav.konec && klic !== hlasKoloKlic) {
+    if (nast.hlas && !stav.konec && klic !== hlasKoloKlic && !hlasKolaRecena.has(klic)) {   // po opravě Zpět už číslo kola neopakuje
       const text = !tren && stav.rozhoz ? 'rozhoz na střed' : max && k >= max ? 'poslední kolo' : poradiSlovy(k) + ' kolo';
       const prvni = k === 1 && !stav.rozhoz && stav.hraci.every(h => !h.sipek && !(h.t && h.t.kola));
       if (prvni) {                                    // začátek hry: „první kolo“ až po 2 s
@@ -2908,7 +3005,7 @@ function prekresli() {
         setTimeout(() => { if (stav && stav.idHry === id && !stav.konec && !stav.kolo.length && stav.hraci.every(h => !h.sipek)) rekni(text); }, 2000);
       } else if (hlasKoloKlic !== null || stav.kolo.length === 0) setTimeout(() => rekni(text), 0);
     }
-    hlasKoloKlic = klic;
+    hlasKoloKlic = klic; hlasKolaRecena.add(klic);
   }
 
   // levý sloupec
