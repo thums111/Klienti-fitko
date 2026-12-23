@@ -195,13 +195,23 @@
   .primBox button, .sadaBox button { min-width:2.4em; padding:.35em .5em; font-weight:bold; }
   .primBox button.vybrano, .sadaBox button.vybrano { background:var(--acc); color:#1a1300; }
   /* 🏋️ počítadlo sérií cvičení */
-  .serie { display:flex; gap:.4em; align-items:stretch; }
-  #levy > .serie { margin-top:auto; position:sticky; bottom:0; background:var(--bg); padding-top:.3em; }
-  .serie .plus { flex:1; display:flex; align-items:center; justify-content:space-between; gap:.5em; background:#24507a; padding:.35em .8em; font-weight:bold; }
-  .serie .plus b { font-size:2.6em; line-height:1; font-variant-numeric:tabular-nums; }
+  .serie { display:flex; gap:.35em; align-items:stretch; }
+  #levy > * { flex-shrink:0; }
+  #levy > #statKola { flex-shrink:1; min-height:7em; overflow:auto; }      /* málo místa → posouvá se tabulka kol, série zůstanou dole */
+  #levy > .serie { margin-top:auto; }
+  .serie label, .serie .plus, .serie .celkem { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:.1em; padding:.25em .2em; border-radius:10px; background:var(--panel); }
+  .serie small { font-size:.62em; color:var(--muted); font-weight:normal; }
+  .serie b, .serie input { font:inherit; font-size:1.5em; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .serie input { width:100%; text-align:center; color:var(--text); background:#0c1014; border:1px solid #3a4652; border-radius:8px; padding:0; }
+  .serie input:focus { outline:2px solid var(--acc); }
+  .serie .plus { background:#24507a; }
+  .serie .plus small { color:#cfe3f5; }
   .serie .plus.blik { background:var(--ok); }
-  .serie .vedle { display:flex; flex-direction:column; gap:.3em; }
-  .serie .vedle button { flex:1; min-width:2.8em; padding:.3em .5em; font-weight:bold; }
+  .serie .celkem b { color:var(--acc); }
+  .serie i { align-self:center; font-style:normal; font-weight:bold; color:var(--muted); }
+  .serie .vedle { display:flex; flex-direction:column; gap:.25em; }
+  .serie .vedle button { flex:1; min-width:2.6em; padding:.1em .4em; font-weight:bold; font-size:.85em; }
   .karta .serie { margin:0 0 1em; }
   /* otázka před hrou: sada šipek + primární číslo */
   #predHrou { position:fixed; inset:0; background:rgba(5,8,10,.85); display:none; align-items:center; justify-content:center; z-index:25; padding:1em; }
@@ -211,7 +221,12 @@
   #predHrou .rada3 button { flex:1; font-size:1.6em; padding:.5em; }
   #predHrou .primBox[hidden] { display:none; }
   #bHrat { width:100%; padding:.9em; font-size:1.3em; }
-  #vysledek .primBox:not([hidden]), #vysledek .sadaBox:not([hidden]) { display:inline-flex; margin:0 .5em .8em; }
+  #vysledek .primBox:not([hidden]), #vysledek .sadaBox:not([hidden]) { display:inline-flex; margin:0 .3em .8em; font-size:.75em; white-space:nowrap; }
+  /* dole zůstane místo na lištu se zálohou; tlačítka karty jsou vidět vždy */
+  #vysledek { align-items:flex-start; padding-bottom:5.5em; }
+  #vysledek .karta { max-height:100%; margin:auto; padding:.9em 1.4em; }
+  #vysledek .karta h2 { font-size:1.7em; }
+  #vysledek .karta .tl { position:sticky; bottom:-.9em; background:var(--panel); padding:.4em 0 .9em; margin-bottom:-.9em; }
   .forma .sady { font-size:.85em; color:var(--muted); margin:-.1em 0 .4em 5.6em; }
   .forma .sady b.nej { color:#7ee787; }
   kbd { background:#2a333d; border-radius:4px; padding:0 .35em; font-family:inherit; color:var(--text); }
@@ -381,7 +396,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.02</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.03</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -579,8 +594,7 @@
 <!-- ===================== VÝSLEDEK ===================== -->
 <div id="vysledek">
   <div class="karta">
-    <div style="font-size:3em">🏆</div>
-    <h2 id="vitezJm"></h2>
+    <h2>🏆 <span id="vitezJm"></span></h2>
     <table id="vysledekTab"></table>
     <div id="vysledekStat"></div>
     <div class="serie"></div>
@@ -611,7 +625,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.02';
+const VERZE = '2.03';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -2733,29 +2747,46 @@ function kresliPrim() {
     });
   });
 }
-// 🏋️ Počítadlo sérií cvičení mezi hrami. Ťuknutí = +1, − ubere, 0 vynuluje (a jde vrátit).
-//    Nezávisí na hře – drží i po nové hře a zavření appky. Po 6 hodinách klidu začne samo od nuly.
+// 🏋️ Počítadlo cvičení mezi hrami:  Cviků (přepisovatelné) × Série = Celkem.
+//    Ťuknutí na Série = +1, − ubere sérii, 0 vynuluje série (a jde vrátit). Počet cviků si pamatuje pořád.
+//    Nezávisí na hře – drží i po nové hře a zavření appky. Po 6 hodinách klidu začnou série samy od nuly.
 const KLIC_SERIE = 'terc_serie';
 let serieVratit = 0, serieCas = 0;
-function serieKolik() { const x = nacti(KLIC_SERIE, null); return x && Date.now() - x.cas < 6 * 3600e3 ? x.n : 0; }
-function serieNastav(n, blik) { uloz(KLIC_SERIE, { n, cas: Date.now() }); kresliSerie(blik); }
+function serieData() {
+  const x = nacti(KLIC_SERIE, null) || {};
+  return { n: Date.now() - (x.cas || 0) < 6 * 3600e3 ? x.n || 0 : 0, r: x.r === undefined ? 20 : x.r };
+}
+function serieUloz(n, r, blik) { uloz(KLIC_SERIE, { n, r, cas: Date.now() }); kresliSerie(blik); }
+function postavSerie(box) {                          // postaví se jen jednou, ať překreslení hry neruší psaní čísla
+  box.innerHTML = '<label title="Kolik cviků má jedna série – klikni a přepiš"><small>Cviků</small><input inputmode="numeric" maxlength="3" autocomplete="off"></label><i>×</i>' +
+    '<button class="plus" title="Ťukni po každé odcvičené sérii"><small>Série</small><b></b></button><i>=</i>' +
+    '<div class="celkem"><small>Celkem</small><b></b></div>' +
+    '<div class="vedle"><button class="minus" title="Ubrat jednu sérii">−</button><button class="nula"></button></div>';
+  const pole = box.querySelector('input');
+  pole.onfocus = () => pole.select();
+  pole.oninput = () => { pole.value = pole.value.replace(/\D/g, ''); box.querySelector('.celkem b').textContent = serieData().n * (Number(pole.value) || serieData().r); };
+  pole.onkeydown = e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); pole.blur(); } };
+  pole.onblur = () => { if (Number(pole.value)) serieUloz(serieData().n, Number(pole.value)); else kresliSerie(); };   // prázdné nebo 0 → vrátí se poslední číslo
+  box.querySelector('.plus').onclick = () => {
+    if (Date.now() - serieCas < 500) return;         // dvojité ťuknutí omylem = jedna série
+    serieCas = Date.now(); serieVratit = 0;
+    const { n, r } = serieData(); serieUloz(n + 1, r, true);
+  };
+  box.querySelector('.minus').onclick = () => { serieVratit = 0; const { n, r } = serieData(); serieUloz(Math.max(0, n - 1), r); };
+  box.querySelector('.nula').onclick = () => { const { n, r } = serieData(), z = serieVratit; serieVratit = z ? 0 : n; serieUloz(z, r); };
+  box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => b.blur()));   // mezerník pak nepřidá sérii
+}
 function kresliSerie(blik) {
-  const n = serieKolik();
+  const { n, r } = serieData();
   document.querySelectorAll('.serie').forEach(box => {
-    box.innerHTML = '<button class="plus" title="Ťukni po každé odcvičené sérii">🏋️ Série <b>' + n + '</b></button>' +
-      '<div class="vedle"><button class="minus" title="Ubrat jednu">−</button><button class="nula" title="' +
-      (serieVratit ? 'Vrátit ' + serieVratit : 'Začít od nuly') + '">' + (serieVratit ? '↶ ' + serieVratit : '0') + '</button></div>';
-    const plus = box.querySelector('.plus');
+    if (!box.firstChild) postavSerie(box);
+    const pole = box.querySelector('input'), plus = box.querySelector('.plus'), nula = box.querySelector('.nula');
+    if (document.activeElement !== pole) pole.value = r;
+    plus.querySelector('b').textContent = n;
+    box.querySelector('.celkem b').textContent = n * r;
+    nula.textContent = serieVratit ? '↶ ' + serieVratit : '0';
+    nula.title = serieVratit ? 'Vrátit vynulované série' : 'Série od nuly';
     if (blik) { plus.classList.add('blik'); setTimeout(() => plus.classList.remove('blik'), 400); }
-    plus.onclick = () => {
-      if (Date.now() - serieCas < 500) return;          // dvojité ťuknutí omylem = jedna série
-      serieCas = Date.now(); serieVratit = 0; serieNastav(serieKolik() + 1, true);
-    };
-    box.querySelector('.minus').onclick = () => { serieVratit = 0; serieNastav(Math.max(0, serieKolik() - 1)); };
-    box.querySelector('.nula').onclick = () => {
-      const zpetNa = serieVratit; serieVratit = zpetNa ? 0 : serieKolik(); serieNastav(zpetNa);
-    };
-    box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (document.activeElement) document.activeElement.blur(); }));   // mezerník pak nepřidá sérii
   });
 }
 function ulozFormu(id, jmeno, v) {
