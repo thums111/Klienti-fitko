@@ -195,7 +195,9 @@
   .primBox button, .sadaBox button { min-width:2.4em; padding:.35em .5em; font-weight:bold; }
   .primBox button.vybrano, .sadaBox button.vybrano { background:var(--acc); color:#1a1300; }
   /* 🏋️ počítadlo sérií cvičení */
-  .serie { display:flex; gap:.35em; align-items:stretch; }
+  .serie { display:flex; flex-wrap:wrap; gap:.35em; align-items:stretch; }
+  .serie .rozpis { flex:0 0 100%; min-width:0; text-align:center; font-size:.8em; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .serie .rozpis:empty { display:none; }
   #levy > * { flex-shrink:0; }
   #levy > #statKola { flex-shrink:1; min-height:7em; overflow:auto; }      /* málo místa → posouvá se tabulka kol, série zůstanou dole */
   #levy > .serie { margin-top:auto; }
@@ -209,7 +211,6 @@
   .serie .plus small { color:#cfe3f5; }
   .serie .plus.blik { background:var(--ok); }
   .serie .celkem b { color:var(--acc); }
-  .serie i { align-self:center; font-style:normal; font-weight:bold; color:var(--muted); }
   .serie .vedle { display:flex; flex-direction:column; gap:.25em; }
   .serie .vedle button { flex:1; min-width:2.6em; padding:.1em .4em; font-weight:bold; font-size:.85em; }
   .karta .serie { margin:0 0 1em; }
@@ -396,7 +397,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.03</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.04</span> <button id="bAktualizovat" title="Aktualizovat – načíst nejnovější verzi z webu (jako Ctrl + F5)">🔄</button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -625,7 +626,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.03';
+const VERZE = '2.04';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -2747,44 +2748,54 @@ function kresliPrim() {
     });
   });
 }
-// 🏋️ Počítadlo cvičení mezi hrami:  Cviků (přepisovatelné) × Série = Celkem.
-//    Ťuknutí na Série = +1, − ubere sérii, 0 vynuluje série (a jde vrátit). Počet cviků si pamatuje pořád.
+// 🏋️ Počítadlo cvičení mezi hrami. Každá série si pamatuje svůj počet cviků: 10, 10, 10, 20 → 4 série, celkem 50.
+//    Ťuknutí na Série přidá sérii s počtem, který je zrovna v okénku Cviků. Přepsání okénka platí až pro další série.
+//    − odebere poslední sérii i s jejími cviky, 0 vynuluje série (a jde vrátit).
 //    Nezávisí na hře – drží i po nové hře a zavření appky. Po 6 hodinách klidu začnou série samy od nuly.
 const KLIC_SERIE = 'terc_serie';
-let serieVratit = 0, serieCas = 0;
-function serieData() {
-  const x = nacti(KLIC_SERIE, null) || {};
-  return { n: Date.now() - (x.cas || 0) < 6 * 3600e3 ? x.n || 0 : 0, r: x.r === undefined ? 20 : x.r };
+let serieVratit = null, serieCas = 0;
+function serieData() {                               // s = cviky v jednotlivých sériích, r = číslo v okénku
+  const x = nacti(KLIC_SERIE, null) || {}, r = x.r || 20;
+  const s = Array.isArray(x.s) ? x.s : Array(x.n || 0).fill(r);       // v2.03 znala jen počet sérií
+  return { s: Date.now() - (x.cas || 0) < 6 * 3600e3 ? s : [], r };
 }
-function serieUloz(n, r, blik) { uloz(KLIC_SERIE, { n, r, cas: Date.now() }); kresliSerie(blik); }
+function serieUloz(s, r, blik) { uloz(KLIC_SERIE, { s, r, cas: Date.now() }); kresliSerie(blik); }
+function serieRozpis(s) {                            // [10,10,10,20] → „3× 10 + 20“; samé stejné série rozpis nepotřebují
+  const v = [];
+  for (const c of s) { const p = v[v.length - 1]; if (p && p.c === c) p.n++; else v.push({ c, n: 1 }); }
+  if (v.length < 2) return '';
+  return (v.length > 5 ? '… + ' : '') + v.slice(-5).map(x => x.n > 1 ? x.n + '× ' + x.c : x.c).join(' + ');
+}
 function postavSerie(box) {                          // postaví se jen jednou, ať překreslení hry neruší psaní čísla
-  box.innerHTML = '<label title="Kolik cviků má jedna série – klikni a přepiš"><small>Cviků</small><input inputmode="numeric" maxlength="3" autocomplete="off"></label><i>×</i>' +
-    '<button class="plus" title="Ťukni po každé odcvičené sérii"><small>Série</small><b></b></button><i>=</i>' +
+  box.innerHTML = '<div class="rozpis"></div>' +
+    '<label title="Kolik cviků bude mít další série – klikni a přepiš"><small>Cviků</small><input inputmode="numeric" maxlength="3" autocomplete="off"></label>' +
+    '<button class="plus" title="Ťukni po každé odcvičené sérii"><small>Série</small><b></b></button>' +
     '<div class="celkem"><small>Celkem</small><b></b></div>' +
-    '<div class="vedle"><button class="minus" title="Ubrat jednu sérii">−</button><button class="nula"></button></div>';
+    '<div class="vedle"><button class="minus" title="Odebrat poslední sérii">−</button><button class="nula"></button></div>';
   const pole = box.querySelector('input');
   pole.onfocus = () => pole.select();
-  pole.oninput = () => { pole.value = pole.value.replace(/\D/g, ''); box.querySelector('.celkem b').textContent = serieData().n * (Number(pole.value) || serieData().r); };
+  pole.oninput = () => { pole.value = pole.value.replace(/\D/g, ''); };
   pole.onkeydown = e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); pole.blur(); } };
-  pole.onblur = () => { if (Number(pole.value)) serieUloz(serieData().n, Number(pole.value)); else kresliSerie(); };   // prázdné nebo 0 → vrátí se poslední číslo
+  pole.onblur = () => { if (Number(pole.value)) serieUloz(serieData().s, Number(pole.value)); else kresliSerie(); };   // prázdné nebo 0 → vrátí se poslední číslo
   box.querySelector('.plus').onclick = () => {
     if (Date.now() - serieCas < 500) return;         // dvojité ťuknutí omylem = jedna série
-    serieCas = Date.now(); serieVratit = 0;
-    const { n, r } = serieData(); serieUloz(n + 1, r, true);
+    serieCas = Date.now(); serieVratit = null;
+    const { s, r } = serieData(); serieUloz([...s, r], r, true);
   };
-  box.querySelector('.minus').onclick = () => { serieVratit = 0; const { n, r } = serieData(); serieUloz(Math.max(0, n - 1), r); };
-  box.querySelector('.nula').onclick = () => { const { n, r } = serieData(), z = serieVratit; serieVratit = z ? 0 : n; serieUloz(z, r); };
+  box.querySelector('.minus').onclick = () => { serieVratit = null; const { s, r } = serieData(); serieUloz(s.slice(0, -1), r); };
+  box.querySelector('.nula').onclick = () => { const { s, r } = serieData(), z = serieVratit; serieVratit = z || !s.length ? null : s; serieUloz(z || [], r); };
   box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => b.blur()));   // mezerník pak nepřidá sérii
 }
 function kresliSerie(blik) {
-  const { n, r } = serieData();
+  const { s, r } = serieData();
   document.querySelectorAll('.serie').forEach(box => {
     if (!box.firstChild) postavSerie(box);
     const pole = box.querySelector('input'), plus = box.querySelector('.plus'), nula = box.querySelector('.nula');
     if (document.activeElement !== pole) pole.value = r;
-    plus.querySelector('b').textContent = n;
-    box.querySelector('.celkem b').textContent = n * r;
-    nula.textContent = serieVratit ? '↶ ' + serieVratit : '0';
+    plus.querySelector('b').textContent = s.length;
+    box.querySelector('.celkem b').textContent = s.reduce((a, x) => a + x, 0);
+    box.querySelector('.rozpis').textContent = serieRozpis(s);
+    nula.textContent = serieVratit ? '↶ ' + serieVratit.length : '0';
     nula.title = serieVratit ? 'Vrátit vynulované série' : 'Série od nuly';
     if (blik) { plus.classList.add('blik'); setTimeout(() => plus.classList.remove('blik'), 400); }
   });
