@@ -156,6 +156,11 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
 #jRec[aria-pressed="true"]{background:var(--danger);border-color:var(--danger);color:var(--surface)}
 @media (orientation:landscape) and (max-height:540px){.jpads{grid-template-columns:repeat(5,minmax(0,1fr))}.jpad{min-height:96px}.jpad svg{width:38px}}
 
+/* v6.8: rozložení akordů na další sloky */
+.spread button{background:var(--chord-bg);color:var(--chord);border-color:var(--chord);font-weight:600}
+.spread p{margin:6px 0 0;color:var(--muted);font-size:.9rem;max-width:65ch}
+.spread p:empty{display:none}
+
 /* v6.7: ekvalizér */
 .eq{margin:2px 0 8px}
 .eq .mrow{padding:3px 0}.eq .mrow b{min-width:2.2em;text-align:right;font-family:var(--mono);font-weight:600;color:var(--ink)}
@@ -300,7 +305,7 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
 
 <!-- ===== Seznam ===== -->
 <section id="vList">
-  <div class="top"><header><h1>Můj zpěvník <small class="ver" id="ver" role="status">v6.7</small></h1><button id="updBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button><button class="primary" id="newBtn">+ Nová</button></header></div>
+  <div class="top"><header><h1>Můj zpěvník <small class="ver" id="ver" role="status">v6.8</small></h1><button id="updBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button><button class="primary" id="newBtn">+ Nová</button></header></div>
   <div class="tools">
     <button id="jamBtn">🎸 Jamování</button>
     <button id="trainBtn">🎯 Trenažér</button>
@@ -513,11 +518,15 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
   <form class="form" id="form">
     <input id="fTitle" placeholder="Název písně" aria-label="Název písně">
     <textarea id="fText" spellcheck="false" aria-label="Text s akordy" placeholder="G        D&#10;Skákal pes přes oves…"></textarea>
+    <div class="spread" id="spread" hidden>
+      <button type="button" id="spreadBtn">🎼 Rozložit akordy na celou píseň</button>
+      <p id="spreadMsg" role="status"></p>
+    </div>
     <div class="help">
       Akordy piš <b>nad text</b> (řádek, na kterém jsou jen akordy), nebo <b>přímo do textu</b> v hranatých závorkách: <code>[G]Skákal pes [D]přes oves</code>.
       Řádky jako <code>[Ref]</code> nebo <code>R:</code> se zobrazí jako nadpis části. Funguje i <code>Ami</code>, <code>Hm</code>, <code>C/G</code>.
       Délka akordu v dobách: připiš dvojtečku a číslo, např. <code>Emi D A:8</code> (A se drží 8 dob) nebo <code>D:2</code> (rychlý přechod). Bez čísla platí výchozí délka z Doprovodu.
-      Text zkopírovaný z webu se zpěvníky stačí vložit.
+      Text zkopírovaný z webu se zpěvníky stačí vložit. Když má akordy jen první sloka, nabídne se tlačítko <b>Rozložit akordy na celou píseň</b>.
     </div>
     <div class="btns">
       <button class="primary" type="submit">Uložit</button>
@@ -584,6 +593,75 @@ function parseSong(text){
     lines.push({k:'ly',text:line});
   }
   return lines;
+}
+
+/* ---------- rozložení akordů na celou píseň (v6.8) ----------
+   Sloka bez akordů je převezme z první sloky, refrén jen z refrénu. Řádek po řádku, akord padne na stejnou slabiku.
+   Co už akordy má, zůstane, jak je. */
+const isRef=t=>/^(r\d*|ref|refr[eé]n|chorus)\b/i.test(t),isVer=t=>/^(\d|sloka|verse|sl\.)/i.test(t);
+const kindOf=t=>isRef(t)?'ref':isVer(t)?'ver':t.toLowerCase().replace(/[\s\d.:]+$/,'');
+const LAB=/^\s*(?:\[([^\]]+)\]|((?:R\d*|Ref\.?|Refr[eé]n\s*\d*)\s*[:.]|Ref|Refr[eé]n\s*\d*|Chorus|\d+\s*[.)]?(?:\s*sloka)?|Sloka\s*\d*|Verse\s*\d*)\s*:?)\s*$/i;
+const PRE=/^\s*(R\d*\s*[:.]|Ref(?:r[eé]n)?\s*\d*\s*[:.]|\d+\s*[.)])\s*(?=\S)/i;
+// začátky slabik v řádku (samohlásky, dvojhlásky a slabikotvorné r, l)
+function sylls(t){
+  const out=[],w=/[\p{L}'’]+/gu;let m;
+  while((m=w.exec(t))){const x=m[0].toLowerCase(),v=/ou|au|eu|[aeiouyáéíóúůýěäöü]|(?<=[^aeiouyáéíóúůýěäöü])[rl](?![aeiouyáéíóúůýěäöü])/g;let n,first=true;
+    while((n=v.exec(x))){let k=n.index;if(first)k=0;else if(k>0&&!/[aeiouyáéíóúůýěäöü]/.test(x[k-1])){k--;if(x[k]==='h'&&x[k-1]==='c')k--;}
+      out.push(m.index+k);first=false;}}
+  return out;
+}
+function spreadChords(text){
+  const L=text.replace(/\r/g,'').split('\n').map(x=>x.replace(/\t/g,'    ').replace(/\s+$/,'')),blocks=[];
+  let b=null,pend=null,kind='';
+  const open=k=>{b={kind:k,rows:[]};blocks.push(b);pend=null;};
+  L.forEach((line,i)=>{
+    if(!line.trim()){b=null;kind='';return;}
+    const lm=LAB.exec(line);
+    if(lm&&!(lm[1]&&parseChord(lm[1]))){kind=kindOf((lm[1]||lm[2]).trim());b=null;return;}
+    if(chordLine(line)){
+      if(!b)open(kind||'ver');
+      b.any=true;pend=itemsOf(line).filter(x=>x.c);return;}
+    const pm=PRE.exec(line);
+    // „2. text“ začíná novou sloku; akordy zapsané nad ním patří k ní
+    if(pm){const k=kindOf(pm[1]),keep=pend;if(!b||b.rows.length){if(b&&keep&&!b.rows.length)b=null;open(k);if(keep)b.any=true;}else b.kind=k;pend=keep;}
+    if(!b)open(kind||'ver');
+    let plain='',ch=null,last=0,m;const re=/\[([^\]]+)\]/g;
+    while((m=re.exec(line)))if(parseChord(m[1])){plain+=line.slice(last,m.index);(ch=ch||[]).push({col:plain.length,raw:m[1]});last=re.lastIndex;}
+    plain+=line.slice(last);
+    if(ch&&!plain.trim()){b.any=true;return;}
+    if(ch)b.any=true;
+    b.rows.push({i,t:plain,off:pm?pm[0].length:0,ch:ch||pend,inl:!!ch});pend=null;
+  });
+  // sloky slepené bez prázdného řádku: první část má akordy, zbytek je její násobek
+  for(const x of blocks.slice()){if(!x.any)continue;let n=x.rows.length;while(n&&!x.rows[n-1].ch)n--;const rest=x.rows.length-n;
+    if(n>=2&&rest>=n&&rest%n===0){const cut=x.rows.splice(n);const at=blocks.indexOf(x);const add=[];for(let k=0;k<cut.length;k+=n)add.push({kind:x.kind,rows:cut.slice(k,k+n)});blocks.splice(at+1,0,...add);}}
+  const tpl=blocks.filter(x=>x.any&&x.rows.some(q=>q.ch)),first=blocks.indexOf(tpl[0]),out=L.slice();
+  let rows=0,miss=0,parts=0;
+  const key=q=>q.t.slice(q.off).trim().toLowerCase(),cnt=q=>sylls(q.t.slice(q.off)).length;
+  blocks.forEach((x,bi)=>{
+    if(x.any||!x.rows.length||bi<first||!tpl.length)return;
+    const same=tpl.find(q=>key(q.rows[0])===key(x.rows[0])),c=tpl.filter(q=>q.kind===x.kind);
+    // nejpodobnější vzor: stejný počet řádků a slabik
+    const dist=q=>Math.abs(q.rows.length-x.rows.length)*20+x.rows.reduce((a,z,k)=>a+(q.rows[k]?Math.abs(cnt(q.rows[k])-cnt(z)):0),0);
+    const T=same||c.reduce((a,q)=>!a||dist(q)<dist(a)?q:a,null);
+    if(!T){miss+=x.rows.length;return;}
+    const n=T.rows.length,cyc=x.rows.length%n===0;let did=0;
+    x.rows.forEach((z,k)=>{const q=k<n||cyc?T.rows[k%n]:null;if(!q){miss++;return;}if(!q.ch)return;
+      const a=sylls(q.t.slice(q.off)).map(v=>v+q.off),d=sylls(z.t.slice(z.off)).map(v=>v+z.off);
+      const pos=q.ch.map(h=>{
+        if(h.col>=q.t.length)return z.t.length+Math.max(1,h.col-q.t.length);        // akord až za textem
+        if(!a.length||!d.length)return Math.min(h.col,z.t.length);
+        let j=0;a.forEach((v,o)=>{if(Math.abs(v-h.col)<Math.abs(a[j]-h.col))j=o;});
+        const e=a.length===d.length?j:Math.min(d.length-1,Math.round(j*d.length/a.length)),ws=(t,v)=>v===0||!/[\p{L}'’]/u.test(t[v-1]);
+        // akord na začátku slova → i tady radši na začátek slova, je-li hned vedle
+        if(ws(q.t,a[j])&&!ws(z.t,d[e]))for(const o of[e+1,e-1])if(d[o]!==undefined&&ws(z.t,d[o]))return d[o];
+        return d[e];});
+      if(q.inl){let t=z.t;for(let o=pos.length-1;o>=0;o--){const at=pos[o];t=t.padEnd(at).slice(0,at)+'['+q.ch[o].raw+']'+t.slice(at);}out[z.i]=t;}
+      else{let t='';q.ch.forEach((h,o)=>{const at=Math.max(pos[o],t?t.length+1:0);t=t.padEnd(at)+h.raw;});out[z.i]=t+'\n'+z.t;}
+      rows++;did=1;});
+    parts+=did;
+  });
+  return{text:out.join('\n'),rows,miss,parts};
 }
 
 /* ---------- hmaty ---------- */
@@ -1042,6 +1120,7 @@ function renderSong(){
 }
 function openSong(id,c){cur=byId(id);if(!cur)return;if(c)ctx=c;renderSong();show('vSong');}
 function openEdit(s){cur=s;$('editHead').textContent=s?'Upravit píseň':'Nová píseň';$('fTitle').value=s?s.title:'';$('fText').value=s?s.text:'';
+  spreadUI();
   $('delBtn').hidden=!s;$('delBtn').classList.remove('armed');$('delBtn').textContent='Smazat';show('vEdit');}
 function step(d){const i=st.playlist.indexOf(cur.id)+d;if(i>=0&&i<st.playlist.length)openSong(st.playlist[i],'pl');}
 
@@ -1670,6 +1749,18 @@ document.addEventListener('keydown',e=>{
   if(($('vSong').hidden&&$('vJam').hidden)||e.repeat||e.ctrlKey||e.altKey||e.metaKey||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
   if(e.key===' '){e.preventDefault();rhy.on?rhyStop():rhyStart();return;}
   const n=parseInt(e.key,10);if(n>=1&&n<=9&&usedNow[n-1]){e.preventDefault();playUsed(n-1);}});
+// v6.8: tlačítko se ukáže, jen když je co doplnit; po doplnění se změní na Vrátit zpět
+let spreadOld=null;
+function spreadUI(){spreadOld=null;const q=spreadChords($('fText').value);$('spread').hidden=!q.rows;
+  $('spreadBtn').textContent='🎼 Rozložit akordy na celou píseň';$('spreadMsg').textContent='';}
+$('fText').addEventListener('input',spreadUI);
+$('spreadBtn').onclick=()=>{
+  if(spreadOld!==null){$('fText').value=spreadOld;spreadUI();return;}
+  const old=$('fText').value,q=spreadChords(old);if(!q.rows)return;
+  $('fText').value=q.text;spreadOld=old;$('spreadBtn').textContent='↩ Vrátit zpět';
+  $('spreadMsg').textContent=(q.parts===1?'Akordy doplněny do 1 části písně.':`Akordy doplněny do ${q.parts} částí písně.`)+
+    (q.miss?' Zbytek zůstal bez akordů, protože k němu není vzor. Pokud je to refrén, napiš akordy k prvnímu refrénu a klepni znovu.':'')+' Zkontroluj je a dej Uložit.';
+};
 $('cancelBtn').onclick=()=>{if(cur)openSong(cur.id);else{renderList();show('vList');}};
 $('form').addEventListener('submit',e=>{e.preventDefault();const title=$('fTitle').value.trim()||'Bez názvu',text=$('fText').value;
   if(cur){cur.title=title;cur.text=text;}else{cur={id:'p'+Date.now(),title,text,transpose:0,capo:0,speed:4,fav:false};st.songs.push(cur);}
