@@ -156,6 +156,13 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
 #jRec[aria-pressed="true"]{background:var(--danger);border-color:var(--danger);color:var(--surface)}
 @media (orientation:landscape) and (max-height:540px){.jpads{grid-template-columns:repeat(5,minmax(0,1fr))}.jpad{min-height:96px}.jpad svg{width:38px}}
 
+/* v6.6: aktualizace vedle čísla verze (stejná kulatá šipka jako v Tenis kondici) */
+#vList header h1{flex:0 1 auto}
+#updBtn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;min-height:44px;padding:0;margin-right:auto;background:transparent;border-color:transparent;color:var(--chord)}
+#updBtn.on{background:var(--star);color:var(--bg)}
+#updBtn.toci svg{animation:toc 1s linear infinite}
+@keyframes toc{to{transform:rotate(360deg)}}
+
 /* v6.5: zámek akordů – velká tlačítka, ostatní ovládání dole schované */
 #vSong.lock .bar .row{display:none}
 #vSong.lock .bar{grid-template-columns:1fr}
@@ -284,7 +291,7 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
 
 <!-- ===== Seznam ===== -->
 <section id="vList">
-  <div class="top"><header><h1>Můj zpěvník <small class="ver">v6.5</small></h1><button class="primary" id="newBtn">+ Nová</button></header></div>
+  <div class="top"><header><h1>Můj zpěvník <small class="ver" id="ver" role="status">v6.6</small></h1><button id="updBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button><button class="primary" id="newBtn">+ Nová</button></header></div>
   <div class="tools">
     <button id="jamBtn">🎸 Jamování</button>
     <button id="trainBtn">🎯 Trenažér</button>
@@ -1622,6 +1629,20 @@ $('form').addEventListener('submit',e=>{e.preventDefault();const title=$('fTitle
 $('delBtn').onclick=e=>{const b=e.currentTarget;if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Opravdu smazat? Klepni znovu';return;}
   st.playlist=st.playlist.filter(id=>id!==cur.id);st.songs=st.songs.filter(s=>s!==cur);cur=null;save();renderList();show('vList');};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&playing)start();});
+
+/* ---------- aktualizace (v6.6) ---------- */
+// Klepnutí stáhne appku znovu z webu a načte ji. Písně zůstanou, jsou uložené v prohlížeči.
+// Když na webu vyjde novější verze, šipka se sama rozsvítí.
+{const VER=$('ver').textContent.slice(1),num=v=>v.split('.').reduce((a,x,i)=>a+x/1000**i,0);let tm=0;
+  const say=t=>{$('ver').textContent=t;clearTimeout(tm);tm=setTimeout(()=>{$('ver').textContent='v'+VER;},3500);};
+  const check=async()=>{if(!location.protocol.startsWith('http')||document.hidden)return;
+    try{const m=/zpevnik-v([\d.]+)/.exec(await(await fetch('sw.js',{cache:'no-store'})).text());if(m)$('updBtn').classList.toggle('on',num(m[1])>num(VER));}catch(e){}};
+  $('updBtn').onclick=async()=>{const b=$('updBtn');if(b.classList.contains('toci'))return;b.classList.add('toci');
+    try{const o=await fetch(location.pathname,{cache:'reload'});if(!o.ok||!navigator.onLine)throw 0;
+      try{sessionStorage.setItem('zpevnik_upd','1');}catch(e){}location.reload();
+    }catch(e){b.classList.remove('toci');say('Nejde internet');}};
+  try{if(sessionStorage.getItem('zpevnik_upd')){sessionStorage.removeItem('zpevnik_upd');say('v'+VER+' ✓');}}catch(e){}
+  check();document.addEventListener('visibilitychange',check);}
 
 renderList();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
