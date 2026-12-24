@@ -156,6 +156,12 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
 #jRec[aria-pressed="true"]{background:var(--danger);border-color:var(--danger);color:var(--surface)}
 @media (orientation:landscape) and (max-height:540px){.jpads{grid-template-columns:repeat(5,minmax(0,1fr))}.jpad{min-height:96px}.jpad svg{width:38px}}
 
+/* v6.5: zámek akordů – velká tlačítka, ostatní ovládání dole schované */
+#vSong.lock .bar .row{display:none}
+#vSong.lock .bar{grid-template-columns:1fr}
+#vSong.lock .pads .pad{min-height:88px;font-size:1.6rem}
+.pad.kid,.dg.kid{background:var(--star);border-color:var(--star);color:var(--bg)}
+
 /* v5: verze, nástroje, hraj od akordu */
 .ver{font-family:var(--mono);font-size:.7rem;font-weight:400;color:var(--muted);letter-spacing:0}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
@@ -278,7 +284,7 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
 
 <!-- ===== Seznam ===== -->
 <section id="vList">
-  <div class="top"><header><h1>Můj zpěvník <small class="ver">v6.4</small></h1><button class="primary" id="newBtn">+ Nová</button></header></div>
+  <div class="top"><header><h1>Můj zpěvník <small class="ver">v6.5</small></h1><button class="primary" id="newBtn">+ Nová</button></header></div>
   <div class="tools">
     <button id="jamBtn">🎸 Jamování</button>
     <button id="trainBtn">🎯 Trenažér</button>
@@ -354,6 +360,7 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
       <button id="nbBtn" type="button"></button>
       <button id="ytBtn" type="button" aria-expanded="false">📺 Video</button>
       <button id="dopBtn" type="button" aria-expanded="false">🎼 Doprovod</button>
+      <button id="lockBtn" type="button" aria-pressed="false">🔒 Zámek akordů</button>
     </div>
     <div class="from" id="fromPanel" hidden></div>
     <div class="yt" id="ytPanel" hidden></div>
@@ -767,8 +774,30 @@ function strum(notes,dir,at,vel){
 let usedNow=[],curIdx=-1;
 function markPads(i){document.querySelectorAll('#pads .pad,#strip .dg,#jPads .jpad').forEach(el=>el.classList.toggle('on',+el.dataset.u===i));}
 function silence(){release(.25);relHold('organ',.25);relHold('strings',1.2);curIdx=-1;markPads(-1);}
+// v6.5: zámek akordů: ať se ťukne na kterékoli tlačítko, zazní akord, který zrovna patří do písně.
+// Zvuk má vlastní kanál, takže ťukání nerozhodí doprovod.
+let padLock=false,kidG=null;
+function kidStop(rel){const g=kidG;if(!g)return;kidG=null;const now=actx.currentTime;
+  g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(g.gain.value,now);g.gain.linearRampToValueAtTime(0,now+rel);
+  setTimeout(()=>{try{g.disconnect();}catch(e){}},(rel+.3)*1000);}
+function kidTap(i){
+  if(!ytOcc.length||!audio())return;
+  const u=usedNow[curIdx>=0?curIdx:ytOcc[0]];if(!u)return;
+  kidStop(.08);
+  const g=actx.createGain(),now=actx.currentTime+.005;g.connect(ibus('guitar'));kidG=g;
+  voicing(u.c,cur.transpose||0,cur.capo||0).forEach((m,j)=>{const b=actx.createBufferSource(),ng=actx.createGain();
+    b.buffer=pluck(m);ng.gain.value=1.1*(1-j*.04);b.connect(ng);ng.connect(g);b.start(now+j*.02);});
+  document.querySelectorAll(`#pads .pad[data-u="${i}"],#strip .dg[data-u="${i}"]`).forEach(el=>{
+    el.classList.add('kid');clearTimeout(el._kid);el._kid=setTimeout(()=>el.classList.remove('kid'),220);});
+}
+function lockSet(on){
+  padLock=on;$('vSong').classList.toggle('lock',on);
+  $('lockBtn').textContent=on?'🔓 Odemknout':'🔒 Zámek akordů';$('lockBtn').setAttribute('aria-pressed',on);
+  $('pads').hidden=!(st.showPads||on)||!usedNow.length;
+}
 function playUsed(i){
   const u=usedNow[i];if(!u)return;
+  if(padLock){kidTap(i);return;}
   const I=inst(),autoOn=rhy.on&&st.auto&&I.guitar;
   if(curIdx===i&&(holdOn()||autoOn)){silence();return;}   // znovu ťuknout = ztichnout
   const notes=voicing(u.c,cur.transpose||0,cur.capo||0);
@@ -895,7 +924,7 @@ function rhyUI(){
 
 /* ---------- seznam ---------- */
 let cur=null,ctx='all';
-function show(v){['vList','vSong','vEdit','vJam','vTrain'].forEach(id=>$(id).hidden=id!==v);window.scrollTo(0,0);if(v!=='vSong')stop();if(v!=='vTrain')trainStop();rhyStop();silence();$('menu').hidden=true;$('fromPanel').hidden=true;dtStop(false);$('dopPanel').hidden=true;$('dopBtn').setAttribute('aria-expanded','false');if(v!=='vSong'||!cur||cur.id!==yt.song)ytClose();}
+function show(v){['vList','vSong','vEdit','vJam','vTrain'].forEach(id=>$(id).hidden=id!==v);window.scrollTo(0,0);if(v!=='vSong')stop();if(v!=='vTrain')trainStop();rhyStop();silence();$('menu').hidden=true;$('fromPanel').hidden=true;dtStop(false);$('dopPanel').hidden=true;$('dopBtn').setAttribute('aria-expanded','false');if(v!=='vSong')lockSet(false);if(v!=='vSong'||!cur||cur.id!==yt.song)ytClose();}
 function firstChords(t){const set=[];for(const l of parseSong(t))if(l.k==='ch')for(const it of l.items)if(it.c){const n=nameOf(it.c,0);if(!set.includes(n))set.push(n);}return set.slice(0,8).join(' ');}
 function renderList(){
   st.playlist=st.playlist.filter(id=>byId(id));
@@ -947,7 +976,7 @@ function renderSong(){
   $('strip').hidden=!st.showStrip||!used.length||!$('ytPanel').hidden;
   $('strip').innerHTML=used.map((u,i)=>{const f=shape((u.c.pc+t+120)%12,quality(u.c.suf));
     return`<div class="dg" data-u="${i}"><b>${esc(u.n)}</b>${f?svg(f):'<span class="na">bez hmatu</span>'}</div>`;}).join('');
-  $('pads').hidden=!st.showPads||!used.length;
+  $('pads').hidden=!(st.showPads||padLock)||!used.length;$('lockBtn').hidden=!used.length;
   $('pads').innerHTML=used.map((u,i)=>`<button class="pad" data-u="${i}">${esc(u.n)}</button>`).join('');
   $('padsBtn').textContent=st.showPads?'Skrýt tlačítka akordů':'Zobrazit tlačítka akordů';
   instBtns('snd_');
@@ -1418,7 +1447,7 @@ function dopStep(t){   // volá se každou šestnáctinu z rytmu
     if(dop.k>=ytOcc.length){later(t,()=>{rhyStop();silence();});dop.pos++;return;}
     const k=dop.k,ui=ytOcc[k],notes=dopNotes(k);
     curIdx=ui;
-    later(t,()=>{if(dop.on)playHold(notes);});
+    later(t,()=>{if(dop.on)playHold(notes);kidStop(.15);});
     if(inst().guitar&&!st.auto)strum(notes,'down',t,1);
     later(t,()=>{if(dop.on){markPads(ui);dopPaint(k);}});
     dop.len=dopLen(k);dop.start=dop.pos;dop.next+=dop.len*4;dop.k++;
@@ -1504,6 +1533,14 @@ $('dopBtn').onclick=()=>{
   P.hidden=false;$('dopBtn').setAttribute('aria-expanded','true');$('fromPanel').hidden=true;dopUI();
 };
 
+// v6.5: zámek jedním klepnutím: zamkne akordy a rovnou spustí doprovod
+$('lockBtn').onclick=()=>{
+  if(padLock){lockSet(false);return;}
+  if(!$('ytPanel').hidden){ytClose();renderSong();}
+  $('fromPanel').hidden=true;$('menu').hidden=true;
+  lockSet(true);if(!dop.on)dopStart(0);
+};
+
 /* ---------- široká obrazovka: hmaty do levého sloupce ---------- */
 {const mq=window.matchMedia('(min-width:900px)'),strip=$('strip'),home=document.createComment('strip');
   strip.parentNode.insertBefore(home,strip);
@@ -1552,6 +1589,7 @@ $('nextBtn').onclick=()=>step(1);
 $('play').onclick=()=>playing?stop():start();
 $('sheet').addEventListener('click',e=>{
   const sp=e.target.closest('.cp');
+  if(padLock){if(sp)kidTap(+sp.dataset.u);return;}      // zamčeno: text neskáče ani se nespouští posouvání
   if(sp&&dop.on){dopJump(+sp.dataset.k);return;}
   if(sp&&ytChordTap(+sp.dataset.k))return;
   if(sp){playUsed(+sp.dataset.u);sp.classList.add('on');setTimeout(()=>sp.classList.remove('on'),600);return;}  // akord v textu zahraje
