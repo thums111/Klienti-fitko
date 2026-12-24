@@ -1,7 +1,7 @@
 // Service worker – uloží aplikaci do mobilu, aby běžela i bez internetu.
 // Když nahraješ novou verzi aplikace, zvyš číslo verze níže (v1 -> v2),
 // jinak bude mobil dál používat starou uloženou verzi.
-const CACHE = 'fitko-v13';
+const CACHE = 'fitko-v14';
 const FILES = [
   './',
   './index.html',
@@ -30,6 +30,7 @@ self.addEventListener('activate', e => {
 //    bez internetu z uložené kopie. Ostatní soubory: z uložené kopie.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  if (e.request.url.includes('?kontrola=')) return;   // dotaz na novou verzi jde vždy přímo na web
   if (e.request.mode === 'navigate') {
     e.respondWith(
       fetch(e.request, { cache: 'no-cache' }).then(res => {
