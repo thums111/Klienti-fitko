@@ -1,6 +1,6 @@
-// Service worker appky Tenis kondice – jde otevřít i bez internetu.
+// Service worker appky Kondice – jde otevřít i bez internetu.
 // Nejdřív zkusí internet (vždy nejnovější verze), bez internetu vezme uloženou kopii.
-const CACHE = 'tenis-v3.0', OBR = 'tenis-obr-1';
+const CACHE = 'tenis-v3.1', OBR = 'tenis-obr-1';
 const FILES = ['./', './index.html', './cviky.js', './manifest.webmanifest', './ikona-192.png', './ikona-512.png', './favicon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
@@ -9,7 +9,7 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  // jen soubory appky Tenis kondice, ostatních appek se nedotýkáme
+  // jen soubory appky Kondice, ostatních appek se nedotýkáme
   if (e.request.method !== 'GET' || u.origin !== location.origin || !u.pathname.includes('/tenis/')) return;
   // obrázky cviků se nemění: jednou stažené se berou z paměti
   if (u.pathname.includes('/tenis/img/')) {

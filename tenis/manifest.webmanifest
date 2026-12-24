@@ -1,7 +1,7 @@
 {
   "id": "tenis-kondice",
-  "name": "Tenis kondice",
-  "short_name": "Tenis",
+  "name": "Kondice",
+  "short_name": "Kondice",
   "description": "Kondiční trénink klienta: plán, časovač, výkony a deník",
   "lang": "cs",
   "start_url": "./",

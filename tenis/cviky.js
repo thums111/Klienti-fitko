@@ -1,4 +1,4 @@
-/* Tenis kondice: knihovna cviků a postavičky (dřív Tabata trenér).
+/* Kondice: knihovna cviků a postavičky (dřív Tabata trenér).
    Ilustrace: Exercise data by RepDB (https://repdb.co), odkaz v appce musí zůstat. Figurína a texty jsou vlastní. */
 const KR=(()=>{
 const u2=(k,o)=>o=='b'?{a:`img/${k}-a.webp`,b:`img/${k}-b.webp`}:{a:`img/${k}-a.webp`};
