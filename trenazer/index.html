@@ -322,7 +322,7 @@
 <body>
 
 <div class="hlavicka">
-  <h1>Trenažér <small style="color:#555">(verze 10.0)</small><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>Trenažér <small style="color:#555">(verze 10.1)</small><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <button class="rezim" id="btnSport" title="Přepnout kolo / běh">🚴 Kolo</button>
   <button id="btnKolo">Připojit kolo</button>
   <button id="btnPas">❤ Připojit tep</button>
@@ -3139,7 +3139,7 @@ const STANICE = [
 const radio = new Audio();
 radio.preload = 'none';
 let radioChce = false;        // uživatel chce, aby hrálo
-let radioProud = 0, radioPokusy = 0;
+let radioProud = 0;
 const radioHlasitost = document.getElementById('radioHlasitost');
 try { const u = localStorage.getItem('radioHlasitost'); if (u) radioHlasitost.value = u; } catch (e) {}
 radio.volume = radioHlasitost.value / 100;
@@ -3156,7 +3156,7 @@ function radioPust() {
   radio.src = st.proudy[radioProud] + '?t=' + Date.now();   // ?t= ať se nevezme stará mezipaměť
   radioStav('Ladím ' + st.nazev + '…');
   radioTlacitka(true);
-  radio.play().catch(radioChyba);
+  radio.play().catch(() => {});                             // výpadky řeší hlídač níže
 }
 function radioZastav(text) {
   radioChce = false;
@@ -3165,18 +3165,42 @@ function radioZastav(text) {
   radioStav(text || '⏹ ' + STANICE[0].nazev);
   radioTlacitka(false);
 }
-// Výpadek: zkusíme záložní adresu, pak znovu po 5 s. Po 6 neúspěších to vzdáme.
-function radioChyba() {
-  if (!radioChce) return;
-  radioPokusy++;
-  if (radioPokusy > 6) { radioPokusy = 0; radioZastav('Rádio nejde naladit – je internet?'); return; }
-  radioProud = (radioProud + 1) % STANICE[0].proudy.length;
-  radioStav('Spojení vypadlo, zkouším znovu…');
-  setTimeout(() => { if (radioChce) radioPust(); }, radioPokusy <= 2 ? 300 : 5000);
+// Výpadek: hlídač zkouší střídavě obě adresy, dokud rádio nenaskočí nebo ho nevypneš.
+function radioZnovu() { radioProud = (radioProud + 1) % STANICE[0].proudy.length; radioPust(); }   // střídá adresy vysílání
+// ===== Hlídač rádia (stejný ve všech appkách) =====
+// Každé 2 s se podívá, jestli rádio opravdu hraje. Když spadne wifi nebo vysílání, zkouší ho pustit znovu,
+// dokud se to nepovede nebo rádio nevypneš. Pauzu ze sluchátek nebo při hovoru nechá být.
+// o.chce() = má hrát, o.prvek() = přehrávač, o.hleda() = zrovna se ladí, o.znovu() = pustit znovu, o.stav(text)
+function hlidejRadio(o) {
+  const PAUZY = [3, 5, 10, 20, 30];          // po kolika sekundách další pokus
+  let pokus = 0, dobre = Date.now(), dalsi = 0, pozice = -1, hralo = false;
+  const kontrola = () => {
+    const t = Date.now();
+    if (!o.chce()) { pokus = 0; dalsi = 0; hralo = false; pozice = -1; dobre = t; return; }
+    if (o.hleda()) { dobre = t; dalsi = 0; hralo = false; return; }
+    const a = o.prvek(), mrtve = !a.getAttribute('src') || a.error || a.ended;
+    if (!mrtve && !a.paused && a.currentTime !== pozice) {      // zvuk běží
+      pozice = a.currentTime;
+      if (pozice > 0) { pokus = 0; dalsi = 0; hralo = true; dobre = t; }
+      return;
+    }
+    if (!mrtve && a.paused && hralo) { dobre = t; return; }     // pozastavil to telefon nebo sluchátka
+    if (!mrtve && t - dobre < 12000) return;                    // chvilka načítání nevadí
+    if (!dalsi) dalsi = t + (pokus ? PAUZY[Math.min(pokus - 1, 4)] * 1000 : 1000);
+    o.stav(navigator.onLine === false ? 'Čekám na internet…' : 'Spojení vypadlo, zkouším znovu…');
+    if (t < dalsi) return;
+    pokus++; dalsi = 0; dobre = t; hralo = false; pozice = -1;
+    o.znovu();
+  };
+  setInterval(kontrola, 2000);
+  window.addEventListener('online', () => {                     // wifi je zpátky → nečekat
+    const t = Date.now(); if (dalsi) dalsi = Math.min(dalsi, t + 1000); dobre = Math.min(dobre, t - 9000);
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kontrola(); });
 }
-radio.addEventListener('error', radioChyba);
+hlidejRadio({ chce: () => radioChce, prvek: () => radio, hleda: () => false, znovu: radioZnovu, stav: radioStav });
 radio.addEventListener('stalled', () => { if (radioChce) radioStav('Načítám… (slabý signál?)'); });
-radio.addEventListener('playing', () => { radioPokusy = 0; radioStav('▶ ' + STANICE[0].nazev); });
+radio.addEventListener('playing', () => { radioStav('▶ ' + STANICE[0].nazev); });
 
 document.getElementById('radioPlay').addEventListener('click', () => radioChce ? radioZastav() : radioPust());
 radioHlasitost.addEventListener('input', () => {

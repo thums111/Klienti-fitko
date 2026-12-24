@@ -60,7 +60,7 @@ nav{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid va
 nav button{flex:1;max-width:215px;border:0;border-radius:0;border-top:4px solid transparent;min-height:60px;background:none;padding:6px 2px}
 nav button.on{background:none;color:var(--acc);border-color:var(--acc)}
 </style>
-<header><div class="w"><div><div class="row" style="flex-wrap:nowrap;gap:6px"><h1>Tenis kondice<small>v2.4</small></h1><button data-a="upd" id="ub" class="ic" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></div><span id="sy" role="status"></span></div><div class="row" style="flex-wrap:nowrap"><select id="bv" class="bsel" aria-label="Barvy" title="Barvy"></select><button data-a="cela" id="fb" class="ic" title="Celá obrazovka (klávesa F)" aria-label="Celá obrazovka"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button data-a="rad" id="rb" aria-label="Rádio"><span class="ik"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M19 15a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/></svg></span><span class="tx">Rádio</span></button><button data-a="set" aria-label="Nastavení"><span class="ik"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6"/></svg></span><span class="tx">Nastavení</span></button></div></div></header>
+<header><div class="w"><div><div class="row" style="flex-wrap:nowrap;gap:6px"><h1>Tenis kondice<small>v2.5</small></h1><button data-a="upd" id="ub" class="ic" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></div><span id="sy" role="status"></span></div><div class="row" style="flex-wrap:nowrap"><select id="bv" class="bsel" aria-label="Barvy" title="Barvy"></select><button data-a="cela" id="fb" class="ic" title="Celá obrazovka (klávesa F)" aria-label="Celá obrazovka"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button data-a="rad" id="rb" aria-label="Rádio"><span class="ik"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M19 15a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/></svg></span><span class="tx">Rádio</span></button><button data-a="set" aria-label="Nastavení"><span class="ik"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6"/></svg></span><span class="tx">Nastavení</span></button></div></div></header>
 <style>
 .court{background:var(--clay);color:var(--hi);position:relative;overflow:hidden}
 .court>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.16}
@@ -1232,7 +1232,7 @@ const HELP=[
 ['Úprava a mazání cviků',['Záložka <b>Cviky</b>, vyber část a u cviku dej <b>Upravit</b>.','Přepiš, co chceš, a dej <b>Uložit</b>. Je tam i <b>Smazat cvik</b>.','Smazané cviky jsou úplně dole a jdou obnovit.'],'<b>Zapnuto / Vypnuto</b> určuje, jestli se cvik dostane do návrhů.'],
 ['Barvy',['Na počítači a televizi je vybereš <b>nahoře v roletce</b>.','Na mobilu jsou v <b>Nastavení</b>, hned první.'],'Každé zařízení si pamatuje svoje, třeba televize neonovou a mobil modrou.'],
 ['SM lana jako tabata',['Záložka <b>Cviky → Vytrvalost</b>, u cviku <b>Tabata: SM lana</b> dej <b>Upravit</b>.','Napiš názvy cviků, každý na vlastní řádek. Když jich je míň než osm, zopakují se.','Dej <b>Uložit</b>.'],'Jede se 8 kol, 20 sekund práce a 10 sekund pauza. Do plánu lana přidáš přes <b>Přidat cvik</b>.'],
-['Rádio Evropa 2',['Nahoře ťukni na <b>Rádio</b> a pusť ho.','Hlasitost, basy, středy a výšky nastavíš tamtéž.'],'Hraje dál i při tréninku.'],
+['Rádio Evropa 2',['Nahoře ťukni na <b>Rádio</b> a pusť ho.','Hlasitost, basy, středy a výšky nastavíš tamtéž.'],'Hraje dál i při tréninku. Když vypadne internet, samo se zase připojí.'],
 ['Celá obrazovka, monitor a televize',['Nahoře ťukni na <b>čtyři rohy</b>, na počítači stačí klávesa <b>F</b>. Stejně to i vypneš.','<b>Další možnosti → Ukázat plán na monitoru</b>.','Odtud jde trénink rovnou spustit.'],'Trénink spouštěj a zapisuj vždy na jednom zařízení.'],
 ['Víc zařízení',['<b>Nastavení → Propojit zařízení</b>, vlož klíč a heslo. Stačí jednou.','Nahoře pak svítí <b>Uloženo</b> a zápisy se do minuty objeví všude.','Nechceš čekat? <b>Nastavení → Zařízení je propojené → Srovnat teď</b>.'],'Klíč a heslo nikomu nedávej. Kdo má obojí, vidí celý deník.'],
 ['Aktualizace a zálohy',['Novou verzi appka sama ohlásí. Ručně: ťukni na <b>kulatou šipku vedle čísla verze</b>.','Zálohu stáhneš v <b>Nastavení → Záloha</b>.'],'Když něco smažeš omylem, ťukni hned dole na <b>Vrátit</b>.']];
@@ -1278,16 +1278,47 @@ function rS(t){RD.st=t;document.querySelectorAll('[data-a=rad]').forEach(b=>b.cl
 const rClr=()=>[au,ae].forEach(a=>{a.pause();a.removeAttribute('src');a.load()});
 const rTry=(a,u)=>new Promise(res=>{let h=0;const k=o=>{if(h)return;h=1;clearTimeout(t);a.removeEventListener('playing',y);a.removeEventListener('error',n);res(o)},y=()=>k(1),n=()=>k(0),t=setTimeout(n,9000);a.addEventListener('playing',y);a.addEventListener('error',n);a.src=u;a.play().catch(n)});
 async function rDb(){for(const q of['de1','de2','fi1','nl1'])try{const o=await fetch('https://'+q+'.api.radio-browser.info/json/stations/search?name=evropa%202&countrycode=CZ&hidebroken=true&order=clickcount&reverse=true&limit=40');if(!o.ok)continue;return(await o.json()).filter(x=>/^evropa\s*2/i.test((x.name||'').trim())&&(x.url_resolved||x.url||'').startsWith('https://')).sort((a,b)=>/^evropa\s*2\s*$/i.test(b.name)-/^evropa\s*2\s*$/i.test(a.name)).map(x=>x.url_resolved||x.url)}catch(e){}return[]}
-async function rGo(){const me=++RD.n;RD.on=1;rClr();let ul='';try{ul=localStorage.getItem('evropa2Url')||''}catch(e){}
+async function rGo(){const me=++RD.n;RD.on=RD.h=1;rClr();let ul='';try{ul=localStorage.getItem('evropa2Url')||''}catch(e){}
   if(eqOn()&&eqP())ec.resume?.();
   for(const db of[0,1]){rS(db?'Hledám aktuální adresu…':'Připojuji…');const L=[...new Set([ul,'https://ice.actve.net/fm-evropa2-128','https://ice.actve.net/web-e2-csweb',...(db?await rDb():[])].filter(Boolean))];
     for(const u of L){if(me!=RD.n)return;let q=eqOn()&&!RP.no.includes(u)&&eqP(),o;ra=q?ae:au;eqN();o=await rTry(ra,u);if(me!=RD.n)return;
-      if(!o&&q){rClr();ra=au;o=await rTry(au,u);if(me!=RD.n)return;if(o){RP.no.push(u);saveR();q=0}}
-      if(o){RD.url=u;try{localStorage.setItem('evropa2Url',u)}catch(e){}return rS(eqOn()&&!q?'Hraje, ale ekvalizér u ní nejde':'Hraje')}rClr()}}
-  RD.on=0;rS('Evropa 2 nejde naladit. Je internet?')}
+      if(!o&&q&&!RD.eok){rClr();ra=au;o=await rTry(au,u);if(me!=RD.n)return;if(o){RP.no.push(u);saveR();q=0}}
+      if(o){if(q)RD.eok=1;RD.h=0;RD.url=u;try{localStorage.setItem('evropa2Url',u)}catch(e){}return rS(eqOn()&&!q?'Hraje, ale ekvalizér u ní nejde':'Hraje')}rClr()}}
+  RD.h=0;rS(navigator.onLine===false?'Čekám na internet…':'Nejde naladit, zkouším dál…')}
 function rZm(){eqN();if(RD.on&&ra==au&&eqOn()&&RD.url&&!RP.no.includes(RD.url))rGo()}
-function rStop(){RD.n++;RD.on=0;rClr();rS('Vypnuto')}
-let rO=0;for(const a of[au,ae]){const znovu=()=>{if(RD.on&&a==ra&&a.getAttribute('src')&&RD.st.startsWith('Hraje')&&!rO)rO=setTimeout(()=>{rO=0;if(RD.on)rGo()},2000)};a.addEventListener('error',znovu);a.addEventListener('ended',znovu)}
+function rStop(){RD.n++;RD.on=RD.h=0;rClr();rS('Vypnuto')}
+// ===== Hlídač rádia (stejný ve všech appkách) =====
+// Každé 2 s se podívá, jestli rádio opravdu hraje. Když spadne wifi nebo vysílání, zkouší ho pustit znovu,
+// dokud se to nepovede nebo rádio nevypneš. Pauzu ze sluchátek nebo při hovoru nechá být.
+// o.chce() = má hrát, o.prvek() = přehrávač, o.hleda() = zrovna se ladí, o.znovu() = pustit znovu, o.stav(text)
+function hlidejRadio(o) {
+  const PAUZY = [3, 5, 10, 20, 30];          // po kolika sekundách další pokus
+  let pokus = 0, dobre = Date.now(), dalsi = 0, pozice = -1, hralo = false;
+  const kontrola = () => {
+    const t = Date.now();
+    if (!o.chce()) { pokus = 0; dalsi = 0; hralo = false; pozice = -1; dobre = t; return; }
+    if (o.hleda()) { dobre = t; dalsi = 0; hralo = false; return; }
+    const a = o.prvek(), mrtve = !a.getAttribute('src') || a.error || a.ended;
+    if (!mrtve && !a.paused && a.currentTime !== pozice) {      // zvuk běží
+      pozice = a.currentTime;
+      if (pozice > 0) { pokus = 0; dalsi = 0; hralo = true; dobre = t; }
+      return;
+    }
+    if (!mrtve && a.paused && hralo) { dobre = t; return; }     // pozastavil to telefon nebo sluchátka
+    if (!mrtve && t - dobre < 12000) return;                    // chvilka načítání nevadí
+    if (!dalsi) dalsi = t + (pokus ? PAUZY[Math.min(pokus - 1, 4)] * 1000 : 1000);
+    o.stav(navigator.onLine === false ? 'Čekám na internet…' : 'Spojení vypadlo, zkouším znovu…');
+    if (t < dalsi) return;
+    pokus++; dalsi = 0; dobre = t; hralo = false; pozice = -1;
+    o.znovu();
+  };
+  setInterval(kontrola, 2000);
+  window.addEventListener('online', () => {                     // wifi je zpátky → nečekat
+    const t = Date.now(); if (dalsi) dalsi = Math.min(dalsi, t + 1000); dobre = Math.min(dobre, t - 9000);
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kontrola(); });
+}
+hlidejRadio({chce:()=>!!RD.on,prvek:()=>ra,hleda:()=>!!RD.h,znovu:rGo,stav:rS});
 const rEq=()=>`<label>Zvuk</label>${chips('rp',EP,[RP.b,RP.s,RP.v].join())}<div class="eqr">${[['b','Basy'],['s','Středy'],['v','Výšky']].map(([k,n])=>`<label for="q${k}">${n}</label><input type="range" id="q${k}" data-q="${k}" min="-12" max="12" step="1" value="${RP[k]}"><b id="t${k}">${RP[k]>0?'+':''}${RP[k]}</b>`).join('')}</div>`;
 function shRad(){open(`<div class="row sp"><h3>Rádio Evropa 2</h3>${xb}</div><p id="rst" role="status">${esc(RD.st||'Vypnuto')}</p><button class="go" id="rpl" data-a="rpl" style="width:100%">${RD.on?'Vypnout Evropu 2':'Pustit Evropu 2'}</button><div class="eqr" style="margin-top:14px"><label for="qh">Hlasitost</label><input type="range" id="qh" data-q="h" min="0" max="100" step="5" value="${RP.h}"><b id="th">${RP.h}</b></div><div id="req">${rEq()}</div>`)}
 /* --- propojení zařízení: šifrované soubory v soukromém repozitáři na GitHubu ---

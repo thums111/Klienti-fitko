@@ -407,7 +407,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.05</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.06</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -636,7 +636,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.05';
+const VERZE = '2.06';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -3369,40 +3369,75 @@ const E2 = {
   }
 };
 
+let radioN = 0, radioLadi = 0;   // číslo ladění (starší hledání po vypnutí skončí); které ladění zrovna běží
+let radioEqHralo = false;        // ekvalizér už hrál → chyba je výpadek, ne zákaz úpravy zvuku
 async function radioPust() {
-  radioChce = true;
+  const me = ++radioN;
+  radioChce = true; radioLadi = me;
   radioTlacitka(true);
+  try { await radioNalad(() => radioChce && me === radioN); } finally { if (radioLadi === me) radioLadi = 0; }
+}
+async function radioNalad(chce) {
+  let eqNejel = false;
   if (eqZapnuty() && !nacti(KLIC_EQNEJDE, false) && pripravEq()) {   // nejdřív zkusit přes ekvalizér
     radio = radioEq; eqCtx.resume && eqCtx.resume();
     for (const url of await E2.kandidati(false)) {
-      if (!radioChce) return;
+      if (!chce()) return;
       radioStav('Připojuji (ekvalizér)…');
-      if (await E2.zkus(radioEq, url, 6000)) { E2.uloz(url); ukazEqStav(); return; }
+      if (await E2.zkus(radioEq, url, 6000)) { E2.uloz(url); radioEqHralo = true; ukazEqStav(); return; }
     }
+    if (!chce()) return;
     radioEq.removeAttribute('src'); radioEq.load();
-    uloz(KLIC_EQNEJDE, true);                           // rádio úpravu zvuku nedovolí → příště hned normálně
+    if (radioEqHralo) { radioStav('Nejde naladit, zkouším dál…'); return; }   // výpadek: hlídač to za chvíli zkusí znovu
+    eqNejel = true;
   }
   radio = radioPlain;
   ukazEqStav();
-  const ok = await E2.najdiAPust(radio, t => radioChce && radioStav(t), () => radioChce);
-  if (!ok && radioChce) radioZastav('Rádio nejde naladit – je internet?');
+  const ok = await E2.najdiAPust(radio, t => chce() && radioStav(t), chce);
+  if (!chce()) return;
+  if (!ok) radioStav(navigator.onLine === false ? 'Čekám na internet…' : 'Nejde naladit, zkouším dál…');
+  else if (eqNejel) { uloz(KLIC_EQNEJDE, true); ukazEqStav(); }   // rádio úpravu zvuku nedovolí → příště hned normálně
 }
 function radioZastav(text) {
-  radioChce = false;
+  radioChce = false; radioN++; radioLadi = 0;
   for (const a of [radioPlain, radioEq]) { a.pause(); a.removeAttribute('src'); a.load(); }   // úplně odpojit proud – nežere data
   radioStav(text || '⏹ ' + STANICE[0].nazev);
   radioTlacitka(false);
 }
-// Výpadek během hraní: po chvilce se znovu naladí (projde adresy znovu)
-let radioObnova = null;
-function radioChyba() {
-  if (!radioChce || radioObnova) return;
-  radioStav('Spojení vypadlo, zkouším znovu…');
-  radioObnova = setTimeout(() => { radioObnova = null; if (radioChce) radioPust(); }, 1500);
+// ===== Hlídač rádia (stejný ve všech appkách) =====
+// Každé 2 s se podívá, jestli rádio opravdu hraje. Když spadne wifi nebo vysílání, zkouší ho pustit znovu,
+// dokud se to nepovede nebo rádio nevypneš. Pauzu ze sluchátek nebo při hovoru nechá být.
+// o.chce() = má hrát, o.prvek() = přehrávač, o.hleda() = zrovna se ladí, o.znovu() = pustit znovu, o.stav(text)
+function hlidejRadio(o) {
+  const PAUZY = [3, 5, 10, 20, 30];          // po kolika sekundách další pokus
+  let pokus = 0, dobre = Date.now(), dalsi = 0, pozice = -1, hralo = false;
+  const kontrola = () => {
+    const t = Date.now();
+    if (!o.chce()) { pokus = 0; dalsi = 0; hralo = false; pozice = -1; dobre = t; return; }
+    if (o.hleda()) { dobre = t; dalsi = 0; hralo = false; return; }
+    const a = o.prvek(), mrtve = !a.getAttribute('src') || a.error || a.ended;
+    if (!mrtve && !a.paused && a.currentTime !== pozice) {      // zvuk běží
+      pozice = a.currentTime;
+      if (pozice > 0) { pokus = 0; dalsi = 0; hralo = true; dobre = t; }
+      return;
+    }
+    if (!mrtve && a.paused && hralo) { dobre = t; return; }     // pozastavil to telefon nebo sluchátka
+    if (!mrtve && t - dobre < 12000) return;                    // chvilka načítání nevadí
+    if (!dalsi) dalsi = t + (pokus ? PAUZY[Math.min(pokus - 1, 4)] * 1000 : 1000);
+    o.stav(navigator.onLine === false ? 'Čekám na internet…' : 'Spojení vypadlo, zkouším znovu…');
+    if (t < dalsi) return;
+    pokus++; dalsi = 0; dobre = t; hralo = false; pozice = -1;
+    o.znovu();
+  };
+  setInterval(kontrola, 2000);
+  window.addEventListener('online', () => {                     // wifi je zpátky → nečekat
+    const t = Date.now(); if (dalsi) dalsi = Math.min(dalsi, t + 1000); dobre = Math.min(dobre, t - 9000);
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kontrola(); });
 }
+hlidejRadio({ chce: () => radioChce, prvek: () => radio, hleda: () => !!radioLadi, znovu: radioPust, stav: radioStav });
 for (const a of [radioPlain, radioEq]) {
   a.addEventListener('playing', () => { radioStav('▶ ' + STANICE[0].nazev + (a === radioEq ? ' 🎚️' : '')); });
-  a.addEventListener('error', () => { if (!E2.hleda && a === radio && a.getAttribute('src')) radioChyba(); });
   a.addEventListener('stalled', () => { if (radioChce && !E2.hleda && a === radio) radioStav('Načítám… (slabý signál?)'); });
 }
 

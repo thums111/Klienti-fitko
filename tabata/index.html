@@ -310,7 +310,7 @@
 <div class="top">
   <div class="head">
     <div class="logo">⏱️</div>
-    <h1>TABATA <span class="tw">TRENÉR</span> <small>v2.8</small></h1><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button>
+    <h1>TABATA <span class="tw">TRENÉR</span> <small>v2.9</small></h1><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button>
     <button class="hbtn" id="btnSett" title="Ukázat nastavení">⚙️</button>
     <button class="hbtn" id="btnSound" title="Zvuk zapnout / vypnout">🔊</button>
     <button class="hbtn" id="btnFull" title="Celá obrazovka">⛶</button>
@@ -394,7 +394,7 @@
 <audio id="radio" preload="none"></audio>
 
 <script>
-const VERSION="v2.8";
+const VERSION="v2.9";
 const DEFAULT_URL="https://ice.actve.net/fm-evropa2-128";
 /* klíč, popisek, barva, min, max, krok */
 const FIELDS=[
@@ -573,17 +573,47 @@ const E2 = {
   }
 };
 
-$("btnRadio").onclick=async()=>{
-  if(radioOn){ radioOn=false; radio.pause(); radio.removeAttribute("src"); radio.load(); radioUI("Připraveno"); return; }
-  radioOn=true; radio.volume=radioVol(); radioUI("Připojuji…");
-  const ok=await E2.najdiAPust(radio, t=>radioOn&&radioUI(t), ()=>radioOn);
-  if(!ok&&radioOn){ radioOn=false; radio.removeAttribute("src"); radio.load(); radioUI("Evropa 2 nejde naladit – je internet?"); }
+let radioN=0;   // číslo ladění: když rádio vypneš a zapneš, starší hledání skončí
+async function radioPust(){ const me=++radioN, chce=()=>radioOn&&me===radioN;
+  radio.volume=radioVol(); radioUI("Připojuji…");
+  const ok=await E2.najdiAPust(radio, t=>chce()&&radioUI(t), chce);
+  if(!ok&&chce()) radioUI(navigator.onLine===false?"Čekám na internet…":"Nejde naladit, zkouším dál…"); }
+$("btnRadio").onclick=()=>{
+  if(radioOn){ radioOn=false; radioN++; radio.pause(); radio.removeAttribute("src"); radio.load(); radioUI("Připraveno"); return; }
+  radioOn=true; radioPust();
 };
-// výpadek během hraní: zkusí to znovu sám
-let e2Obnova=null;
-radio.addEventListener("error",()=>{ if(!radioOn||e2Obnova||E2.hleda) return; e2Obnova=setTimeout(async()=>{ e2Obnova=null;
-  if(!radioOn) return; const ok=await E2.najdiAPust(radio,t=>radioOn&&radioUI(t),()=>radioOn);
-  if(!ok&&radioOn){ radioOn=false; radioUI("Evropa 2 nejde naladit – je internet?"); } },1500); });
+// ===== Hlídač rádia (stejný ve všech appkách) =====
+// Každé 2 s se podívá, jestli rádio opravdu hraje. Když spadne wifi nebo vysílání, zkouší ho pustit znovu,
+// dokud se to nepovede nebo rádio nevypneš. Pauzu ze sluchátek nebo při hovoru nechá být.
+// o.chce() = má hrát, o.prvek() = přehrávač, o.hleda() = zrovna se ladí, o.znovu() = pustit znovu, o.stav(text)
+function hlidejRadio(o) {
+  const PAUZY = [3, 5, 10, 20, 30];          // po kolika sekundách další pokus
+  let pokus = 0, dobre = Date.now(), dalsi = 0, pozice = -1, hralo = false;
+  const kontrola = () => {
+    const t = Date.now();
+    if (!o.chce()) { pokus = 0; dalsi = 0; hralo = false; pozice = -1; dobre = t; return; }
+    if (o.hleda()) { dobre = t; dalsi = 0; hralo = false; return; }
+    const a = o.prvek(), mrtve = !a.getAttribute('src') || a.error || a.ended;
+    if (!mrtve && !a.paused && a.currentTime !== pozice) {      // zvuk běží
+      pozice = a.currentTime;
+      if (pozice > 0) { pokus = 0; dalsi = 0; hralo = true; dobre = t; }
+      return;
+    }
+    if (!mrtve && a.paused && hralo) { dobre = t; return; }     // pozastavil to telefon nebo sluchátka
+    if (!mrtve && t - dobre < 12000) return;                    // chvilka načítání nevadí
+    if (!dalsi) dalsi = t + (pokus ? PAUZY[Math.min(pokus - 1, 4)] * 1000 : 1000);
+    o.stav(navigator.onLine === false ? 'Čekám na internet…' : 'Spojení vypadlo, zkouším znovu…');
+    if (t < dalsi) return;
+    pokus++; dalsi = 0; dobre = t; hralo = false; pozice = -1;
+    o.znovu();
+  };
+  setInterval(kontrola, 2000);
+  window.addEventListener('online', () => {                     // wifi je zpátky → nečekat
+    const t = Date.now(); if (dalsi) dalsi = Math.min(dalsi, t + 1000); dobre = Math.min(dobre, t - 9000);
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kontrola(); });
+}
+hlidejRadio({chce:()=>radioOn,prvek:()=>radio,hleda:()=>E2.hleda,znovu:radioPust,stav:t=>radioUI(t)});
 radio.addEventListener("playing",()=>radioOn&&radioUI("Hraje"));
 radio.addEventListener("waiting",()=>radioOn&&radioUI("Načítám…"));
 $("radioVol").oninput=()=>{ radio.volume=radioVol(); try{localStorage.setItem("tabataVol",$("radioVol").value);}catch(e){} };
