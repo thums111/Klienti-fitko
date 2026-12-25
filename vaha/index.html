@@ -41,7 +41,7 @@ summary{color:var(--dim);padding:4px 0}
 </head>
 <body>
 <main>
-<h1>Moje váha <small class="ver">v0.3</small><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+<h1>Moje váha <small class="ver">v0.4</small><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
 <div class="card">
   <div id="kg">--,- <span>kg</span></div>
   <div id="stav">Šlápni na váhu, ať se rozsvítí, a ťukni na Připojit.</div>
@@ -66,6 +66,7 @@ const ukaz=k=>{$('kg').firstChild.nodeValue=cz(k)+' '};
 
 // Rámec: hlavička, délka (2 B), pořadí, data (typ + obsah), kontrolní součet
 function rozlusti(b){
+  if(b[0]===0x55&&b[1]===0xAA)return rozlusti55(b);
   if(b.length<9||b[3]!==0)return null;
   let s=0;for(let i=4;i<b.length-1;i++)s+=b[i];
   if((s&31)!==(b[b.length-1]&31))return null;
@@ -77,7 +78,18 @@ function rozlusti(b){
   return null;
 }
 
-let posledni=0,casovac=null,hotovo=false,cekajici=null,predchozi='';
+// Mírova R-MSC01 (služba 1a10): 55 aa, typ, délka (2 B), obsah, kontrolní součet; váha v setinách kg
+function rozlusti55(b){
+  const n=b.length;if(n<6||((b[3]<<8)|b[4])!==n-6)return null;
+  let s=0;for(let i=0;i<n-1;i++)s+=b[i];
+  if((s&255)!==b[n-1])return null;
+  const kg=((b[n-3]<<8)|b[n-2])/100;
+  if(b[2]===0x21&&n===11)return{typ:'živě',kg,ceka:6000};
+  if(b[2]===0x24&&n===12)return{typ:'ustáleno',kg};
+  return null;
+}
+
+let konecV=0,posledni=0,casovac=null,hotovo=false,cekajici=null,predchozi='';
 function prijem(e){
   const v=e.target.value,b=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
   const hex=[...b].map(x=>x.toString(16).padStart(2,'0')).join(' ');
@@ -86,16 +98,18 @@ function prijem(e){
   // Uložené záznamy z paměti váhy zatím jen zapisujeme do výpisu (mohou být i od někoho jiného)
   if(!r||r.typ==='záznam')return;
   if(r.kg<5){hotovo=false;posledni=0;clearTimeout(casovac);return}
+  // nové vážení bez odpojení: po výsledku váha chvíli mlčí, pak zase posílá živá čísla
+  if(hotovo&&r.ceka&&Date.now()-konecV>8000){hotovo=false;posledni=0}
   if(hotovo)return;
   ukaz(r.kg);
   if(r.typ==='ustáleno'){clearTimeout(casovac);return konec(r.kg)}
   if(Math.abs(r.kg-posledni)>=0.05){
     posledni=r.kg;stav('Vážím, stůj v klidu…');
-    clearTimeout(casovac);casovac=setTimeout(()=>konec(r.kg),2500);
+    clearTimeout(casovac);casovac=setTimeout(()=>konec(r.kg),r.ceka||2500);
   }
 }
 function konec(k){
-  hotovo=true;cekajici=null;$('dotaz').style.display='none';
+  hotovo=true;konecV=Date.now();cekajici=null;$('dotaz').style.display='none';
   const p=data[data.length-1];
   if(p&&Math.abs(p.kg-k)<=3)return zapis(k);
   cekajici=k;$('dotaz').style.display='flex';
@@ -145,7 +159,7 @@ $('pripojit').onclick=async()=>{
   if(navigator.bluetooth.getAvailability&&!await navigator.bluetooth.getAvailability())return stav('Zapni v telefonu Bluetooth a zkus to znovu.');
   const bt=$('pripojit');let z;
   try{
-    z=await navigator.bluetooth.requestDevice(vsechna?{acceptAllDevices:true,optionalServices:SLUZBY}:{filters:[{namePrefix:'R-MSC'},{services:[0xffb0]}],optionalServices:SLUZBY});
+    z=await navigator.bluetooth.requestDevice(vsechna?{acceptAllDevices:true,optionalServices:SLUZBY}:{filters:[{namePrefix:'R-MSC'},{services:[0xffb0]},{services:[0x1a10]}],optionalServices:SLUZBY});
   }catch(e){log('výběr: '+e.message);vsechna=true;return stav('Nebyla v seznamu? Šlápni na ni a ťukni znovu, ukážu všechna zařízení v okolí. ('+e.name+')')}
   bt.disabled=true;stav('Připojuji…');hotovo=false;posledni=0;
   let spojeno=false,chyba='';
@@ -161,10 +175,12 @@ $('pripojit').onclick=async()=>{
       const g=await limit(z.gatt.connect(),10000);
       log('připojeno: '+z.name);
       krok='služba váhy';
-      let s;
-      try{s=await limit(g.getPrimaryService(0xffb0),8000)}
-      catch(e){
-        if(e.name!=='NotFoundError')throw e;
+      let s=null,kanaly;
+      for(const [sl,kan] of [[0x1a10,[0x2a10,0x2a12]],[0xffb0,[0xffb2,0xffb3]]]){
+        try{s=await limit(g.getPrimaryService(sl),8000);kanaly=kan;break}
+        catch(e){if(e.name!=='NotFoundError')throw e}
+      }
+      if(!s){
         await prozkoumej(g);
         if(!g.connected)throw new Error('váha se odpojila');
         spojeno=true;bt.disabled=false;
@@ -173,7 +189,7 @@ $('pripojit').onclick=async()=>{
         return;
       }
       krok='příjem dat';let ok=0;
-      for(const u of [0xffb2,0xffb3]){
+      for(const u of kanaly){
         try{
           const c=await limit(s.getCharacteristic(u),5000);
           c.addEventListener('characteristicvaluechanged',prijem);
