@@ -60,7 +60,7 @@ nav{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid va
 nav button{flex:1;max-width:215px;border:0;border-radius:0;border-top:4px solid transparent;min-height:60px;background:none;padding:6px 2px}
 nav button.on{background:none;color:var(--acc);border-color:var(--acc)}
 </style>
-<header><div class="w"><div><div class="row" style="flex-wrap:nowrap;gap:6px"><h1>Kondice<small>v3.8</small></h1><button data-a="upd" id="ub" class="ic" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></div><span id="sy" role="status"></span></div><div class="row" style="flex-wrap:nowrap"><select id="bv" class="bsel" aria-label="Barvy" title="Barvy"></select><button data-a="cela" id="fb" class="ic" title="Celá obrazovka (klávesa F)" aria-label="Celá obrazovka"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button data-a="rad" id="rb" aria-label="Rádio"><span class="ik"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M19 15a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/></svg></span><span class="tx">Rádio</span></button><button data-a="set" aria-label="Nastavení"><span class="ik"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6"/></svg></span><span class="tx">Nastavení</span></button></div></div></header>
+<header><div class="w"><div><div class="row" style="flex-wrap:nowrap;gap:6px"><h1>Kondice<small>v3.9</small></h1><button data-a="upd" id="ub" class="ic" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></div><span id="sy" role="status"></span></div><div class="row" style="flex-wrap:nowrap"><select id="bv" class="bsel" aria-label="Barvy" title="Barvy"></select><button data-a="cela" id="fb" class="ic" title="Celá obrazovka (klávesa F)" aria-label="Celá obrazovka"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button data-a="rad" id="rb" aria-label="Rádio"><span class="ik"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M19 15a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/></svg></span><span class="tx">Rádio</span></button><button data-a="set" aria-label="Nastavení"><span class="ik"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6"/></svg></span><span class="tx">Nastavení</span></button></div></div></header>
 <style>
 .court{background:var(--clay);color:var(--hi);position:relative;overflow:hidden}
 .court>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.16}
@@ -98,6 +98,7 @@ nav button.on{background:none;color:var(--acc);border-color:var(--acc)}
 .uch{touch-action:none;cursor:grab;flex:none;width:44px;min-height:52px;padding:0;border:0;background:none;font-size:26px;color:var(--mut);user-select:none;-webkit-user-select:none}.drw{user-select:none;-webkit-user-select:none}.dra{position:relative;z-index:3;background:var(--bg);box-shadow:0 6px 22px #0005;border-radius:12px}.dra .uch{cursor:grabbing}
 .sk .tls{margin:4px 0 12px}.tls{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:12px}.til{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 4px 8px;text-align:center;font-size:14px;line-height:1.2;min-width:0;justify-content:flex-start}.til .th{width:100%;height:auto;aspect-ratio:1}.til b{font-weight:600;overflow-wrap:anywhere}.til i{display:none}.til.on{outline:3px solid var(--link);outline-offset:-2px}.til.on i{display:grid;place-items:center;position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:#ffd60a;color:#14171a;font-style:normal;font-weight:700;font-size:16px}
 .pvp{margin-top:8px}.pvp button{min-height:38px;padding:4px 11px;font-size:15px}.pvf{position:sticky;bottom:-24px;margin:12px -16px -24px;padding:10px 16px 16px;background:var(--bg);border-top:1px solid var(--line)}.pvf button{width:100%}
+.kbt{display:flex;width:100%;gap:10px;align-items:center;text-align:left}.kbt span{opacity:.8;font-weight:400}.kbt b{flex:1;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kbt em{font-style:normal;text-decoration:underline;text-underline-offset:3px;font-weight:600}.court .kbt{margin-bottom:8px}
 .tbg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.tbg label{margin:0}.tbg input{display:block;width:100%;min-height:64px;margin-top:4px;font-size:30px;font-weight:700;text-align:center}
 #dui{display:block;max-width:300px;margin:6px auto;min-height:84px;font-size:46px;text-align:center;color:var(--ink)}.dut{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;max-width:380px;margin:8px auto;font-size:1.2em;font-variant-numeric:tabular-nums}
 .run .b2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
@@ -312,13 +313,32 @@ const TST=[
 {id:'t6',n:'Plank',u:'s',d:'Konec, jakmile se prohne v bedrech.'},
 {id:'t7',n:'Člunkový běh',u:'úsek',d:'Pípací test na 20 m, počet zaběhnutých úseků.'}];
 const KEY='tenis-kondice-1';
-const DEF={name:'',eq:EQ0,snd:1,foc:'mix',len:120,place:'f',skip:[],plan:null,log:[],res:{},own:[],hid:[],ownT:[],run:null,fin:null,vol:null,pyr:[100,150,200,150,100],pyrV:15,tr:'Trenér',st:null,tur:[],zal:'',del:{},ts:{},upr:{},sma:[],pozn:'',uprT:{},smaT:[],zap:[],moje:[],slova:{},soub:[],sb:{c:'e1'},du:null,vyp:[]};
+const DEF={name:'',eq:EQ0,snd:1,foc:'mix',len:120,place:'f',skip:[],plan:null,log:[],res:{},own:[],hid:[],ownT:[],run:null,fin:null,vol:null,pyr:[100,150,200,150,100],pyrV:15,tr:'Trenér',st:null,tur:[],zal:'',del:{},ts:{},upr:{},sma:[],pozn:'',uprT:{},smaT:[],zap:[],moje:[],slova:{},soub:[],sb:{c:'e1'},du:null,vyp:[],akt:'k0',kl:{},kts:{},tu:1,arch:0};
 const nd=()=>JSON.parse(JSON.stringify(DEF));
 const opn=new Set();let SAM=false;try{SAM=top===self}catch(e){}
 let S={...nd()},tab='tr',cf='roz',undo=null,tm=0,sheet=null,armed=null;
 try{S={...nd(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const mig=()=>{(S.plan||[]).concat(S.run?.plan||[]).forEach(x=>{if(x.l&&!x.v)x.v=S.pyrV});if((S.v||0)<3){S.v=3;S.eq=[...new Set([...S.eq,'gym','ket','svih','zeb','rea','sli','mad','ezt'])]}};mig();
 if(!PL[S.place]){S.place='f';S.plan=null}
+/* --- klienti ---
+   S drží vždy právě vybraného klienta (S.akt), ostatní odpočívají v S.kl[id] se stejnými poli KK.
+   k0 je původní klient z doby, kdy appka byla jen pro jednoho; jeho data zůstala na svém místě. */
+const CSK=['name','foc','len','place','skip','plan','pyr','pyrV','st','vol','pozn','slova','tu','arch'],KK=[...CSK,'log','tur','soub','res','run','fin','sb'];
+const kIds=(o=S)=>[o.akt,...Object.keys(o.kl)],KD=(id,o=S)=>id==o.akt?o:o.kl[id],tsOf=id=>id=='k0'?S.ts:(S.kts[id]=S.kts[id]||{});
+const kNew=()=>{const d=nd(),o={};KK.forEach(k=>o[k]=d[k]);return Object.assign(o,{len:60,tu:0})},kJm=d=>d.name||'Klient beze jména';
+const kSer=a=>a.sort((x,y)=>abc(kJm(KD(x)),kJm(KD(y))));
+function prepni(id){if(id==S.akt||!S.kl[id])return;save();const o={},n=S.kl[id],d=nd();KK.forEach(k=>o[k]=S[k]);S.kl[S.akt]=o;delete S.kl[id];KK.forEach(k=>S[k]=n[k]===undefined?d[k]:n[k]);S.akt=id;if(!PL[S.place]){S.place='f';S.plan=null}if(S.run)S.run.on=0;undo=null;$('#z').innerHTML='';save();slova()}
+function pridej(n){const id='k'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),{stav:_,...w}=S.slova;S.kl[id]=Object.assign(kNew(),{name:n,slova:{...w},sb:{c:'e1',a:S.sb.a||''}});return id}
+const kBtn=()=>`<button class="kbt" data-a="kli"><span>Klient</span><b>${esc(S.name||'beze jména')}</b><em>Změnit</em></button>`;
+/* jména z appky Fitko, která běží na stejné adrese */
+function zFitka(){try{const d=JSON.parse(localStorage.getItem('fitko_evidence_v2')||'null'),m=new Set(kIds().map(k=>KR.fold(KD(k).name||'')));return(d?.clients||[]).filter(c=>c.name&&!c.archived&&!m.has(KR.fold(c.name))).map(c=>c.name).sort(abc)}catch(e){return[]}}
+function shKl(){const a=kSer(kIds().filter(k=>!KD(k).arch)),h=kSer(kIds().filter(k=>KD(k).arch)),f=zFitka(),P=k=>{const l=KD(k).log[0];return l?'Naposledy '+cz(l.d):'Zatím bez tréninku'};
+  open(`<div class="row sp"><h3>Klienti</h3>${xb}</div>${a.map(k=>`<button class="it" data-a="kl1" data-v="${k}"><span class="tx1"><b>${esc(kJm(KD(k)))}</b><span>${P(k)}</span></span><em>${k==S.akt?'Vybraný':'Vybrat'}</em></button>`).join('')}
+  <label for="kn">Nový klient</label><div class="row" style="flex-wrap:nowrap"><input id="kn" placeholder="Jméno nebo přezdívka" autocomplete="off" maxlength="40"><button class="go" data-a="kln" style="flex:none">Přidat</button></div>
+  ${f.length?`<details class="ps" data-o="kf" ${opn.has('kf')?'open':''}><summary><b>Přidat z appky Fitko</b><span>${f.length}</span></summary><div class="row" style="margin:6px 0">${f.map(n=>`<button data-a="klf" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div></details>`:''}
+  <p style="margin-top:16px"><button data-a="klu" style="width:100%">Upravit klienta: ${esc(S.name||'beze jména')}</button></p>
+  ${h.length?`<details class="ps"><summary><b>Skrytí klienti</b><span>${h.length}</span></summary>${h.map(k=>`<div class="it"><span><b>${esc(kJm(KD(k)))}</b><span>${P(k)}</span></span><button data-a="klz" data-v="${k}">Vrátit</button></div>`).join('')}</details>`:''}`)}
+function shKu(){open(`<div class="row sp"><h3>Upravit klienta</h3><button data-a="kli">Zpět</button></div><label for="nm">Jméno nebo přezdívka</label><input id="nm" value="${esc(S.name)}" autocomplete="off" maxlength="40"><label>Hraje turnaje nebo závodí</label>${chips('ktu',{1:'Ano',0:'Ne'},S.tu)}<p class="mut">Ano ukáže na hlavní straně turnaje a kolik dní zbývá.</p>${kIds().filter(k=>!KD(k).arch).length>1?'<p style="margin-top:16px"><button data-a="klh">Skrýt klienta</button></p><p class="mut">Zmizí ze seznamu, ale jeho deník zůstane a kdykoli ho vrátíš.</p>':''}<button class="go" data-a="x" style="width:100%;margin-top:10px">Hotovo</button>`)}
 let warned=0;
 const save=()=>{if(stamp())plan1();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!warned++)toast('Pozor: tady se data neuloží.')}};
 const $=q=>document.querySelector(q),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -402,11 +422,11 @@ const COURT='<svg viewBox="0 0 780 360" preserveAspectRatio="xMidYMid slice" fil
 const ESC=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,esc(v)]));
 const chips=(a,o,cur)=>'<div class="row">'+Object.entries(o).map(([k,v])=>`<button data-a="${a}" data-v="${k}" class="${(Array.isArray(cur)?cur.includes(k):cur==k)?'on':''}" aria-pressed="${Array.isArray(cur)?cur.includes(k):cur==k}">${v}</button>`).join('')+'</div>';
 function vTr(){
-  if(!S.plan){make();BS.plan=JSON.stringify(S.plan);delete S.ts.plan}
+  if(!S.plan){make();BS[S.akt+'|plan']=JSON.stringify(S.plan);delete tsOf(S.akt).plan}
   const p=S.plan,t=total(p),l=S.log[0],g=[],lt=S.tur.filter(t=>t.b<=today()&&turZ(t)&&dni(t.b,today())<=10).sort((a,b)=>a.b<b.b?1:-1)[0],mm=l||lt?[...(lt?[['Turnaj:',lt.r],['Pocit z turnaje:',lt.p&&POC[lt.p].toLowerCase()],['Po turnaji zapracovat na:',lt.next]]:[]),['Bolelo:',(l?.pain||[]).join(', ')],['Zapracovat na:',l?.next],['Povedlo se:',l?.note],['Škola, zeptej se:',l?.skola]].filter(x=>x[1]):[];
   p.forEach((i,k)=>{const x=g[g.length-1];x&&x.c==i.c?x.a.push([i,k]):g.push({c:i.c,a:[[i,k]]})});
-  return `<div class="court">${COURT}<div class="w">
-  <div class="row sp" style="flex-wrap:nowrap"><div><div class="big">${min(t)} min</div>${S.name?esc(S.name)+', ':''}${esc(PL[S.place]+(S.place=='f'?', '+FOC[S.foc][0].toLowerCase():'')+(S.skip.length?', bez: '+S.skip.map(x=>TAG[x]).join(', '):''))}</div><button data-a="mk" style="flex:none">Jiný návrh</button></div>
+  return `<div class="court">${COURT}<div class="w">${kBtn()}
+  <div class="row sp" style="flex-wrap:nowrap"><div><div class="big">${min(t)} min</div>${esc(PL[S.place]+(S.place=='f'?', '+FOC[S.foc][0].toLowerCase():'')+(S.skip.length?', bez: '+S.skip.map(x=>TAG[x]).join(', '):''))}</div><button data-a="mk" style="flex:none">Jiný návrh</button></div>
   <div class="lab">${esc(LAB.cas)}</div>${chips('len',Object.fromEntries(LEN[S.place].map(x=>[x,x+' min'])),S.len)}
   <div class="row sp labr"><div class="lab">${esc(LAB.stav)}</div><button data-a="sl">Upravit slova</button></div>${chips('stv',Object.fromEntries(STV().map((x,k)=>[k,esc(x.n)])),stvI())}
   <button class="go" data-a="start">${S.run?'Pokračovat v rozdělaném tréninku':'Spustit trénink'}</button><button data-a="tb" style="width:100%;margin-top:10px">Rychlá tabata</button>
@@ -415,7 +435,7 @@ function vTr(){
   ${S.place=='f'&&stav()!='vyr'?`<div class="lab">${esc(LAB.zam)}</div>${chips('foc',Object.fromEntries(Object.entries(FOC).map(([k,v])=>[k,esc(v[0])])),S.foc)}`:''}
   <div class="lab">${esc(LAB.vyn)}</div>${chips('skip',ESC(S.place=='f'?TAG:{skok:TAG.skok}),S.skip)}
   <div class="row" style="margin-top:14px"><button data-a="tab2" style="flex:1 1 200px">Ukázat plán na monitoru</button><button data-a="vol" style="flex:1 1 200px">Poslat plán na volné dny</button></div></details><button data-a="help" style="width:100%;margin-top:10px">Nápověda: jak na to</button></div></div>
-  <div class="w">${nova?`<div class="note row sp"><b>Je nová verze ${esc(nova)}</b><button data-a="upd">Aktualizovat</button></div>`:''}${vTur()}${mm.length?`<details class="ps" data-o="mm" ${opn.has('mm')?'open':''}><summary><b>Než začnete</b><span>z minula, jen pro tebe</span></summary>${mm.map(x=>`<p><b>${x[0]}</b> ${esc(x[1])}</p>`).join('')}</details>`:''}
+  <div class="w">${nova?`<div class="note row sp"><b>Je nová verze ${esc(nova)}</b><button data-a="upd">Aktualizovat</button></div>`:''}${S.tu||S.tur.length?vTur():''}${mm.length?`<details class="ps" data-o="mm" ${opn.has('mm')?'open':''}><summary><b>Než začnete</b><span>z minula, jen pro tebe</span></summary>${mm.map(x=>`<p><b>${x[0]}</b> ${esc(x[1])}</p>`).join('')}</details>`:''}
   <h2 style="font-size:22px;margin:16px 0 4px">Plán, ťukni pro cviky</h2><div class="row"><button data-a="adc">Přidat cvik</button><button data-a="moje">Moje plány</button></div>
   ${g.filter(x=>x.c!='br').map(x=>`<details class="ps" data-o="${x.c}" ${opn.has(x.c)?'open':''}><summary><b>${esc(CAT[x.c])}</b><span>${min(x.a.reduce((a,b)=>a+cost(b[0]),0))} min</span></summary>${x.a.map(([i,k])=>`<button class="it" data-a="it" data-v="${k}">${nah(i.id)}<span class="tx1"><b>${esc(i.n)}</b><span>${dose(i)}</span></span><em>Upravit</em></button>`).join('')}<button class="txt" data-a="add" data-v="${x.c}" data-k="${x.a.at(-1)[1]}">Přidat cvik</button></details>`).join('')}</div>`}
 const dni=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5),turD=d=>S.tur.find(t=>d>=t.a&&d<=t.b);
@@ -654,7 +674,7 @@ function DU(){const D=S.du;if(!D)return;const z=duZ(D),j=D[z],k=duK(D),[a,b]=sbS
   if(pic)KR.show($('#fg'),obr(D.c));if(D.ph=='in')$('#dui').focus()}
 function duEnd(){S.du=null;clearInterval(duT);stop();save();R(1)}
 const V={tr:vTr,sb:vSb,te:vTe,de:vDe,cv:vCv};
-function R(top){slova();$('#m').innerHTML=V[tab]();$('#n').innerHTML=[['tr','Trénink'],['sb','Souboj'],['te','Testy'],['de','Deník'],['cv','Cviky']].map(([k,v])=>`<button data-a="tab" data-v="${k}" class="${k==tab?'on':''}">${v}</button>`).join('');if(tab=='te')draw();nahl();if(top)scrollTo(0,0)}
+function R(top){slova();$('#m').innerHTML=(tab=='tr'||tab=='cv'?'':`<div class="w" style="padding-block:14px 0">${kBtn()}</div>`)+V[tab]();$('#n').innerHTML=[['tr','Trénink'],['sb','Souboj'],['te','Testy'],['de','Deník'],['cv','Cviky']].map(([k,v])=>`<button data-a="tab" data-v="${k}" class="${k==tab?'on':''}">${v}</button>`).join('');if(tab=='te')draw();nahl();if(top)scrollTo(0,0)}
 const R0=()=>R();
 function toast(t,u){undo=u||null;$('#z').innerHTML=`<div class="toast"><span>${esc(t)}</span>${u?'<button data-a="undo">Vrátit</button>':''}</div>`;clearTimeout(tm);tm=setTimeout(()=>{$('#z').innerHTML='';undo=null},6000)}
 const open=h=>{$('#o').innerHTML=`<div class="ov"><div class="sh" role="dialog" aria-modal="true">${h}</div></div>`;nahl()},close=()=>{$('#o').innerHTML='';sheet=null};
@@ -718,6 +738,7 @@ function shF(){const f=S.fin;const rk=Object.keys(f.res||{}).filter(id=>rekord(i
 /* --- nápověda: [téma, kroky] --- */
 const HELP=[
 ['Začátek tréninku',['Vyber, <b>kolik máte času</b>.','Vyber, <b>jak dnes přišel</b>. Podle toho appka ubere nebo nechá plný trénink.','Ťukni na <b>Spustit trénink</b>.'],'Nelíbí se ti plán? Dej <b>Jiný návrh</b>.'],
+['Klienti',['Nahoře ťukni na jméno klienta a vyber jiného, nebo přidej nového.','Každý klient má svůj deník, výkony, testy, souboje, slova i připravený trénink.','Cviky, <b>Moje plány</b>, tabata a rádio jsou společné.'],'<b>Upravit klienta</b>: změníš jméno, zapneš turnaje, nebo ho skryješ. Skrytý klient o deník nepřijde.'],
 ['Vlastní slova v boxech',['Na hlavní straně dej <b>Upravit slova</b>.','Vlevo napiš, co klient říká, třeba <b>Dobrý</b>. Vpravo vyber, co to doopravdy znamená: plný trénink, ubrat, nebo jen lehce.','Níž přepíšeš i ostatní názvy. Dej <b>Uložit</b>.'],'Odpovědí může být až osm. <b>Vrátit původní slova</b> všechno vrátí.'],
 ['Změna plánu před tréninkem',['Dole v plánu ťukni na část, třeba <b>Síla</b>. Rozbalí se cviky.','Ťukni na cvik. Změníš série, čas i pauzu, vyměníš ho, posuneš nebo odebereš.','Další cvik přidáš přes <b>Přidat cvik</b>.'],'Místo, zaměření a co vynechat najdeš v <b>Další možnosti</b>.'],
 ['Během tréninku',['Cviky na čas běží samy, před koncem to pípne.','U cviků na opakování dej <b>Série hotová</b>.','<b>Další</b> přeskočí, <b>Zpět</b> vrátí, <b>Zastavit čas</b> počká.'],'Pod <b>Více</b> je přidání a ubrání kola, výměna cviku, šipky a zkrácení podle času, který vám zbývá.'],
@@ -741,7 +762,7 @@ const HELP=[
 ['Víc zařízení',['<b>Nastavení → Propojit zařízení</b>, vlož klíč a heslo. Stačí jednou.','Nahoře pak svítí <b>Uloženo</b> a zápisy se do minuty objeví všude.','Nechceš čekat? <b>Nastavení → Zařízení je propojené → Srovnat teď</b>.'],'Klíč a heslo nikomu nedávej. Kdo má obojí, vidí celý deník.'],
 ['Aktualizace a zálohy',['Novou verzi appka sama ohlásí. Ručně: ťukni na <b>kulatou šipku vedle čísla verze</b>.','Zálohu stáhneš v <b>Nastavení → Záloha</b>.'],'Když něco smažeš omylem, ťukni hned dole na <b>Vrátit</b>.']];
 function shHelp(){open(`<div class="row sp"><h3>Nápověda</h3>${xb}</div><p class="mut">Ťukni na to, co tě zajímá.</p>${HELP.map(h=>`<details class="ps hp" name="hp"><summary><b>${h[0]}</b><span></span></summary><ol>${h[1].map(k=>`<li>${k}</li>`).join('')}</ol>${h[2]?`<p class="mut">${h[2]}</p>`:''}</details>`).join('')}<label for="hn">Moje poznámky</label><textarea id="hn" rows="4" placeholder="Co si chceš pamatovat">${esc(S.pozn)}</textarea>`)}
-function shSet(){open(`<div class="row sp"><h3>Nastavení</h3>${xb}</div><label for="bn">Barvy na tomhle zařízení</label><select id="bn" class="bsel">${barvyO()}</select><label for="nm">Jméno nebo přezdívka</label><input id="nm" value="${esc(S.name)}" placeholder="Nemusíš vyplňovat"><label for="tm">Trenér (kvůli soubojům)</label><input id="tm" value="${esc(S.tr)}"><label>Co máte k dispozici</label>${chips('eq',EQ,S.eq)}${SYN?`<label>Mobil, tablet a počítače</label><button data-a="syns">${Y?'Zařízení je propojené':'Propojit zařízení'}</button>`:''}<label>Záloha</label><p class="mut">${Y?'Data se samy ukládají do tvého úložiště.':'Data jsou jen v tomhle zařízení.'} Zálohu si ulož i jinam, třeba na Disk nebo do počítače.</p>${S.zal?`<p>Poslední záloha: ${cz(S.zal)}</p>`:''}<div class="row">${SAM?'<button data-a="bf">Stáhnout zálohu</button>':'<button data-a="bk">Zkopírovat zálohu</button>'}<button data-a="rs">Obnovit ze zálohy</button></div><div id="bb"></div>`)}
+function shSet(){open(`<div class="row sp"><h3>Nastavení</h3>${xb}</div><label for="bn">Barvy na tomhle zařízení</label><select id="bn" class="bsel">${barvyO()}</select><label>Klienti</label><button data-a="kli">Přidat nebo změnit klienta</button><label for="tm">Trenér (kvůli soubojům)</label><input id="tm" value="${esc(S.tr)}"><label>Co máte k dispozici</label>${chips('eq',EQ,S.eq)}${SYN?`<label>Mobil, tablet a počítače</label><button data-a="syns">${Y?'Zařízení je propojené':'Propojit zařízení'}</button>`:''}<label>Záloha</label><p class="mut">${Y?'Data se samy ukládají do tvého úložiště.':'Data jsou jen v tomhle zařízení.'} Zálohu si ulož i jinam, třeba na Disk nebo do počítače.</p>${S.zal?`<p>Poslední záloha: ${cz(S.zal)}</p>`:''}<div class="row">${SAM?'<button data-a="bf">Stáhnout zálohu</button>':'<button data-a="bk">Zkopírovat zálohu</button>'}<button data-a="rs">Obnovit ze zálohy</button></div><div id="bb"></div>`)}
 /* --- plán na volné dny --- */
 const plus=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return iso(x)},DNY=['Ne','Po','Út','St','Čt','Pá','So'],den=d=>DNY[new Date(d+'T12:00').getDay()]+' '+cz(d).replace(/ \d+$/,'');
 const volDays=()=>Array.from({length:S.vol.n},(_,i)=>plus(S.vol.from,i));
@@ -827,21 +848,23 @@ const rEq=()=>`<label>Zvuk</label>${chips('rp',EP,[RP.b,RP.s,RP.v].join())}<div 
 function shRad(){open(`<div class="row sp"><h3>Rádio Evropa 2</h3>${xb}</div><p id="rst" role="status">${esc(RD.st||'Vypnuto')}</p><button class="go" id="rpl" data-a="rpl" style="width:100%">${RD.on?'Vypnout Evropu 2':'Pustit Evropu 2'}</button><div class="eqr" style="margin-top:14px"><label for="qh">Hlasitost</label><input type="range" id="qh" data-q="h" min="0" max="100" step="5" value="${RP.h}"><b id="th">${RP.h}</b></div><div id="req">${rEq()}</div>`)}
 /* --- propojení zařízení: šifrované soubory v soukromém repozitáři na GitHubu ---
    jadro.txt = nastavení, plán, turnaje, testy a smazané položky; log-RRRR-MM.txt = deník po měsících.
+   To patří původnímu klientovi k0 (čtou je i starší verze appky). Každý další klient má svůj soubor k-<id>.txt.
    Každá položka má id a čas změny u; při sloučení vyhrává novější. */
 const SYN=SAM&&(location.protocol=='https:'||location.hostname=='localhost'),SKEY='tenis-kondice-sync';
-const SK=['name','eq','foc','len','place','skip','plan','hid','pyr','pyrV','tr','st','vol','upr','sma','pozn','uprT','smaT','zap','moje','slova','vyp'];
+const GSK=['eq','hid','tr','upr','sma','uprT','smaT','zap','moje','vyp'];
+const skE=f=>{GSK.forEach(k=>f(k,S,S.ts,'|'+k));for(const id of kIds())CSK.forEach(k=>f(k,KD(id),tsOf(id),id+'|'+k))};
 let Y=null,syT=0,syOn=0,syAgain=0;try{Y=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}
 const saveY=()=>{try{Y?localStorage.setItem(SKEY,JSON.stringify(Y)):localStorage.removeItem(SKEY)}catch(e){}};
 const canon=x=>JSON.stringify(x,(k,v)=>v&&typeof v=='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(q=>[q,v[q]])):v);
 const hash=t=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
 const jn=x=>{const{u,...y}=x;return JSON.stringify(y)},B=new Map(),BS={};
-const items=()=>[...S.log,...S.tur,...S.soub,...S.own,...S.ownT,...Object.values(S.res).flat()];
+const items=()=>[...S.own,...S.ownT,...kIds().flatMap(id=>{const d=KD(id);return[...d.log,...d.tur,...d.soub,...Object.values(d.res).flat()]})];
 function ids(){for(const x of items())if(!x.id){x.id='i'+hash(canon(x));x.u=x.u||1}}
-function basel(){ids();B.clear();items().forEach(x=>{x.u=x.u||1;B.set(x.id,jn(x))});SK.forEach(k=>BS[k]=JSON.stringify(S[k]))}
+function basel(){ids();B.clear();items().forEach(x=>{x.u=x.u||1;B.set(x.id,jn(x))});skE((k,d,t,b)=>BS[b]=JSON.stringify(d[k]))}
 function stamp(){let c=0;const n=Date.now(),seen=new Set();
   for(const x of items()){if(!x.id)x.id='i'+n.toString(36)+Math.random().toString(36).slice(2,7);seen.add(x.id);const j=jn(x);if(B.get(x.id)!==j){x.u=n;B.set(x.id,j);c=1}}
   for(const k of[...B.keys()])if(!seen.has(k)){S.del[k]=n;B.delete(k);c=1}
-  for(const k of SK){const j=JSON.stringify(S[k]);if(BS[k]!==j){BS[k]=j;S.ts[k]=n;c=1}}return c}
+  skE((k,d,t,b)=>{const j=JSON.stringify(d[k]);if(BS[b]!==j){BS[b]=j;t[k]=n;c=1}});return c}
 const syM=t=>{const e=$('#sy');if(e)e.textContent=t};
 function plan1(){if(!Y||!SYN)return;clearTimeout(syT);syT=setTimeout(sync,3000)}
 const b64=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t)},ub=t=>Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0));
@@ -854,14 +877,18 @@ async function odem(t,k){const e=JSON.parse(t);let u;try{u=new Uint8Array(await 
 async function gh(path,o={},y=Y){let q;try{q=await fetch('https://api.github.com/repos/'+y.repo+path,{cache:'no-store',method:o.method,body:o.body,headers:{Authorization:'Bearer '+y.token,Accept:o.raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}})}catch(e){throw Error('sit')}
   if(q.status==401)throw Error('klic');if(q.status==403||q.status==429)throw Error('prava');return q}
 const syE={sit:'Bez internetu',klic:'Klíč neplatí',prava:'Klíč nemá práva',heslo:'Heslo nesedí',repo:'Úložiště nenalezeno',verej:'Úložiště je veřejné'};
-const part=()=>{const m={},so=a=>a.slice().sort((x,y)=>x.id<y.id?-1:1);S.log.forEach(l=>{const k='log-'+l.d.slice(0,7)+'.txt';(m[k]=m[k]||[]).push(l)});for(const k in m)m[k]={log:so(m[k])};
-  m['jadro.txt']={tur:so(S.tur),soub:so(S.soub),own:so(S.own),ownT:so(S.ownT),res:Object.fromEntries(Object.entries(S.res).filter(e=>e[1].length).map(([k,a])=>[k,so(a)])),del:S.del,ts:S.ts,set:Object.fromEntries(SK.filter(k=>S.ts[k]).map(k=>[k,S[k]]))};return m};
-function slouc(o){
+const setZ=(K,d,t)=>Object.fromEntries(K.filter(k=>t[k]).map(k=>[k,d[k]]));
+const part=()=>{const m={},so=a=>a.slice().sort((x,y)=>x.id<y.id?-1:1),rs=d=>Object.fromEntries(Object.entries(d.res).filter(e=>e[1].length).map(([k,a])=>[k,so(a)])),D=KD('k0');D.log.forEach(l=>{const k='log-'+l.d.slice(0,7)+'.txt';(m[k]=m[k]||[]).push(l)});for(const k in m)m[k]={log:so(m[k])};
+  m['jadro.txt']={tur:so(D.tur),soub:so(D.soub),own:so(S.own),ownT:so(S.ownT),res:rs(D),del:S.del,ts:S.ts,set:{...setZ(GSK,S,S.ts),...setZ(CSK,D,S.ts)}};
+  for(const id of kIds())if(id!='k0'){const d=KD(id),t=tsOf(id);m['k-'+id+'.txt']={log:so(d.log),tur:so(d.tur),soub:so(d.soub),res:rs(d),ts:t,set:setZ(CSK,d,t)}}return m};
+function slouc(o,id='k0'){
   for(const[k,t]of Object.entries(o.del||{}))S.del[k]=Math.max(S.del[k]||0,t);
+  const D=KD(id)||(S.kl[id]=kNew()),T=tsOf(id);
   const un=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));for(const x of b||[]){const y=m.get(x.id);if(!y||(x.u||0)>(y.u||0))m.set(x.id,x)}return[...m.values()].filter(x=>!(S.del[x.id]>=(x.u||0)))};
-  S.log=un(S.log,o.log).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:(b.u||0)-(a.u||0));S.tur=un(S.tur,o.tur);S.soub=un(S.soub,o.soub);S.own=un(S.own,o.own);S.ownT=un(S.ownT,o.ownT);
-  for(const k of new Set([...Object.keys(S.res),...Object.keys(o.res||{})]))S.res[k]=un(S.res[k]||[],o.res?.[k]);
-  for(const k of SK)if(o.set&&k in o.set&&(o.ts?.[k]||0)>(S.ts[k]||0)){S[k]=o.set[k];S.ts[k]=o.ts[k]}
+  D.log=un(D.log,o.log).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:(b.u||0)-(a.u||0));D.tur=un(D.tur,o.tur);D.soub=un(D.soub,o.soub);
+  for(const k of new Set([...Object.keys(D.res),...Object.keys(o.res||{})]))D.res[k]=un(D.res[k]||[],o.res?.[k]);
+  const vz=(K,d,t)=>{for(const k of K)if(o.set&&k in o.set&&(o.ts?.[k]||0)>(t[k]||0)){d[k]=o.set[k];t[k]=o.ts[k]}};vz(CSK,D,T);
+  if(id=='k0'){S.own=un(S.own,o.own);S.ownT=un(S.ownT,o.ownT);vz(GSK,S,S.ts)}
   basel()}
 const volno=()=>!$('#o').firstChild;
 async function sync(){
@@ -870,14 +897,14 @@ async function sync(){
   try{for(let n=0;n<5;n++){
     const q=await gh('/contents/');if(q.status!=200&&q.status!=404)throw Error('sit');
     if(q.status==404&&(await gh('')).status!=200)throw Error('repo');
-    const L=q.status==200?(await q.json()).filter(f=>/^(jadro|log-\d{4}-\d\d)\.txt$/.test(f.name)):[],have=Object.fromEntries(L.map(f=>[f.name,f.sha])),get=[];
+    const L=q.status==200?(await q.json()).filter(f=>/^(jadro|log-\d{4}-\d\d|k-[a-z0-9]+)\.txt$/.test(f.name)):[],have=Object.fromEntries(L.map(f=>[f.name,f.sha])),get=[];
     for(const f of L)if(Y.sha[f.name]!=f.sha){const z=await gh('/contents/'+f.name,{raw:1});if(z.status!=200)throw Error('sit');get.push([f,await odem(await z.text(),Y.key)])}
     if(!volno()){syM('');plan1();return}
     stamp();get.sort((a,b)=>(b[0].name=='jadro.txt')-(a[0].name=='jadro.txt'));
-    for(const[f,o]of get){slouc(o);Y.sha[f.name]=f.sha;Y.h[f.name]=hash(canon(o))}
+    for(const[f,o]of get){slouc(o,/^k-(.+)\.txt$/.exec(f.name)?.[1]);Y.sha[f.name]=f.sha;Y.h[f.name]=hash(canon(o))}
     if(get.length){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}R()}saveY();
     let kon=0;const P=part();for(const f of L)if(!P[f.name])P[f.name]={log:[]};
-    for(const[k,o]of Object.entries(P)){const h=hash(canon(o));if(Y.h[k]==h&&have[k])continue;if(!have[k]&&o.log&&!o.log.length)continue;
+    for(const[k,o]of Object.entries(P)){const h=hash(canon(o));if(Y.h[k]==h&&have[k])continue;if(!have[k]&&o.log&&!o.log.length&&k[0]!='k')continue;
       const z=await gh('/contents/'+k,{method:'PUT',body:JSON.stringify({message:'zápis',content:btoa(await zam(o)),...(have[k]?{sha:have[k]}:{})})});
       if(z.status==409||z.status==422){kon=1;break}if(z.status>=500)throw Error('sit');if(z.status>=300)throw Error('prava');Y.sha[k]=(await z.json()).content.sha;Y.h[k]=h;saveY()}
     if(!kon){Y.t=Date.now();saveY();syM('Uloženo');return}
@@ -887,8 +914,8 @@ async function sync(){
 async function propoj(repo,token,pass){
   const y={repo,token,sha:{},h:{}},q=await gh('',{},y);if(q.status!=200)throw Error('repo');const inf=await q.json();if(!inf.private)throw Error('verej');if(inf.permissions&&!inf.permissions.push)throw Error('prava');
   const l=await gh('/contents/',{},y),L=l.status==200?await l.json():[],f=L.find(x=>x.name=='jadro.txt');
-  if(f){const t=await(await gh('/contents/jadro.txt',{raw:1},y)).text();y.salt=JSON.parse(t).s;y.key=await klic(pass,y.salt);await odem(t,y.key);SK.forEach(k=>delete S.ts[k])}
-  else{y.salt=b64(crypto.getRandomValues(new Uint8Array(16)));y.key=await klic(pass,y.salt);SK.forEach(k=>S.ts[k]=S.ts[k]||1)}
+  if(f){const t=await(await gh('/contents/jadro.txt',{raw:1},y)).text();y.salt=JSON.parse(t).s;y.key=await klic(pass,y.salt);await odem(t,y.key);[...GSK,...CSK].forEach(k=>delete S.ts[k])}
+  else{y.salt=b64(crypto.getRandomValues(new Uint8Array(16)));y.key=await klic(pass,y.salt);skE((k,d,t)=>t[k]=t[k]||1)}
   Y=y;saveY();return!!f}
 const GKL='https://github.com/settings/personal-access-tokens/new?name=Tenis%20kondice&description=Ukladani%20dat%20appky&expires_in=365&contents=write';
 function shSyn(){open(`<div class="row sp"><h3>Propojit zařízení</h3>${xb}</div>${Y?`<p><b>Tohle zařízení je propojené.</b></p><p class="mut">Úložiště ${esc(Y.repo)}${Y.t?', naposledy uloženo '+new Date(Y.t).toLocaleString('cs'):''}.</p><div class="row"><button class="go" data-a="syn1">Srovnat teď</button><button data-a="synx">Odpojit toto zařízení</button></div>`:`<p>Na každém zařízení vyplň jednou totéž, dál se všechno srovná samo.</p><details><summary>Ještě nemám úložiště a klíč</summary><p>1. <a href="https://github.com/new?name=tenis-data&visibility=private" target="_blank" rel="noopener">Založ úložiště</a>. Zkontroluj, že je zvolené <b>Private</b>, a dej <b>Create repository</b>.</p><p>2. <a href="${GKL}" target="_blank" rel="noopener">Vytvoř klíč</a>. U <b>Repository access</b> zvol <b>Only select repositories</b> a vyber <b>tenis-data</b>. Pak dej <b>Generate token</b> a klíč si hned zkopíruj, GitHub ho podruhé neukáže.</p></details><label for="y1">Úložiště</label><input id="y1" value="thums111/tenis-data" autocomplete="off" autocapitalize="off" spellcheck="false"><label for="y2">Klíč z GitHubu</label><div class="row" style="flex-wrap:nowrap"><input id="y2" class="taj" name="gh-klic" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_..."><button data-a="ycb" style="flex:none">Vložit klíč</button></div><p id="y5" class="mut" role="status"></p><label for="y3">Heslo k datům</label><input id="y3" class="taj" name="data-heslo" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><p class="mut">Vymysli ho na prvním zařízení, na ostatních zadej stejné. Zapiš si ho, bez něj se data z úložiště nedají otevřít.</p><p id="y4" role="alert"></p><button class="go" data-a="syn" style="width:100%">Propojit</button>`}`)}
@@ -923,6 +950,9 @@ duu:()=>{const v=num1($('#dui').value);if(v==null)return toast('Napiš výsledek
 duf:()=>{const D=S.du;if(D.id){S.soub=S.soub.filter(x=>x.id!=D.id);delete D.id}D.i--;D.ph='in';save();DU()},
 dur:()=>{const D=S.du;Object.assign(D,{d:today(),ra:[],rb:[],i:0,ph:'rdy',f:D.f=='a'?'b':'a'});delete D.id;save();DU()},
 dux:()=>{const D=S.du;if(D.ph=='end'||!D.i)return duEnd();const o=JSON.parse(JSON.stringify(D));duEnd();toast('Souboj ukončen bez uložení.',()=>{o.ph='rdy';S.du=o;clearInterval(duT);duT=setInterval(duTik,100);lock();DU()})},
+kli:()=>shKl(),kl1:v=>{prepni(v);close();R(1)},kln:()=>{const n=$('#kn').value.trim();if(!n)return toast('Napiš jméno klienta.');if(kIds().some(k=>KR.fold(KD(k).name||'')==KR.fold(n)))return toast('Klient s tímhle jménem už tu je.');prepni(pridej(n));close();R(1);toast('Klient '+n+' přidán.')},
+klf:v=>{const y=$('.sh').scrollTop;pridej(v);save();shKl();$('.sh').scrollTop=y;toast('Klient '+v+' přidán.')},klu:()=>shKu(),ktu:v=>{S.tu=+v;save();shKu()},
+klh:()=>{const o=S.akt,n=kSer(kIds().filter(k=>k!=o&&!KD(k).arch))[0];if(!n)return;S.arch=1;prepni(n);shKl();toast('Klient je skrytý, najdeš ho dole v seznamu.')},klz:v=>{S.kl[v].arch=0;save();shKl()},
 turn:shTur,tr:v=>shTR(v),tp:v=>{const t=S.tur.find(x=>x.id==sheet);t.p=t.p==v?'':v;save();shTR(sheet)},addtur:()=>{const a=$('#ta').value,b=$('#tb').value||a;if(!a)return toast('Vyber datum turnaje.');if(b<a)return toast('Konec je dřív než začátek.');S.tur.push({id:'t'+Date.now(),a,b,n:$('#tj').value.trim()});if(S.vol)S.vol.d={};save();shTur();toast('Turnaj přidán.')},
 deltur:v=>{const k=S.tur.findIndex(x=>x.id==v),[o]=S.tur.splice(k,1);if(S.vol)S.vol.d={};save();shTur();toast('Turnaj smazán.',()=>S.tur.push(o))},
 tab2:()=>board(),bx:()=>stop(),bstart:()=>start(),
@@ -1005,7 +1035,7 @@ eq:v=>{S.eq=tog(S.eq,v);save();const y=$('.sh').scrollTop;shSet();$('.sh').scrol
 bf:()=>{S.zal=today();save();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='kondice-zaloha-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);if($('.sh'))close();R();toast('Záloha se stahuje.')},
 bk:()=>{S.zal=today();save();const t=JSON.stringify(S);$('#bb').innerHTML='<label for="bt">Text zálohy</label><textarea id="bt" rows="4" readonly></textarea>';$('#bt').value=t;$('#bt').select();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Záloha zkopírována.'),()=>toast('Označ text v rámečku a zkopíruj ho.'))},
 rs:()=>{$('#bb').innerHTML=`${SAM?'<label for="bfi">Vyber soubor zálohy</label><input type="file" id="bfi" accept=".json,application/json">':''}<label for="bt">Nebo sem vlož text zálohy</label><textarea id="bt" rows="4"></textarea><p><button data-a="rs2">Přidat data ze zálohy</button></p>`},
-rs2:()=>{let n;try{n=JSON.parse($('#bt').value);if(!Array.isArray(n.log)||!n.res||!Array.isArray(n.eq))throw 0}catch(e){return toast('Tohle není platná záloha.')}const o=JSON.parse(JSON.stringify(S)),C=S;S={...nd(),...n,run:null,fin:null,du:null};mig();ids();const N=S;S=C;slouc({log:N.log,tur:N.tur,soub:N.soub,own:N.own,ownT:N.ownT,res:N.res});SK.forEach(k=>{if(k in n)S[k]=N[k]});save();close();R(1);toast('Data ze zálohy přidána.',()=>S=o)}};
+rs2:()=>{let n;try{n=JSON.parse($('#bt').value);if(!Array.isArray(n.log)||!n.res||!Array.isArray(n.eq))throw 0}catch(e){return toast('Tohle není platná záloha.')}const o=JSON.parse(JSON.stringify(S)),C=S;S={...nd(),...n,run:null,fin:null,du:null};if(!S.kl||typeof S.kl!='object')S.kl={};for(const k in S.kl)S.kl[k]={...kNew(),...S.kl[k]};mig();ids();const N=S;S=C;for(const id of kIds(N)){const d=KD(id,N);slouc({log:d.log,tur:d.tur,soub:d.soub,res:d.res,...(id=='k0'?{own:N.own,ownT:N.ownT}:{})},id);CSK.forEach(k=>{if(d[k]!==undefined&&(d!=N||k in n))KD(id)[k]=d[k]})}GSK.forEach(k=>{if(k in n)S[k]=N[k]});save();close();R(1);toast('Data ze zálohy přidána.',()=>S=o)}};
 const tog=(a,v)=>a.includes(v)?a.filter(x=>x!=v):a.concat(v);
 function re(f){const o={plan:S.plan,foc:S.foc,place:S.place,len:S.len,skip:S.skip};f();make();R();toast('Nový návrh je hotový.',()=>Object.assign(S,o))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b.dataset.k)});
@@ -1025,7 +1055,7 @@ setInterval(()=>{if(!document.hidden)sync()},60000);
 addEventListener('online',()=>sync());
 if(!SAM||!document.documentElement.requestFullscreen)$('#fb').style.display='none';
 document.addEventListener('fullscreenchange',()=>{$('#fb').title=fsOn()?'Ukončit celou obrazovku (F)':'Celá obrazovka (klávesa F)'});
-addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='dui'){A.duu();return}if((e.key=='ArrowUp'||e.key=='ArrowDown')&&e.target.classList?.contains('uch')){const w=e.target.closest('.drw'),b=w.parentNode,f=[...b.children].indexOf(w),t=f+(e.key=='ArrowUp'?-1:1);e.preventDefault();if(t>=0&&t<b.children.length){const z=b.dataset.dr;drP(z,f,t);document.querySelectorAll('[data-dr='+z+'] .uch')[t]?.focus()}return}
+addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='dui'){A.duu();return}if(e.key=='Enter'&&e.target.id=='kn'){A.kln();return}if((e.key=='ArrowUp'||e.key=='ArrowDown')&&e.target.classList?.contains('uch')){const w=e.target.closest('.drw'),b=w.parentNode,f=[...b.children].indexOf(w),t=f+(e.key=='ArrowUp'?-1:1);e.preventDefault();if(t>=0&&t<b.children.length){const z=b.dataset.dr;drP(z,f,t);document.querySelectorAll('[data-dr='+z+'] .uch')[t]?.focus()}return}
   if(e.key=='Enter'&&(e.target.dataset?.tb||e.target.dataset?.te)){e.target.blur();return}if(TB&&volno()&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){if(e.key=='MediaPlayPause'||((e.key==' '||e.key=='Enter')&&e.target.tagName!='BUTTON')){e.preventDefault();TB.end?A.tb0():A.tbt();return}if(e.key=='ArrowRight'&&!TB.end){A.tbk();return}}if(e.key.toLowerCase()=='f'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))cela()});
 try{if(SAM&&localStorage.getItem(FK))document.addEventListener('click',e=>{if(!e.target.closest?.('[data-a=cela],[data-a=upd]')){full();fsA=0}},{once:true})}catch(e){}
 setTimeout(zjisti,2500);setInterval(zjisti,18e5);
@@ -1034,6 +1064,6 @@ R();if(S.fin)shF();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* obrázky cviků se na pozadí jednou stáhnou, aby šly i bez internetu */
 if(SAM&&self.caches&&location.protocol.startsWith('http')&&!navigator.connection?.saveData)setTimeout(async()=>{try{const c=await caches.open('tenis-obr-1'),h=new Set((await c.keys()).map(x=>new URL(x.url).pathname));for(const u of KR.urls)if(!h.has(new URL(u,location.href).pathname)){while(document.hidden||S.run?.on)await new Promise(z=>setTimeout(z,5000));await c.add(u)}}catch(e){}},6000);
-window.__t={RD,RP:()=>RP,zjisti,sync,propoj,Y:()=>Y,save,start,trim,left:()=>steps.slice(S.run.i).reduce((a,x)=>a+x.w,0)/60,steps:()=>steps,obr,obrT,TAB,LIB,OBR,zKodu,pool,copy,TB:()=>TB,tc:()=>tc,druh,pvA,fam,gen,uprav,FOC,OUT,EXV:()=>EXV,S:()=>S,make,total,volText};
+window.__t={RD,RP:()=>RP,zjisti,sync,propoj,Y:()=>Y,save,start,trim,left:()=>steps.slice(S.run.i).reduce((a,x)=>a+x.w,0)/60,steps:()=>steps,obr,obrT,TAB,LIB,OBR,zKodu,pool,copy,TB:()=>TB,tc:()=>tc,druh,pvA,fam,gen,uprav,FOC,OUT,EXV:()=>EXV,S:()=>S,KD,kIds,prepni,pridej,part,make,total,volText};
 }
 </script></body></html>
