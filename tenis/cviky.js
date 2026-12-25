@@ -541,6 +541,8 @@ function show(cv,k){const ex=EXM[k];if(!cv||!ex)return;let t=ex.img?0:300,last=0
   requestAnimationFrame(fr)}
 /* nehybný náhled pro cviky, které nemají obrázek */
 function nahled(cv,k){const ex=EXM[k];if(!ex||cv.dataset.ok)return;cv.dataset.ok=1;dpr=2;const w=cv.clientWidth||64,h=cv.clientHeight||64;cv.width=w*2;cv.height=h*2;drawFig(cv.getContext('2d'),w,h,ex,300,{})}
+/* Čísla mají stejnou polohu jako výdrž nohou nad zemí, půjčí si její obrázek */
+EXM.cisla.img=EXM['r-six-inch-hold'].img;
 const img=k=>EXM[k]?.img?.src.a||'';
 const urls=EX.flatMap(e=>e.img?[e.img.src.a,e.img.src.b].filter(Boolean):[]);
 const svaly=k=>EXM[k].prim.map(m=>MNAME[m]).filter(Boolean);
