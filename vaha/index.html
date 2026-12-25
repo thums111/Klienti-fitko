@@ -41,7 +41,7 @@ summary{color:var(--dim);padding:4px 0}
 </head>
 <body>
 <main>
-<h1>Moje váha <small class="ver">v0.2</small><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+<h1>Moje váha <small class="ver">v0.3</small><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
 <div class="card">
   <div id="kg">--,- <span>kg</span></div>
   <div id="stav">Šlápni na váhu, ať se rozsvítí, a ťukni na Připojit.</div>
@@ -61,7 +61,7 @@ try{data=JSON.parse(localStorage.getItem(KLIC))||[]}catch(e){}
 const uloz=()=>{try{localStorage.setItem(KLIC,JSON.stringify(data));return true}catch(e){return false}};
 const cz=(n,d=1)=>n.toFixed(d).replace('.',',');
 const stav=t=>$('stav').textContent=t;
-const log=t=>{const r=$('log').textContent.split('\n');r.push(new Date().toLocaleTimeString('cs')+' '+t);$('log').textContent=r.slice(-300).join('\n').trim()};
+const log=t=>{const r=$('log').textContent.split('\n');r.push(new Date().toLocaleTimeString('cs')+' '+t);$('log').textContent=r.slice(-1500).join('\n').trim()};
 const ukaz=k=>{$('kg').firstChild.nodeValue=cz(k)+' '};
 
 // Rámec: hlavička, délka (2 B), pořadí, data (typ + obsah), kontrolní součet
@@ -113,6 +113,31 @@ $('ano').onclick=()=>{$('dotaz').style.display='none';if(cekajici)zapis(cekajici
 $('ne').onclick=()=>{$('dotaz').style.display='none';cekajici=null;stav('Neuloženo.')};
 
 let vsechna=false;
+// Kanály, na které se smíme zeptat (prohlížeč jiné neukáže)
+const SLUZBY=[0xffb0,0x1a10,0x1800,0x1801,0x180a,0x180f,0x181b,0x181d,0x181c,0xae00,0xae30,0xfee0,0xfee7,0xfe59,0xfeba,0xa602,
+  ...Array.from({length:16},(_,i)=>0xff00+i*16),0xffe5,0xffb5,'6e400001-b5a3-f393-e0a9-e50e24dcca9e'];
+const kratce=u=>u.endsWith('-0000-1000-8000-00805f9b34fb')?u.slice(4,8):u;
+// Neznámé zařízení: vypíše všechny kanály a poslouchá všechno, co posílá
+async function prozkoumej(g){
+  let slysim=0;
+  for(const s of await limit(g.getPrimaryServices(),10000)){
+    log('služba '+kratce(s.uuid));
+    let cs=[];try{cs=await limit(s.getCharacteristics(),5000)}catch(e){log('  '+e.message);continue}
+    for(const c of cs){
+      const p=['read','write','writeWithoutResponse','notify','indicate'].filter(x=>c.properties[x]);
+      log('  kanál '+kratce(c.uuid)+' '+p.join(','));
+      try{
+        if(kratce(s.uuid)==='180a'&&c.properties.read)log('    '+new TextDecoder().decode(await limit(c.readValue(),4000)));
+        if(c.properties.notify||c.properties.indicate){
+          c.addEventListener('characteristicvaluechanged',e=>{const w=e.target.value;
+            log(kratce(c.uuid)+': '+[...new Uint8Array(w.buffer,w.byteOffset,w.byteLength)].map(x=>x.toString(16).padStart(2,'0')).join(' '))});
+          await limit(c.startNotifications(),5000);slysim++;
+        }
+      }catch(e){log('    '+e.message)}
+    }
+  }
+  return slysim;
+}
 const pauza=ms=>new Promise(o=>setTimeout(o,ms));
 const limit=(p,ms)=>Promise.race([p,pauza(ms).then(()=>{throw new Error('váha neodpovídá')})]);
 $('pripojit').onclick=async()=>{
@@ -120,7 +145,7 @@ $('pripojit').onclick=async()=>{
   if(navigator.bluetooth.getAvailability&&!await navigator.bluetooth.getAvailability())return stav('Zapni v telefonu Bluetooth a zkus to znovu.');
   const bt=$('pripojit');let z;
   try{
-    z=await navigator.bluetooth.requestDevice(vsechna?{acceptAllDevices:true,optionalServices:[0xffb0]}:{filters:[{namePrefix:'R-MSC'},{services:[0xffb0]}],optionalServices:[0xffb0]});
+    z=await navigator.bluetooth.requestDevice(vsechna?{acceptAllDevices:true,optionalServices:SLUZBY}:{filters:[{namePrefix:'R-MSC'},{services:[0xffb0]}],optionalServices:SLUZBY});
   }catch(e){log('výběr: '+e.message);vsechna=true;return stav('Nebyla v seznamu? Šlápni na ni a ťukni znovu, ukážu všechna zařízení v okolí. ('+e.name+')')}
   bt.disabled=true;stav('Připojuji…');hotovo=false;posledni=0;
   let spojeno=false,chyba='';
@@ -136,7 +161,17 @@ $('pripojit').onclick=async()=>{
       const g=await limit(z.gatt.connect(),10000);
       log('připojeno: '+z.name);
       krok='služba váhy';
-      const s=await limit(g.getPrimaryService(0xffb0),8000);
+      let s;
+      try{s=await limit(g.getPrimaryService(0xffb0),8000)}
+      catch(e){
+        if(e.name!=='NotFoundError')throw e;
+        await prozkoumej(g);
+        if(!g.connected)throw new Error('váha se odpojila');
+        spojeno=true;bt.disabled=false;
+        $('log').parentNode.open=true;
+        stav('Připojeno k „'+(z.name||'bez jména')+'“, ale mluví jinak, než čekám. Je to váha? Stoupni si na ni, počkej na výsledek a pak dole ťukni na Zkopírovat.');
+        return;
+      }
       krok='příjem dat';let ok=0;
       for(const u of [0xffb2,0xffb3]){
         try{
