@@ -417,7 +417,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.07</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.08</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -651,7 +651,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.07';
+const VERZE = '2.08';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1570,13 +1570,13 @@ function hlaskyHrace(j) { return { pod: 20, podT: '', nad: 50, nadT: '', ...((na
 function vlastniHlaska(j, sum, zacatek) {
   const x = hlaskyHrace(j);
   if (sum > x.nad && x.nadT.trim()) return x.nadT.trim();
-  // u zavírání (kolo začalo na 60 a méně) je malý nához v pořádku → „pod“ mlčí
-  if (sum < x.pod && zacatek > 60 && x.podT.trim()) return x.podT.trim();
+  // od 100 dolů si hráč připravuje double nebo zavírá, malý nához je v pořádku → „pod“ mlčí
+  if (sum < x.pod && zacatek > 100 && x.podT.trim()) return x.podT.trim();
   return '';
 }
 function kresliHlasky() {
   const box = el('hlasky');
-  el('hlaskyPozn').textContent = nast.hlas ? 'Prázdný text = nic neřekne. „Pod“ se neozve při zavírání (zbývá 60 a méně).' : '⚠️ Hlas je vypnutý, zapni ho nahoře.';
+  el('hlaskyPozn').textContent = nast.hlas ? 'Prázdný text = nic neřekne. „Pod“ se neozve, když zbývá 100 a méně (příprava na double).' : '⚠️ Hlas je vypnutý, zapni ho nahoře.';
   if (box.contains(document.activeElement)) return;              // neruš psaní
   box.innerHTML = nast.jmena.length ? '' : '<div class="pozn">Nejdřív vyber hráče.</div>';
   nast.jmena.forEach(j => {
