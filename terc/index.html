@@ -75,6 +75,16 @@
   /* ===== Nastavení ===== */
   #nastaveni { max-width:720px; margin:0 auto; padding:1em; }
   .sekce { margin-bottom:1.2em; }
+  #hlaskyBox { margin-top:.5em; }
+  #hlaskyBox summary { cursor:pointer; padding:.3em 0; }
+  .hlaskyHrac { margin:.4em 0 .7em; }
+  .hlaskyHrac > b { display:block; margin-bottom:.25em; }
+  .hlaskaR { display:flex; align-items:center; gap:.4em; margin-bottom:.3em; }
+  .hlaskaR span { flex:0 0 2.4em; color:var(--muted); }
+  .hlaskaR input { font:inherit; min-width:0; padding:.35em .5em; border-radius:8px; border:1px solid #3a4652; background:#0c1014; color:var(--text); }
+  .hlaskaR input.cislo { flex:0 0 3.2em; width:3.2em; text-align:center; font-weight:bold; }
+  .hlaskaR input.text { flex:1; }
+  .hlaskaR button { padding:.35em .6em; }
   /* velká obrazovka: nastavení ve 3 sloupcích, vše na jednu plochu bez posouvání */
   @media (min-width: 1100px) and (orientation: landscape) {
     /* písmo podle výšky okna – menší okno = menší písmo, ať se vše vejde */
@@ -407,7 +417,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.06</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.07</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -529,6 +539,11 @@
       <button id="bHlasTest">▶ vyzkoušet</button>
     </div>
     <div class="pozn" id="hlasPozn"></div>
+    <details id="hlaskyBox">
+      <summary>💬 Vlastní hlášky podle náhozu (X01)</summary>
+      <div id="hlasky"></div>
+      <div class="pozn" id="hlaskyPozn"></div>
+    </details>
   </div>
   <div class="sekce">
     <h2>📊 Statistiky a záloha</h2>
@@ -636,7 +651,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.06';
+const VERZE = '2.07';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -841,6 +856,7 @@ function prejmenujHrace(stare, nove) {
   for (const id in fo) if (fo[id][stare]) { fo[id][nove] = (fo[id][nove] || []).concat(fo[id][stare]).sort((a, b) => a[0] - b[0]).slice(-100); delete fo[id][stare]; }
   uloz(KLIC_FORMA, fo);
   if (nast.naskok && nast.naskok[stare] !== undefined) { nast.naskok[nove] = nast.naskok[stare]; delete nast.naskok[stare]; uloz(KLIC_NAST, nast); }
+  if (nast.hlasky && nast.hlasky[stare]) { nast.hlasky[nove] = nast.hlasky[nove] || nast.hlasky[stare]; delete nast.hlasky[stare]; uloz(KLIC_NAST, nast); }
   uloz(KLIC_ZAP, nacti(KLIC_ZAP, []).map(z => ({ ...z, hraci: z.hraci.map(x => x === stare ? nove : x), v: z.v === stare ? nove : z.v })));
   if (stav && stav.hraci) { stav.hraci.forEach(h => { if (h.jmeno === stare) h.jmeno = nove; }); ulozStav(); }
   bilDvojice = '';
@@ -939,6 +955,7 @@ function kresliNastaveni() {
   });
   el('bHlasTest').onclick = () => rekni('tripl dvacet, dabl šestnáct, padesát');
   hlasPoznamka();
+  kresliHlasky();
   el('bStart').textContent = trenink ? '▶ Začít trénink' : '▶ Začít hru';
   kresliRekordy();
 
@@ -1548,6 +1565,38 @@ function sipkaSlovy(s) {
   if (s.n === 25) return s.m === 2 ? 'padesát' : 'dvacet pět';    // bull se říká číslem – slovo „bul“ hlas polyká
   return (s.m === 3 ? 'tripl ' : s.m === 2 ? 'dabl ' : '') + cisloSlovy(s.n);
 }
+// 💬 Vlastní hlášky: každý hráč má svoje „pod X řekni…“ a „nad Y řekni…“ (součet 3 šipek v X01). Prázdný text = nic.
+function hlaskyHrace(j) { return { pod: 20, podT: '', nad: 50, nadT: '', ...((nast.hlasky || {})[j] || {}) }; }
+function vlastniHlaska(j, sum, zacatek) {
+  const x = hlaskyHrace(j);
+  if (sum > x.nad && x.nadT.trim()) return x.nadT.trim();
+  // u zavírání (kolo začalo na 60 a méně) je malý nához v pořádku → „pod“ mlčí
+  if (sum < x.pod && zacatek > 60 && x.podT.trim()) return x.podT.trim();
+  return '';
+}
+function kresliHlasky() {
+  const box = el('hlasky');
+  el('hlaskyPozn').textContent = nast.hlas ? 'Prázdný text = nic neřekne. „Pod“ se neozve při zavírání (zbývá 60 a méně).' : '⚠️ Hlas je vypnutý, zapni ho nahoře.';
+  if (box.contains(document.activeElement)) return;              // neruš psaní
+  box.innerHTML = nast.jmena.length ? '' : '<div class="pozn">Nejdřív vyber hráče.</div>';
+  nast.jmena.forEach(j => {
+    const x = hlaskyHrace(j), d = document.createElement('div');
+    d.className = 'hlaskyHrac';
+    d.innerHTML = '<b>' + esc(j) + '</b>' + [['pod', 'Pod', 'třeba Zaber!'], ['nad', 'Nad', 'třeba Super!']].map(([k, n, pr]) =>
+      '<div class="hlaskaR"><span>' + n + '</span><input class="cislo" data-k="' + k + '" inputmode="numeric" maxlength="3" value="' + esc(x[k]) + '">' +
+      '<input class="text" data-k="' + k + 'T" maxlength="80" placeholder="' + pr + '" value="' + esc(x[k + 'T']) + '"><button data-t="' + k + 'T" title="Poslechnout">▶</button></div>').join('');
+    const zapis = (k, v) => { nast.hlasky = nast.hlasky || {}; nast.hlasky[j] = { ...hlaskyHrace(j), [k]: v }; uloz(KLIC_NAST, nast); };
+    d.querySelectorAll('input').forEach(p => {
+      const cislo = p.classList.contains('cislo');
+      p.oninput = () => { if (cislo) p.value = p.value.replace(/\D/g, ''); if (!cislo || p.value) zapis(p.dataset.k, cislo ? Number(p.value) : p.value); };
+      p.onblur = () => { p.value = hlaskyHrace(j)[p.dataset.k]; };
+      if (cislo) p.onfocus = () => p.select();
+      p.onkeydown = e => { if (e.key === 'Enter') p.blur(); };
+    });
+    d.querySelectorAll('button').forEach(b => { b.onclick = () => { const v = hlaskyHrace(j)[b.dataset.t].trim(); if (v) rekni(v); }; });
+    box.appendChild(d);
+  });
+}
 // šipka + po 3. šipce součet kola (X01) / získané body (kriket) + na konci vítěz
 function hlasHodu(s, h, bylRozhoz, markyPred) {
   const t = [];
@@ -1572,6 +1621,7 @@ function hlasHodu(s, h, bylRozhoz, markyPred) {
       if (stav.prehoz) t.push('přehoz');
       else if (sum === 180) { rekni(t.join('. ')); rekni('Sto osmdesát!', { pitch: 1.4, rate: .9 }); t.length = 0; }
       else if (sum && cisloSlovy(sum) !== sipkaSlovy(s)) t.push(cisloSlovy(sum));   // jen číslo náhozu; „mimo, mimo, dvacet“ už podruhé dvacet neříká
+      if (!stav.prehoz) { const v = vlastniHlaska(h.jmeno, sum, stav.zacatek); if (v) t.push(v); }
       // rada na double tu není – zazní až hráči, který jde házet (hlasNaRade)
     }
     if (stav.typ === 'kriket') { const z = (h.body || 0) - (stav.bodyNaZacatku || 0); if (z > 0) t.push('plus ' + cisloSlovy(z) + ' bodů'); }
@@ -1664,7 +1714,7 @@ function rekniTed() {
   kusy.forEach((k, i) => rekniJedno((i === 0 ? ', ' : '') + k.text, k.o));   // čárka na začátek = krátký nádech
 }
 function rekniJedno(text, o) {
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(text.replace(/([!?.])\s*\.(?=\s|$)/g, '$1'));   // „Super!.“ → „Super!“
   u.lang = 'cs-CZ'; u.rate = (o && o.rate) || 1.1; u.pitch = (o && o.pitch) || 1;
   const v = ceskyHlas(); if (v) u.voice = v;
   if (o && o.rada) { hlasRadaBezi = true; u.onend = u.onerror = () => { hlasRadaBezi = false; }; }
