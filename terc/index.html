@@ -218,7 +218,10 @@
   .cvR .cvM, .cvR .cvKg { flex:0 0 3.6em; width:3.6em; text-align:center; font-weight:bold; }
   .cvR select { flex:0 0 4.2em; }
   .cvR button { padding:.45em .7em; }
-  #cvPridat { display:flex; flex-wrap:wrap; gap:.4em; margin:.7em 0; }
+  #cvVyber { margin:.7em 0; background:#141a20; border-radius:10px; padding:.2em .7em; }
+  #cvVyber summary { cursor:pointer; padding:.6em 0; font-weight:bold; }
+  #cvPridat { display:flex; flex-wrap:wrap; gap:.4em; margin:.2em 0 .7em; }
+  #cvPridat.mazat button.cv { background:#5a2323; }
   #cvPridat button { padding:.5em .7em; font-size:.9em; }
   #bCvHotovo { width:100%; padding:.8em; font-size:1.1em; margin-bottom:1em; }
   #cvHist details { background:#141a20; border-radius:10px; padding:.55em .7em; margin-bottom:.4em; }
@@ -442,7 +445,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.10</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.11</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -637,7 +640,7 @@
   <div class="karta">
     <h2>🏋️ Co je v jedné sérii</h2>
     <div id="cvRadky"></div>
-    <div id="cvPridat"></div>
+    <details id="cvVyber"><summary>➕ Přidat cvik</summary><div id="cvPridat"></div></details>
     <button id="bCvHotovo" class="hlavni">Hotovo</button>
     <h2>📅 Historie</h2>
     <div id="cvHist"></div>
@@ -688,7 +691,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.10';
+const VERZE = '2.11';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -2866,6 +2869,30 @@ const KLIC_SEST = 'terc_sestava', KLIC_CVIC = 'terc_cviceni';
 const CVIK_JEDN = ['×', 'm', 'km', 's', 'min', 'kcal'];
 const CVIKY = [['Posilovací kolečko', 10, '×', 0], ['Klik', 10, '×', 0], ['Bench', 10, '×', 38.5], ['Zdvih činky k hrudi', 10, '×', 35],
   ['Běh na pásu', 150, 'm', 0], ['Dřep', 10, '×', 0], ['Airbike', 1, 'min', 0], ['Cyklo', 5, 'min', 0]].map(([n, m, j, kg]) => ({ n, m, j, kg }));
+// Můj seznam cviků: na začátku základní, vlastní přibude po napsání; pamatuje si poslední počet i kila
+const KLIC_CVIKY = 'terc_cviky';
+let cvMazat = false;
+function mojeCviky() {
+  const x = nacti(KLIC_CVIKY, null); if (x) return x;
+  const v = new Map();                               // v2.10: cviky už použité v historii
+  nacti(KLIC_CVIC, []).forEach(z => z.ss.forEach(ses => ses.forEach(c => { if (c.n !== 'Cviky' && !v.has(c.n)) v.set(c.n, c); })));
+  CVIKY.forEach(c => { if (!v.has(c.n)) v.set(c.n, c); });
+  return [...v.values()];
+}
+function zapamatujCviky(cv) {
+  const m = mojeCviky();
+  cv.filter(c => c.n.trim() && c.m > 0).forEach(c => {
+    const q = { n: c.n.trim(), m: c.m, j: c.j, kg: c.kg || 0 }, i = m.findIndex(x => x.n.toLowerCase() === q.n.toLowerCase());
+    if (i < 0) m.push(q); else m[i] = q;
+  });
+  uloz(KLIC_CVIKY, m);
+}
+// 💾 Po každé sérii potichu i do souboru zálohy v PC (když k němu má prohlížeč trvalé povolení)
+let serieZaloha = null;
+function zalohujSerii() {
+  clearTimeout(serieZaloha);
+  serieZaloha = setTimeout(() => zalohujDnes(true).then(ok => { if (ok) kresliZalohuDnes(); }), 1200);
+}
 const jenCviky = c => [{ n: 'Cviky', m: c, j: '×', kg: 0 }];
 const cisloCz = x => (Math.round(x * 100) / 100).toLocaleString('cs-CZ');
 function sestava() { return nacti(KLIC_SEST, []).filter(c => c.n.trim() && c.m > 0).map(c => ({ ...c, n: c.n.trim() })); }
@@ -2876,7 +2903,7 @@ function zapisCviceni(d) {                           // historie se píše sama 
   const p = d.k.map(ses => { const kl = JSON.stringify(ses); let q = klice.indexOf(kl); if (q < 0) { q = klice.push(kl) - 1; ss.push(ses); } return q; });
   if (!p.length) { if (i >= 0) h.splice(i, 1); }
   else { const z = { id: d.id, kon: Date.now(), ss, p }; if (i >= 0) h[i] = z; else h.unshift(z); }
-  uloz(KLIC_CVIC, h);
+  uloz(KLIC_CVIC, h); zalohujSerii();
 }
 function souhrnCviceni(z) {
   const v = new Map(); let cviku = 0, kg = 0;
@@ -2889,8 +2916,8 @@ function souhrnCviceni(z) {
 }
 const pocet = (n, a, b, c) => cisloCz(n) + ' ' + (n === 1 ? a : n > 1 && n < 5 ? b : c);
 const souhrnText = x => [pocet(x.serii, 'série', 'série', 'sérií'), x.cviku ? pocet(x.cviku, 'cvik', 'cviky', 'cviků') : '', x.kg ? cisloCz(x.kg) + ' kg' : ''].filter(Boolean).join(' · ');
-function otevriCviceni() { kresliCviceni(); el('cviceni').classList.add('vidit'); el('cviceni').querySelector('.karta').scrollTop = 0; }
-function zavriCviceni() { el('cviceni').classList.remove('vidit'); uloz(KLIC_SEST, sestava()); kresliSerie(); }
+function otevriCviceni() { cvMazat = false; el('cvVyber').open = !nacti(KLIC_SEST, []).length; kresliCviceni(); el('cviceni').classList.add('vidit'); el('cviceni').querySelector('.karta').scrollTop = 0; }
+function zavriCviceni() { el('cviceni').classList.remove('vidit'); uloz(KLIC_SEST, sestava()); zapamatujCviky(sestava()); kresliSerie(); zalohujSerii(); }
 function kresliCviceni() { kresliSestavu(); kresliHistorii(); }
 function kresliSestavu(naPosledni) {
   const radky = nacti(KLIC_SEST, []), box = el('cvRadky');
@@ -2909,17 +2936,20 @@ function kresliSestavu(naPosledni) {
     d.querySelector('.cvKg').oninput = e => { c.kg = cis(e.target); zmen(); };
     d.querySelector('select').onchange = e => { c.j = e.target.value; zmen(); };
     d.querySelectorAll('.cvM, .cvKg').forEach(p => { p.onfocus = () => p.select(); });
-    d.querySelector('button').onclick = () => { radky.splice(i, 1); zmen(); kresliSestavu(); };
+    d.querySelector('button').onclick = () => { zapamatujCviky([c]); radky.splice(i, 1); zmen(); kresliSestavu(); };
     box.appendChild(d);
   });
-  // nabídka: cviky z historie (s posledními čísly) + základní
-  const nab = new Map();
-  nacti(KLIC_CVIC, []).forEach(z => z.ss.forEach(ses => ses.forEach(c => { if (c.n !== 'Cviky' && !nab.has(c.n)) nab.set(c.n, c); })));
-  CVIKY.forEach(c => { if (!nab.has(c.n)) nab.set(c.n, c); });
-  const pr = el('cvPridat'); pr.innerHTML = '';
-  const tl = (t, c, psat) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { radky.push({ ...c }); zmen(); kresliSestavu(psat); }; pr.appendChild(b); };
-  [...nab.values()].filter(c => !radky.some(x => x.n.trim() === c.n)).slice(0, 16).forEach(c => tl('+ ' + c.n, c));
-  tl('✏️ jiný cvik', { n: '', m: 10, j: '×', kg: 0 }, true);
+  // můj seznam cviků: ťuknutí přidá do série (nebo v režimu mazání odebere ze seznamu)
+  const pr = el('cvPridat'); pr.innerHTML = ''; pr.classList.toggle('mazat', cvMazat);
+  const tl = (t, co, tr) => { const b = document.createElement('button'); b.textContent = t; if (tr) b.className = tr; b.onclick = co; pr.appendChild(b); };
+  const pridej = (c, psat) => { zapamatujCviky(radky); radky.push({ ...c }); zmen(); kresliSestavu(psat); };
+  const seznam = mojeCviky();
+  seznam.filter(c => cvMazat || !radky.some(x => x.n.trim().toLowerCase() === c.n.toLowerCase())).forEach(c => tl((cvMazat ? '✕ ' : '+ ') + c.n, () => {
+    if (cvMazat) { uloz(KLIC_CVIKY, seznam.filter(x => x !== c)); kresliSestavu(); } else pridej(c);
+  }, 'cv'));
+  if (!cvMazat) tl('✏️ nový cvik', () => pridej({ n: '', m: 10, j: '×', kg: 0 }, true));
+  tl(cvMazat ? 'Konec mazání' : '🗑️', () => { cvMazat = !cvMazat; kresliSestavu(); });
+  pr.lastChild.title = 'Mazat cviky ze seznamu';
   if (naPosledni) box.lastChild.querySelector('.cvN').focus();
 }
 function kresliHistorii() {
