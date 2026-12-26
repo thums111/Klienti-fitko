@@ -239,7 +239,9 @@
   .cvOkna small { display:block; color:var(--muted); font-size:.78em; line-height:1.25; }
   .cvOkna b { display:block; font-size:1.45em; color:var(--acc); font-variant-numeric:tabular-nums; white-space:nowrap; }
   #cvHist details { background:#141a20; border-radius:10px; padding:.55em .7em; margin-bottom:.4em; }
-  #cvHist summary { cursor:pointer; }
+  #cvHist summary { cursor:pointer; position:relative; padding-right:3.2em; }
+  #cvHist summary .kos { position:absolute; right:0; top:0; bottom:0; padding:.3em .7em; }
+  #cvHist summary .kos.jo { background:#b3261e; color:#fff; font-weight:bold; }
   #cvHist summary small { color:var(--muted); }
   #cvHist table { margin:.4em 0 .6em; }
   #cvHist td:not(:first-child) { text-align:right; white-space:nowrap; }
@@ -459,7 +461,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.16</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.17</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -707,7 +709,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.16';
+const VERZE = '2.17';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -3021,7 +3023,7 @@ function kresliHistorii() {
   h.slice(0, 200).forEach(z => {
     const x = souhrnCviceni(z), d = document.createElement('details'), t = new Date(z.id), bezi = z.id === ted;
     d.innerHTML = '<summary><b>' + t.toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' }) + '</b> ' +
-      t.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }) + (bezi ? ' <b style="color:var(--acc)">teď</b>' : '') + '<br><small>' + souhrnText(x) + '</small></summary>' +
+      t.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }) + (bezi ? ' <b style="color:var(--acc)">teď</b>' : '') + '<br><small>' + souhrnText(x) + '</small><button class="kos" title="Smazat tohle cvičení">🗑️</button></summary>' +
       '<table>' + x.v.map(c => '<tr><td>' + esc(c.n) + zatez(c) + '</td><td>' + cisloCz(c.m) + (c.j === '×' ? '×' : ' ' + c.j) + '</td><td>' +
         (c.kg && c.j === '×' ? cisloCz(c.m * c.kg) + ' kg' : casBehu(c) ? casCz(casBehu(c)) : '') + '</td></tr>').join('') + '</table><div class="tl"></div>';
     const tl = d.querySelector('.tl'), posl = z.ss[z.p[z.p.length - 1]];
@@ -3029,13 +3031,20 @@ function kresliHistorii() {
       const b = document.createElement('button'); b.textContent = '↻ Cvičit znovu tuhle sestavu'; tl.appendChild(b);
       b.onclick = () => { uloz(KLIC_SEST, posl); kresliSerie(); kresliSestavu(); el('cviceni').querySelector('.karta').scrollTop = 0; };
     }
-    if (!bezi) {
-      const b = document.createElement('button'); b.textContent = 'Smazat'; tl.appendChild(b);
-      b.onclick = () => {
-        if (!b.dataset.jo) { b.dataset.jo = 1; b.textContent = 'Opravdu smazat?'; return; }
-        uloz(KLIC_CVIC, nacti(KLIC_CVIC, []).filter(q => q.id !== z.id)); if (serieVratit && serieVratit.id === z.id) { serieVratit = null; kresliSerie(); } kresliCviceni();
-      };
-    }
+    // koš: první ťuknutí se zeptá, druhé smaže; u právě běžícího cvičení vynuluje i počítadlo sérií
+    const kos = d.querySelector('.kos');
+    kos.onclick = e => {
+      e.preventDefault(); e.stopPropagation();
+      if (!kos.classList.contains('jo')) {
+        kos.classList.add('jo'); kos.textContent = 'Smazat?';
+        setTimeout(() => { kos.classList.remove('jo'); kos.textContent = '🗑️'; }, 4000);
+        return;
+      }
+      uloz(KLIC_CVIC, nacti(KLIC_CVIC, []).filter(q => q.id !== z.id));
+      if (serieVratit && serieVratit.id === z.id) serieVratit = null;
+      const t = serieData(); if (t.id === z.id) serieUloz({ s: [], k: [], id: null, r: t.r });
+      kresliSerie(); kresliCviceni(); zalohujSerii();
+    };
     box.appendChild(d);
   });
 }
