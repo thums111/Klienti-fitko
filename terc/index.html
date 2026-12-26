@@ -459,7 +459,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.15</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.16</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -707,7 +707,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.15';
+const VERZE = '2.16';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -3059,7 +3059,7 @@ function serieRozpis(s) {                            // [10,10,10,20] → „3×
 }
 function postavSerie(box) {                          // postaví se jen jednou, ať překreslení hry neruší psaní čísla
   box.innerHTML = '<button class="sest" title="Vybrat cviky a podívat se do historie"></button><div class="rozpis"></div>' +
-    '<label title="Kolik cviků bude mít další série – klikni a přepiš"><small>Cviků</small><input inputmode="numeric" maxlength="3" autocomplete="off"></label>' +
+    '<label title="Kolik opakování bude mít další série – klikni a přepiš"><small>Opakování</small><input inputmode="numeric" maxlength="3" autocomplete="off"></label>' +
     '<button class="plus" title="Ťukni po každé odcvičené sérii"><small>Série</small><b></b></button>' +
     '<div class="celkem"><small>Celkem</small><b></b></div>' +
     '<div class="vedle"><button class="minus" title="Odebrat poslední sérii">−</button><button class="nula"></button></div>';
