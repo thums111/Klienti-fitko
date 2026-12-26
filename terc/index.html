@@ -459,7 +459,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.14</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.15</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -707,7 +707,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.14';
+const VERZE = '2.15';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -2885,7 +2885,7 @@ function serieUloz(d, blik) { uloz(KLIC_SERIE, { s: d.s, k: d.k, id: d.id, r: d.
 const KLIC_SEST = 'terc_sestava', KLIC_CVIC = 'terc_cviceni';
 const CVIK_JEDN = ['×', 'm', 'km', 's', 'min', 'kcal'];
 const CVIKY = [['Posilovací kolečko', 10, '×', 0], ['Klik', 10, '×', 0], ['Bench', 10, '×', 38.5], ['Zdvih činky k hrudi', 10, '×', 35],
-  ['Běh na pásu', 150, 'm', 0], ['Dřep', 10, '×', 0], ['Airbike', 1, 'min', 0], ['Cyklo', 5, 'min', 0]].map(([n, m, j, kg]) => ({ n, m, j, kg }));
+  ['Běh na pásu', 150, 'm', 0, 360], ['Dřep', 10, '×', 0], ['Airbike', 1, 'min', 0], ['Cyklo', 5, 'min', 0]].map(([n, m, j, kg, t]) => ({ n, m, j, kg, ...(t ? { t } : {}) }));
 // Můj seznam cviků: na začátku základní, vlastní přibude po napsání; pamatuje si poslední počet i kila
 const KLIC_CVIKY = 'terc_cviky';
 let cvMazat = false;
@@ -2913,8 +2913,17 @@ function zalohujSerii() {
 const jenCviky = c => [{ n: 'Cviky', m: c, j: '×', kg: 0 }];
 const cisloCz = x => (Math.round(x * 100) / 100).toLocaleString('cs-CZ');
 const naCas = c => c.j === 'min' || c.j === 's';      // cviky na čas (airbike, cyklo) mají místo kil watty
-const cistyCvik = c => ({ n: c.n.trim(), m: c.m, j: c.j, kg: naCas(c) ? 0 : c.kg || 0, ...(naCas(c) && c.w ? { w: c.w } : {}) });
-const zatez = c => naCas(c) ? (c.w ? ' ' + cisloCz(c.w) + ' W' : '') : c.kg ? ' ' + cisloCz(c.kg) + ' kg' : '';
+const naDalku = c => c.j === 'm' || c.j === 'km';      // cviky na dálku (běh) mají místo kil tempo: t = sekund na kilometr
+const cistyCvik = c => ({ n: c.n.trim(), m: c.m, j: c.j, kg: naCas(c) || naDalku(c) ? 0 : c.kg || 0,
+  ...(naCas(c) && c.w ? { w: c.w } : {}), ...(naDalku(c) && c.t ? { t: c.t } : {}) });
+const tempoCz = t => { t = Math.round(t); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+function tempoZ(x) {                                 // „6“, „6:00“, „5:30“ i „5,5“ → sekundy na km
+  const [a, b] = x.split(':'); const t = b === undefined ? parseFloat(a.replace(',', '.')) * 60 : (parseInt(a) || 0) * 60 + (parseInt(b) || 0);
+  return Math.round(t) || 0;
+}
+const zatez = c => naCas(c) ? (c.w ? ' ' + cisloCz(c.w) + ' W' : '') : naDalku(c) && c.t ? ' ' + tempoCz(c.t) + ' min/km' : c.kg ? ' ' + cisloCz(c.kg) + ' kg' : '';
+const casBehu = c => naDalku(c) && c.t ? c.m * (c.j === 'km' ? 1 : .001) * c.t : 0;       // sekundy
+const casCz = x => { x = Math.round(x); return x < 60 ? x + ' s' : (x >= 3600 ? Math.floor(x / 3600) + ' h ' : '') + Math.floor(x % 3600 / 60) + ' min' + (x % 60 && x < 3600 ? ' ' + x % 60 + ' s' : ''); };
 function sestava() { return nacti(KLIC_SEST, []).filter(c => c.n.trim() && c.m > 0).map(cistyCvik); }
 const cvikuV = ses => ses.reduce((a, c) => a + (c.j === '×' ? c.m : 0), 0);
 const cvikText = c => c.n + ' ' + cisloCz(c.m) + (c.j === '×' ? '×' : ' ' + c.j) + zatez(c);
@@ -2928,7 +2937,7 @@ function zapisCviceni(d) {                           // historie se píše sama 
 function souhrnCviceni(z) {
   const v = new Map(); let cviku = 0, kg = 0;
   z.p.forEach(q => z.ss[q].forEach(c => {
-    const kl = c.n + '|' + c.j + '|' + c.kg + '|' + (c.w || 0), x = v.get(kl) || { ...c, m: 0 };
+    const kl = c.n + '|' + c.j + '|' + c.kg + '|' + (c.w || 0) + '|' + (c.t || 0), x = v.get(kl) || { ...c, m: 0 };
     x.m += c.m; v.set(kl, x);
     if (c.j === '×') { cviku += c.m; kg += c.m * (c.kg || 0); }
   }));
@@ -2954,9 +2963,18 @@ function kresliSestavu(naPosledni) {
     d.querySelector('.cvN').oninput = e => { c.n = e.target.value; zmen(); };
     d.querySelector('.cvM').oninput = e => { c.m = cis(e.target); zmen(); };
     const zp = d.querySelector('.cvKg');
-    const popisZ = () => { const w = naCas(c); zp.placeholder = w ? 'W' : 'kg'; zp.title = w ? 'Watty (nemusí být)' : 'Váha v kg (nemusí být)'; zp.value = String((w ? c.w : c.kg) || '').replace('.', ','); };
+    const popisZ = () => {
+      const w = naCas(c), t = naDalku(c);
+      zp.placeholder = w ? 'W' : t ? 'tempo' : 'kg'; zp.title = w ? 'Watty (nemusí být)' : t ? 'Tempo v min/km, třeba 6 nebo 5:30 (nemusí být)' : 'Váha v kg (nemusí být)';
+      zp.inputMode = t ? 'text' : 'decimal';
+      zp.value = t ? (c.t ? tempoCz(c.t) : '') : String((w ? c.w : c.kg) || '').replace('.', ',');
+    };
     popisZ();
-    zp.oninput = () => { c[naCas(c) ? 'w' : 'kg'] = cis(zp); zmen(); };
+    zp.oninput = () => {
+      if (naDalku(c)) { zp.value = zp.value.replace(/[^\d.,:]/g, ''); c.t = tempoZ(zp.value); } else c[naCas(c) ? 'w' : 'kg'] = cis(zp);
+      zmen();
+    };
+    zp.onblur = popisZ;
     d.querySelector('select').onchange = e => { c.j = e.target.value; popisZ(); zmen(); };
     d.querySelectorAll('.cvM, .cvKg').forEach(p => { p.onfocus = () => p.select(); });
     d.querySelector('button').onclick = () => { zapamatujCviky([c]); radky.splice(i, 1); zmen(); kresliSestavu(); };
@@ -2979,11 +2997,13 @@ const OBDOBI = [[7, '7 dní'], [30, '30 dní'], [365, 'Rok'], [0, 'Vše']];
 function soucetCviku(souhrny) {
   const v = new Map(), ZAKL = { km: ['m', 1000], min: ['s', 60] };
   souhrny.forEach(z => z.v.forEach(c => {
-    const [j, k] = ZAKL[c.j] || [c.j, 1], kl = c.n.toLowerCase() + '|' + j, x = v.get(kl) || { n: c.n, j, m: 0, kg: 0 };
+    const [j, k] = ZAKL[c.j] || [c.j, 1], kl = c.n.toLowerCase() + '|' + j, x = v.get(kl) || { n: c.n, j, m: 0, kg: 0, cas: 0, mt: 0 };
     x.m += c.m * k; if (j === '×') x.kg += c.m * (c.kg || 0);
+    if (casBehu(c)) { x.cas += casBehu(c); x.mt += c.m * k; }
     v.set(kl, x);
   }));
-  return [...v.values()].map(x => ({ n: x.n, kg: x.kg, text: x.j === '×' ? cisloCz(x.m) + '×'
+  return [...v.values()].map(x => ({ n: x.n, pod: x.kg ? cisloCz(x.kg) + ' kg'
+      : x.mt ? (x.mt === x.m ? casCz(x.cas) + ' · ' : '') + '⌀ ' + tempoCz(x.cas / x.mt * 1000) + ' min/km' : '', text: x.j === '×' ? cisloCz(x.m) + '×'
     : x.j === 'm' && x.m >= 1000 ? cisloCz(x.m / 1000) + ' km'
     : x.j === 's' && x.m >= 60 ? (x.m >= 3600 ? Math.floor(x.m / 3600) + ' h ' : '') + cisloCz(x.m % 3600 / 60) + ' min' : cisloCz(x.m) + ' ' + x.j }));
 }
@@ -2996,14 +3016,14 @@ function kresliHistorii() {
   box.innerHTML = '<div class="cvObd">' + OBDOBI.map(([d, t]) => '<button data-d="' + d + '"' + (d === obd ? ' class="vybrano"' : '') + '>' + t + '</button>').join('') + '</div>' +
     '<div class="pozn">' + pocet(vyb.length, 'cvičení', 'cvičení', 'cvičení') + (vyb.length ? ' · ' +
       souhrnText({ serii: vyb.reduce((a, x) => a + x.serii, 0), cviku: vyb.reduce((a, x) => a + x.cviku, 0), kg: vyb.reduce((a, x) => a + x.kg, 0) }) : '') + '</div>' +
-    '<div class="cvOkna">' + soucetCviku(vyb).map(x => '<div><small>' + esc(x.n) + '</small><b>' + x.text + '</b>' + (x.kg ? '<small>' + cisloCz(x.kg) + ' kg</small>' : '') + '</div>').join('') + '</div>';
+    '<div class="cvOkna">' + soucetCviku(vyb).map(x => '<div><small>' + esc(x.n) + '</small><b>' + x.text + '</b>' + (x.pod ? '<small>' + x.pod + '</small>' : '') + '</div>').join('') + '</div>';
   box.querySelectorAll('.cvObd button').forEach(b => { b.onclick = () => { nast.cvObd = Number(b.dataset.d); uloz(KLIC_NAST, nast); kresliHistorii(); }; });
   h.slice(0, 200).forEach(z => {
     const x = souhrnCviceni(z), d = document.createElement('details'), t = new Date(z.id), bezi = z.id === ted;
     d.innerHTML = '<summary><b>' + t.toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' }) + '</b> ' +
       t.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }) + (bezi ? ' <b style="color:var(--acc)">teď</b>' : '') + '<br><small>' + souhrnText(x) + '</small></summary>' +
       '<table>' + x.v.map(c => '<tr><td>' + esc(c.n) + zatez(c) + '</td><td>' + cisloCz(c.m) + (c.j === '×' ? '×' : ' ' + c.j) + '</td><td>' +
-        (c.kg && c.j === '×' ? cisloCz(c.m * c.kg) + ' kg' : '') + '</td></tr>').join('') + '</table><div class="tl"></div>';
+        (c.kg && c.j === '×' ? cisloCz(c.m * c.kg) + ' kg' : casBehu(c) ? casCz(casBehu(c)) : '') + '</td></tr>').join('') + '</table><div class="tl"></div>';
     const tl = d.querySelector('.tl'), posl = z.ss[z.p[z.p.length - 1]];
     if (posl[0].n !== 'Cviky') {
       const b = document.createElement('button'); b.textContent = '↻ Cvičit znovu tuhle sestavu'; tl.appendChild(b);
@@ -3018,6 +3038,10 @@ function kresliHistorii() {
     }
     box.appendChild(d);
   });
+}
+if (!nacti('terc_tempo', 0)) {                      // v2.15: Běh na pásu dostane tempo 6:00 v sestavě a v seznamu cviků; historie se nemění
+  [KLIC_SEST, KLIC_CVIKY].forEach(k => { const x = nacti(k, null); if (x) uloz(k, x.map(c => c.n === 'Běh na pásu' && naDalku(c) && !c.t ? { ...c, t: 360 } : c)); });
+  uloz('terc_tempo', 1);
 }
 el('bCvHotovo').onclick = zavriCviceni;
 el('cviceni').onclick = e => { if (e.target === el('cviceni')) zavriCviceni(); };
