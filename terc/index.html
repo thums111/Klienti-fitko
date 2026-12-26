@@ -206,7 +206,27 @@
   /* 🏋️ počítadlo sérií cvičení */
   .serie { display:flex; flex-wrap:wrap; gap:.35em; align-items:stretch; }
   .serie .rozpis { flex:0 0 100%; min-width:0; text-align:center; font-size:.8em; color:var(--muted); font-variant-numeric:tabular-nums; }
-  .serie .rozpis:empty { display:none; }
+  .serie .sest { flex:0 0 100%; min-width:0; padding:.4em .7em; font-size:.85em; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  /* 📋 sestava cviků a historie cvičení */
+  #cviceni { position:fixed; inset:0; background:rgba(5,8,10,.88); display:none; align-items:flex-start; justify-content:center; z-index:600; padding:1em; }
+  #cviceni.vidit { display:flex; }
+  #cviceni .karta { max-width:680px; max-height:100%; margin:auto; text-align:left; padding:1em 1.2em; }
+  #cviceni h2 { font-size:1.35em; margin:0 0 .5em; }
+  #cviceni input, #cviceni select { font:inherit; min-width:0; padding:.45em .4em; border-radius:8px; border:1px solid #3a4652; background:#0c1014; color:var(--text); }
+  .cvR { display:flex; gap:.35em; align-items:center; margin-bottom:.4em; }
+  .cvR .cvN { flex:1; }
+  .cvR .cvM, .cvR .cvKg { flex:0 0 3.6em; width:3.6em; text-align:center; font-weight:bold; }
+  .cvR select { flex:0 0 4.2em; }
+  .cvR button { padding:.45em .7em; }
+  #cvPridat { display:flex; flex-wrap:wrap; gap:.4em; margin:.7em 0; }
+  #cvPridat button { padding:.5em .7em; font-size:.9em; }
+  #bCvHotovo { width:100%; padding:.8em; font-size:1.1em; margin-bottom:1em; }
+  #cvHist details { background:#141a20; border-radius:10px; padding:.55em .7em; margin-bottom:.4em; }
+  #cvHist summary { cursor:pointer; }
+  #cvHist summary small { color:var(--muted); }
+  #cvHist table { margin:.4em 0 .6em; }
+  #cvHist td:not(:first-child) { text-align:right; white-space:nowrap; }
+  #cvHist .tl button { padding:.6em; }
   #levy > * { flex-shrink:0; }
   #levy > #statKola { flex-shrink:1; min-height:7em; overflow:auto; }      /* málo místa → posouvá se tabulka kol, série zůstanou dole */
   #levy > .serie { margin-top:auto; }
@@ -422,7 +442,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.09</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.10</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -612,6 +632,18 @@
   </div>
 </div>
 
+<!-- ===================== CVIČENÍ ===================== -->
+<div id="cviceni">
+  <div class="karta">
+    <h2>🏋️ Co je v jedné sérii</h2>
+    <div id="cvRadky"></div>
+    <div id="cvPridat"></div>
+    <button id="bCvHotovo" class="hlavni">Hotovo</button>
+    <h2>📅 Historie</h2>
+    <div id="cvHist"></div>
+  </div>
+</div>
+
 <!-- ===================== PŘED HROU ===================== -->
 <div id="predHrou">
   <div class="karta">
@@ -656,7 +688,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.09';
+const VERZE = '2.10';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -2819,12 +2851,112 @@ function kresliPrim() {
 //    Nezávisí na hře – drží i po nové hře a zavření appky. Po 6 hodinách klidu začnou série samy od nuly.
 const KLIC_SERIE = 'terc_serie';
 let serieVratit = null, serieCas = 0;
-function serieData() {                               // s = cviky v jednotlivých sériích, r = číslo v okénku
+function serieData() {                               // s = cviky v jednotlivých sériích, k = co v nich bylo, id = začátek cvičení, r = číslo v okénku
   const x = nacti(KLIC_SERIE, null) || {}, r = x.r || 20;
-  const s = Array.isArray(x.s) ? x.s : Array(x.n || 0).fill(r);       // v2.03 znala jen počet sérií
-  return { s: Date.now() - (x.cas || 0) < 6 * 3600e3 ? s : [], r };
+  const zive = Date.now() - (x.cas || 0) < 6 * 3600e3;
+  const s = !zive ? [] : Array.isArray(x.s) ? x.s : Array(x.n || 0).fill(r);       // v2.03 znala jen počet sérií
+  return { s, k: s.map((c, i) => (x.k || [])[i] || jenCviky(c)), id: zive && x.id || null, r };
 }
-function serieUloz(s, r, blik) { uloz(KLIC_SERIE, { s, r, cas: Date.now() }); kresliSerie(blik); }
+function serieUloz(d, blik) { uloz(KLIC_SERIE, { s: d.s, k: d.k, id: d.id, r: d.r, cas: Date.now() }); kresliSerie(blik); }
+
+// 📋 Sestava = co je v jedné sérii: [{ n: název, m: kolik, j: jednotka, kg }]. Prázdná = počítá se jen číslo v okénku Cviků.
+//    Každá odťuknutá série si uloží sestavu, která zrovna platí → změna uprostřed cvičení platí až pro další série.
+// 📅 Historie = [{ id: začátek, kon: konec, ss: [různé sestavy], p: [která sestava byla v které sérii] }], nejnovější první.
+const KLIC_SEST = 'terc_sestava', KLIC_CVIC = 'terc_cviceni';
+const CVIK_JEDN = ['×', 'm', 'km', 's', 'min', 'kcal'];
+const CVIKY = [['Posilovací kolečko', 10, '×', 0], ['Klik', 10, '×', 0], ['Bench', 10, '×', 38.5], ['Zdvih činky k hrudi', 10, '×', 35],
+  ['Běh na pásu', 150, 'm', 0], ['Dřep', 10, '×', 0], ['Airbike', 1, 'min', 0], ['Cyklo', 5, 'min', 0]].map(([n, m, j, kg]) => ({ n, m, j, kg }));
+const jenCviky = c => [{ n: 'Cviky', m: c, j: '×', kg: 0 }];
+const cisloCz = x => (Math.round(x * 100) / 100).toLocaleString('cs-CZ');
+function sestava() { return nacti(KLIC_SEST, []).filter(c => c.n.trim() && c.m > 0).map(c => ({ ...c, n: c.n.trim() })); }
+const cvikuV = ses => ses.reduce((a, c) => a + (c.j === '×' ? c.m : 0), 0);
+const cvikText = c => c.n + ' ' + cisloCz(c.m) + (c.j === '×' ? '×' : ' ' + c.j) + (c.kg ? ' ' + cisloCz(c.kg) + ' kg' : '');
+function zapisCviceni(d) {                           // historie se píše sama po každé sérii
+  const h = nacti(KLIC_CVIC, []), i = h.findIndex(x => x.id === d.id), ss = [], klice = [];
+  const p = d.k.map(ses => { const kl = JSON.stringify(ses); let q = klice.indexOf(kl); if (q < 0) { q = klice.push(kl) - 1; ss.push(ses); } return q; });
+  if (!p.length) { if (i >= 0) h.splice(i, 1); }
+  else { const z = { id: d.id, kon: Date.now(), ss, p }; if (i >= 0) h[i] = z; else h.unshift(z); }
+  uloz(KLIC_CVIC, h);
+}
+function souhrnCviceni(z) {
+  const v = new Map(); let cviku = 0, kg = 0;
+  z.p.forEach(q => z.ss[q].forEach(c => {
+    const kl = c.n + '|' + c.j + '|' + c.kg, x = v.get(kl) || { ...c, m: 0 };
+    x.m += c.m; v.set(kl, x);
+    if (c.j === '×') { cviku += c.m; kg += c.m * (c.kg || 0); }
+  }));
+  return { v: [...v.values()], cviku, kg, serii: z.p.length };
+}
+const pocet = (n, a, b, c) => cisloCz(n) + ' ' + (n === 1 ? a : n > 1 && n < 5 ? b : c);
+const souhrnText = x => [pocet(x.serii, 'série', 'série', 'sérií'), x.cviku ? pocet(x.cviku, 'cvik', 'cviky', 'cviků') : '', x.kg ? cisloCz(x.kg) + ' kg' : ''].filter(Boolean).join(' · ');
+function otevriCviceni() { kresliCviceni(); el('cviceni').classList.add('vidit'); el('cviceni').querySelector('.karta').scrollTop = 0; }
+function zavriCviceni() { el('cviceni').classList.remove('vidit'); uloz(KLIC_SEST, sestava()); kresliSerie(); }
+function kresliCviceni() { kresliSestavu(); kresliHistorii(); }
+function kresliSestavu(naPosledni) {
+  const radky = nacti(KLIC_SEST, []), box = el('cvRadky');
+  const zmen = () => { uloz(KLIC_SEST, radky); kresliSerie(); };
+  box.innerHTML = radky.length ? '' : '<div class="pozn">Ťukni na cviky, které teď cvičíš. Pak už jen po každé sérii ťukáš na Série.</div>';
+  radky.forEach((c, i) => {
+    const d = document.createElement('div'); d.className = 'cvR';
+    d.innerHTML = '<input class="cvN" maxlength="40" placeholder="Název cviku" value="' + esc(c.n) + '">' +
+      '<input class="cvM" inputmode="decimal" maxlength="5" title="Kolik v jedné sérii" value="' + String(c.m || '').replace('.', ',') + '">' +
+      '<select title="Jednotka">' + CVIK_JEDN.map(j => '<option' + (j === c.j ? ' selected' : '') + '>' + j + '</option>').join('') + '</select>' +
+      '<input class="cvKg" inputmode="decimal" maxlength="5" placeholder="kg" title="Váha v kg (nemusí být)" value="' + String(c.kg || '').replace('.', ',') + '">' +
+      '<button title="Odebrat ze sestavy">✕</button>';
+    const cis = p => { p.value = p.value.replace(/[^\d.,]/g, ''); return parseFloat(p.value.replace(',', '.')) || 0; };
+    d.querySelector('.cvN').oninput = e => { c.n = e.target.value; zmen(); };
+    d.querySelector('.cvM').oninput = e => { c.m = cis(e.target); zmen(); };
+    d.querySelector('.cvKg').oninput = e => { c.kg = cis(e.target); zmen(); };
+    d.querySelector('select').onchange = e => { c.j = e.target.value; zmen(); };
+    d.querySelectorAll('.cvM, .cvKg').forEach(p => { p.onfocus = () => p.select(); });
+    d.querySelector('button').onclick = () => { radky.splice(i, 1); zmen(); kresliSestavu(); };
+    box.appendChild(d);
+  });
+  // nabídka: cviky z historie (s posledními čísly) + základní
+  const nab = new Map();
+  nacti(KLIC_CVIC, []).forEach(z => z.ss.forEach(ses => ses.forEach(c => { if (c.n !== 'Cviky' && !nab.has(c.n)) nab.set(c.n, c); })));
+  CVIKY.forEach(c => { if (!nab.has(c.n)) nab.set(c.n, c); });
+  const pr = el('cvPridat'); pr.innerHTML = '';
+  const tl = (t, c, psat) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { radky.push({ ...c }); zmen(); kresliSestavu(psat); }; pr.appendChild(b); };
+  [...nab.values()].filter(c => !radky.some(x => x.n.trim() === c.n)).slice(0, 16).forEach(c => tl('+ ' + c.n, c));
+  tl('✏️ jiný cvik', { n: '', m: 10, j: '×', kg: 0 }, true);
+  if (naPosledni) box.lastChild.querySelector('.cvN').focus();
+}
+function kresliHistorii() {
+  const h = nacti(KLIC_CVIC, []), box = el('cvHist'), ted = serieData().id;
+  const tyden = h.filter(z => Date.now() - z.id < 7 * 864e5).map(souhrnCviceni);
+  box.innerHTML = !h.length ? '<div class="pozn">Zatím prázdná. Zapisuje se sama, jakmile ťukneš na Série.</div>'
+    : '<div class="pozn" style="margin-bottom:.5em">Posledních 7 dní: ' + pocet(tyden.length, 'cvičení', 'cvičení', 'cvičení') + (tyden.length ? ' · ' +
+      souhrnText({ serii: tyden.reduce((a, x) => a + x.serii, 0), cviku: tyden.reduce((a, x) => a + x.cviku, 0), kg: tyden.reduce((a, x) => a + x.kg, 0) }) : '') + '</div>';
+  h.slice(0, 200).forEach(z => {
+    const x = souhrnCviceni(z), d = document.createElement('details'), t = new Date(z.id), bezi = z.id === ted;
+    d.innerHTML = '<summary><b>' + t.toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' }) + '</b> ' +
+      t.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }) + (bezi ? ' <b style="color:var(--acc)">teď</b>' : '') + '<br><small>' + souhrnText(x) + '</small></summary>' +
+      '<table>' + x.v.map(c => '<tr><td>' + esc(c.n) + (c.kg ? ' ' + cisloCz(c.kg) + ' kg' : '') + '</td><td>' + cisloCz(c.m) + (c.j === '×' ? '×' : ' ' + c.j) + '</td><td>' +
+        (c.kg && c.j === '×' ? cisloCz(c.m * c.kg) + ' kg' : '') + '</td></tr>').join('') + '</table><div class="tl"></div>';
+    const tl = d.querySelector('.tl'), posl = z.ss[z.p[z.p.length - 1]];
+    if (posl[0].n !== 'Cviky') {
+      const b = document.createElement('button'); b.textContent = '↻ Cvičit znovu tuhle sestavu'; tl.appendChild(b);
+      b.onclick = () => { uloz(KLIC_SEST, posl); kresliSerie(); kresliSestavu(); el('cviceni').querySelector('.karta').scrollTop = 0; };
+    }
+    if (!bezi) {
+      const b = document.createElement('button'); b.textContent = 'Smazat'; tl.appendChild(b);
+      b.onclick = () => {
+        if (!b.dataset.jo) { b.dataset.jo = 1; b.textContent = 'Opravdu smazat?'; return; }
+        uloz(KLIC_CVIC, nacti(KLIC_CVIC, []).filter(q => q.id !== z.id)); if (serieVratit && serieVratit.id === z.id) { serieVratit = null; kresliSerie(); } kresliCviceni();
+      };
+    }
+    box.appendChild(d);
+  });
+}
+el('bCvHotovo').onclick = zavriCviceni;
+el('cviceni').onclick = e => { if (e.target === el('cviceni')) zavriCviceni(); };
+window.addEventListener('keydown', e => {            // při psaní do sestavy nesmí klávesy házet šipky
+  if (!el('cviceni').classList.contains('vidit')) return;
+  e.stopPropagation();
+  if (e.key === 'Escape') zavriCviceni();
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.target.blur();
+}, true);
 function serieRozpis(s) {                            // [10,10,10,20] → „3× 10 + 20“; samé stejné série rozpis nepotřebují
   const v = [];
   for (const c of s) { const p = v[v.length - 1]; if (p && p.c === c) p.n++; else v.push({ c, n: 1 }); }
@@ -2832,36 +2964,48 @@ function serieRozpis(s) {                            // [10,10,10,20] → „3×
   return (v.length > 5 ? '… + ' : '') + v.slice(-5).map(x => x.n > 1 ? x.n + '× ' + x.c : x.c).join(' + ');
 }
 function postavSerie(box) {                          // postaví se jen jednou, ať překreslení hry neruší psaní čísla
-  box.innerHTML = '<div class="rozpis"></div>' +
+  box.innerHTML = '<button class="sest" title="Vybrat cviky a podívat se do historie"></button><div class="rozpis"></div>' +
     '<label title="Kolik cviků bude mít další série – klikni a přepiš"><small>Cviků</small><input inputmode="numeric" maxlength="3" autocomplete="off"></label>' +
     '<button class="plus" title="Ťukni po každé odcvičené sérii"><small>Série</small><b></b></button>' +
     '<div class="celkem"><small>Celkem</small><b></b></div>' +
     '<div class="vedle"><button class="minus" title="Odebrat poslední sérii">−</button><button class="nula"></button></div>';
   const pole = box.querySelector('input');
-  pole.onfocus = () => pole.select();
+  box.querySelector('.sest').onclick = otevriCviceni;
+  pole.onfocus = () => { if (pole.readOnly) { pole.blur(); otevriCviceni(); } else pole.select(); };
   pole.oninput = () => { pole.value = pole.value.replace(/\D/g, ''); };
   pole.onkeydown = e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); pole.blur(); } };
-  pole.onblur = () => { if (Number(pole.value)) serieUloz(serieData().s, Number(pole.value)); else kresliSerie(); };   // prázdné nebo 0 → vrátí se poslední číslo
+  pole.onblur = () => { if (!pole.readOnly && Number(pole.value)) serieUloz({ ...serieData(), r: Number(pole.value) }); else kresliSerie(); };   // prázdné nebo 0 → vrátí se poslední číslo
   box.querySelector('.plus').onclick = () => {
     if (Date.now() - serieCas < 500) return;         // dvojité ťuknutí omylem = jedna série
     serieCas = Date.now(); serieVratit = null;
-    const { s, r } = serieData(); serieUloz([...s, r], r, true);
+    const d = serieData(), ses = sestava();
+    d.s.push(ses.length ? cvikuV(ses) : d.r); d.k.push(ses.length ? ses : jenCviky(d.r)); d.id = d.id || Date.now();
+    zapisCviceni(d); serieUloz(d, true);
   };
-  box.querySelector('.minus').onclick = () => { serieVratit = null; const { s, r } = serieData(); serieUloz(s.slice(0, -1), r); };
-  box.querySelector('.nula').onclick = () => { const { s, r } = serieData(), z = serieVratit; serieVratit = z || !s.length ? null : s; serieUloz(z || [], r); };
+  box.querySelector('.minus').onclick = () => {
+    const d = serieData(); if (!d.s.length) return;
+    serieVratit = null; d.s.pop(); d.k.pop(); d.id = d.id || Date.now(); zapisCviceni(d); if (!d.s.length) d.id = null; serieUloz(d);
+  };
+  // 0 = cvičení skončilo, počítá se znovu od nuly; v historii zůstane
+  box.querySelector('.nula').onclick = () => {
+    const d = serieData(), z = serieVratit; serieVratit = z || !d.s.length ? null : d;
+    serieUloz(z ? { ...z, r: d.r } : { s: [], k: [], id: null, r: d.r });
+  };
   box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => b.blur()));   // mezerník pak nepřidá sérii
 }
 function kresliSerie(blik) {
-  const { s, r } = serieData();
+  const { s, r } = serieData(), ses = sestava();
   document.querySelectorAll('.serie').forEach(box => {
     if (!box.firstChild) postavSerie(box);
     const pole = box.querySelector('input'), plus = box.querySelector('.plus'), nula = box.querySelector('.nula');
-    if (document.activeElement !== pole) pole.value = r;
+    pole.readOnly = ses.length > 0;
+    if (document.activeElement !== pole || pole.readOnly) pole.value = ses.length ? cvikuV(ses) : r;
+    box.querySelector('.sest').textContent = '📋 ' + (ses.length ? ses.map(cvikText).join(' · ') : 'Vybrat cviky · historie');
     plus.querySelector('b').textContent = s.length;
     box.querySelector('.celkem b').textContent = s.reduce((a, x) => a + x, 0);
-    box.querySelector('.rozpis').textContent = serieRozpis(s);
-    nula.textContent = serieVratit ? '↶ ' + serieVratit.length : '0';
-    nula.title = serieVratit ? 'Vrátit vynulované série' : 'Série od nuly';
+    box.querySelector('.rozpis').textContent = ses.length ? '' : serieRozpis(s);
+    nula.textContent = serieVratit ? '↶ ' + serieVratit.s.length : '0';
+    nula.title = serieVratit ? 'Vrátit vynulované série' : 'Konec cvičení – série od nuly (v historii zůstanou)';
     if (blik) { plus.classList.add('blik'); setTimeout(() => plus.classList.remove('blik'), 400); }
   });
 }
