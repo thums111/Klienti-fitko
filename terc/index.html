@@ -224,6 +224,13 @@
   #cvPridat.mazat button.cv { background:#5a2323; }
   #cvPridat button { padding:.5em .7em; font-size:.9em; }
   #bCvHotovo { width:100%; padding:.8em; font-size:1.1em; margin-bottom:1em; }
+  .cvObd { display:flex; gap:.35em; margin-bottom:.5em; }
+  .cvObd button { flex:1; padding:.5em .3em; font-size:.9em; }
+  .cvObd button.vybrano { background:var(--acc); color:#1a1300; }
+  .cvOkna { display:grid; grid-template-columns:repeat(auto-fill, minmax(9em, 1fr)); gap:.4em; margin:.5em 0 .9em; }
+  .cvOkna > div { background:#141a20; border-radius:10px; padding:.5em .6em; text-align:center; min-width:0; }
+  .cvOkna small { display:block; color:var(--muted); font-size:.78em; line-height:1.25; }
+  .cvOkna b { display:block; font-size:1.45em; color:var(--acc); font-variant-numeric:tabular-nums; white-space:nowrap; }
   #cvHist details { background:#141a20; border-radius:10px; padding:.55em .7em; margin-bottom:.4em; }
   #cvHist summary { cursor:pointer; }
   #cvHist summary small { color:var(--muted); }
@@ -445,7 +452,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.12</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.13</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -691,7 +698,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.12';
+const VERZE = '2.13';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -2958,12 +2965,29 @@ function kresliSestavu(naPosledni) {
   pr.lastChild.title = 'Mazat cviky ze seznamu';
   if (naPosledni) box.lastChild.querySelector('.cvN').focus();
 }
+const OBDOBI = [[7, '7 dní'], [30, '30 dní'], [365, 'Rok'], [0, 'Vše']];
+function soucetCviku(souhrny) {
+  const v = new Map(), ZAKL = { km: ['m', 1000], min: ['s', 60] };
+  souhrny.forEach(z => z.v.forEach(c => {
+    const [j, k] = ZAKL[c.j] || [c.j, 1], kl = c.n.toLowerCase() + '|' + j, x = v.get(kl) || { n: c.n, j, m: 0, kg: 0 };
+    x.m += c.m * k; if (j === '×') x.kg += c.m * (c.kg || 0);
+    v.set(kl, x);
+  }));
+  return [...v.values()].map(x => ({ n: x.n, kg: x.kg, text: x.j === '×' ? cisloCz(x.m) + '×'
+    : x.j === 'm' && x.m >= 1000 ? cisloCz(x.m / 1000) + ' km'
+    : x.j === 's' && x.m >= 60 ? (x.m >= 3600 ? Math.floor(x.m / 3600) + ' h ' : '') + cisloCz(x.m % 3600 / 60) + ' min' : cisloCz(x.m) + ' ' + x.j }));
+}
 function kresliHistorii() {
   const h = nacti(KLIC_CVIC, []), box = el('cvHist'), ted = serieData().id;
-  const tyden = h.filter(z => Date.now() - z.id < 7 * 864e5).map(souhrnCviceni);
-  box.innerHTML = !h.length ? '<div class="pozn">Zatím prázdná. Zapisuje se sama, jakmile ťukneš na Série.</div>'
-    : '<div class="pozn" style="margin-bottom:.5em">Posledních 7 dní: ' + pocet(tyden.length, 'cvičení', 'cvičení', 'cvičení') + (tyden.length ? ' · ' +
-      souhrnText({ serii: tyden.reduce((a, x) => a + x.serii, 0), cviku: tyden.reduce((a, x) => a + x.cviku, 0), kg: tyden.reduce((a, x) => a + x.kg, 0) }) : '') + '</div>';
+  if (!h.length) { box.innerHTML = '<div class="pozn">Zatím prázdná. Zapisuje se sama, jakmile ťukneš na Série.</div>'; return; }
+  // okénka: kolik čeho celkem za zvolené období (různé váhy téhož cviku dohromady)
+  const obd = OBDOBI.some(o => o[0] === nast.cvObd) ? nast.cvObd : 0;
+  const vyb = h.filter(z => !obd || Date.now() - z.id < obd * 864e5).map(souhrnCviceni);
+  box.innerHTML = '<div class="cvObd">' + OBDOBI.map(([d, t]) => '<button data-d="' + d + '"' + (d === obd ? ' class="vybrano"' : '') + '>' + t + '</button>').join('') + '</div>' +
+    '<div class="pozn">' + pocet(vyb.length, 'cvičení', 'cvičení', 'cvičení') + (vyb.length ? ' · ' +
+      souhrnText({ serii: vyb.reduce((a, x) => a + x.serii, 0), cviku: vyb.reduce((a, x) => a + x.cviku, 0), kg: vyb.reduce((a, x) => a + x.kg, 0) }) : '') + '</div>' +
+    '<div class="cvOkna">' + soucetCviku(vyb).map(x => '<div><small>' + esc(x.n) + '</small><b>' + x.text + '</b>' + (x.kg ? '<small>' + cisloCz(x.kg) + ' kg</small>' : '') + '</div>').join('') + '</div>';
+  box.querySelectorAll('.cvObd button').forEach(b => { b.onclick = () => { nast.cvObd = Number(b.dataset.d); uloz(KLIC_NAST, nast); kresliHistorii(); }; });
   h.slice(0, 200).forEach(z => {
     const x = souhrnCviceni(z), d = document.createElement('details'), t = new Date(z.id), bezi = z.id === ted;
     d.innerHTML = '<summary><b>' + t.toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' }) + '</b> ' +
