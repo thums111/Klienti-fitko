@@ -445,7 +445,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.11</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.12</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -691,7 +691,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.11';
+const VERZE = '2.12';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -2882,7 +2882,7 @@ function mojeCviky() {
 function zapamatujCviky(cv) {
   const m = mojeCviky();
   cv.filter(c => c.n.trim() && c.m > 0).forEach(c => {
-    const q = { n: c.n.trim(), m: c.m, j: c.j, kg: c.kg || 0 }, i = m.findIndex(x => x.n.toLowerCase() === q.n.toLowerCase());
+    const q = cistyCvik(c), i = m.findIndex(x => x.n.toLowerCase() === q.n.toLowerCase());
     if (i < 0) m.push(q); else m[i] = q;
   });
   uloz(KLIC_CVIKY, m);
@@ -2895,9 +2895,12 @@ function zalohujSerii() {
 }
 const jenCviky = c => [{ n: 'Cviky', m: c, j: '×', kg: 0 }];
 const cisloCz = x => (Math.round(x * 100) / 100).toLocaleString('cs-CZ');
-function sestava() { return nacti(KLIC_SEST, []).filter(c => c.n.trim() && c.m > 0).map(c => ({ ...c, n: c.n.trim() })); }
+const naCas = c => c.j === 'min' || c.j === 's';      // cviky na čas (airbike, cyklo) mají místo kil watty
+const cistyCvik = c => ({ n: c.n.trim(), m: c.m, j: c.j, kg: naCas(c) ? 0 : c.kg || 0, ...(naCas(c) && c.w ? { w: c.w } : {}) });
+const zatez = c => naCas(c) ? (c.w ? ' ' + cisloCz(c.w) + ' W' : '') : c.kg ? ' ' + cisloCz(c.kg) + ' kg' : '';
+function sestava() { return nacti(KLIC_SEST, []).filter(c => c.n.trim() && c.m > 0).map(cistyCvik); }
 const cvikuV = ses => ses.reduce((a, c) => a + (c.j === '×' ? c.m : 0), 0);
-const cvikText = c => c.n + ' ' + cisloCz(c.m) + (c.j === '×' ? '×' : ' ' + c.j) + (c.kg ? ' ' + cisloCz(c.kg) + ' kg' : '');
+const cvikText = c => c.n + ' ' + cisloCz(c.m) + (c.j === '×' ? '×' : ' ' + c.j) + zatez(c);
 function zapisCviceni(d) {                           // historie se píše sama po každé sérii
   const h = nacti(KLIC_CVIC, []), i = h.findIndex(x => x.id === d.id), ss = [], klice = [];
   const p = d.k.map(ses => { const kl = JSON.stringify(ses); let q = klice.indexOf(kl); if (q < 0) { q = klice.push(kl) - 1; ss.push(ses); } return q; });
@@ -2908,7 +2911,7 @@ function zapisCviceni(d) {                           // historie se píše sama 
 function souhrnCviceni(z) {
   const v = new Map(); let cviku = 0, kg = 0;
   z.p.forEach(q => z.ss[q].forEach(c => {
-    const kl = c.n + '|' + c.j + '|' + c.kg, x = v.get(kl) || { ...c, m: 0 };
+    const kl = c.n + '|' + c.j + '|' + c.kg + '|' + (c.w || 0), x = v.get(kl) || { ...c, m: 0 };
     x.m += c.m; v.set(kl, x);
     if (c.j === '×') { cviku += c.m; kg += c.m * (c.kg || 0); }
   }));
@@ -2928,13 +2931,16 @@ function kresliSestavu(naPosledni) {
     d.innerHTML = '<input class="cvN" maxlength="40" placeholder="Název cviku" value="' + esc(c.n) + '">' +
       '<input class="cvM" inputmode="decimal" maxlength="5" title="Kolik v jedné sérii" value="' + String(c.m || '').replace('.', ',') + '">' +
       '<select title="Jednotka">' + CVIK_JEDN.map(j => '<option' + (j === c.j ? ' selected' : '') + '>' + j + '</option>').join('') + '</select>' +
-      '<input class="cvKg" inputmode="decimal" maxlength="5" placeholder="kg" title="Váha v kg (nemusí být)" value="' + String(c.kg || '').replace('.', ',') + '">' +
+      '<input class="cvKg" inputmode="decimal" maxlength="5">' +
       '<button title="Odebrat ze sestavy">✕</button>';
     const cis = p => { p.value = p.value.replace(/[^\d.,]/g, ''); return parseFloat(p.value.replace(',', '.')) || 0; };
     d.querySelector('.cvN').oninput = e => { c.n = e.target.value; zmen(); };
     d.querySelector('.cvM').oninput = e => { c.m = cis(e.target); zmen(); };
-    d.querySelector('.cvKg').oninput = e => { c.kg = cis(e.target); zmen(); };
-    d.querySelector('select').onchange = e => { c.j = e.target.value; zmen(); };
+    const zp = d.querySelector('.cvKg');
+    const popisZ = () => { const w = naCas(c); zp.placeholder = w ? 'W' : 'kg'; zp.title = w ? 'Watty (nemusí být)' : 'Váha v kg (nemusí být)'; zp.value = String((w ? c.w : c.kg) || '').replace('.', ','); };
+    popisZ();
+    zp.oninput = () => { c[naCas(c) ? 'w' : 'kg'] = cis(zp); zmen(); };
+    d.querySelector('select').onchange = e => { c.j = e.target.value; popisZ(); zmen(); };
     d.querySelectorAll('.cvM, .cvKg').forEach(p => { p.onfocus = () => p.select(); });
     d.querySelector('button').onclick = () => { zapamatujCviky([c]); radky.splice(i, 1); zmen(); kresliSestavu(); };
     box.appendChild(d);
@@ -2962,7 +2968,7 @@ function kresliHistorii() {
     const x = souhrnCviceni(z), d = document.createElement('details'), t = new Date(z.id), bezi = z.id === ted;
     d.innerHTML = '<summary><b>' + t.toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' }) + '</b> ' +
       t.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }) + (bezi ? ' <b style="color:var(--acc)">teď</b>' : '') + '<br><small>' + souhrnText(x) + '</small></summary>' +
-      '<table>' + x.v.map(c => '<tr><td>' + esc(c.n) + (c.kg ? ' ' + cisloCz(c.kg) + ' kg' : '') + '</td><td>' + cisloCz(c.m) + (c.j === '×' ? '×' : ' ' + c.j) + '</td><td>' +
+      '<table>' + x.v.map(c => '<tr><td>' + esc(c.n) + zatez(c) + '</td><td>' + cisloCz(c.m) + (c.j === '×' ? '×' : ' ' + c.j) + '</td><td>' +
         (c.kg && c.j === '×' ? cisloCz(c.m * c.kg) + ' kg' : '') + '</td></tr>').join('') + '</table><div class="tl"></div>';
     const tl = d.querySelector('.tl'), posl = z.ss[z.p[z.p.length - 1]];
     if (posl[0].n !== 'Cviky') {
