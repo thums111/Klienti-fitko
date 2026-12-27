@@ -464,7 +464,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.19</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.20</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -707,7 +707,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.19';
+const VERZE = '2.20';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1686,13 +1686,25 @@ function ztichni() {                                // Zpět: co se mělo říct
   hlasFronta = []; clearTimeout(hlasCas); hlasRadaBezi = false;
   if ('speechSynthesis' in window) speechSynthesis.cancel();
 }
+// Rekord slovy: z číslic si hlas skloňuje špatně („5. kolo“ četl „pátá kolo“)
+function pocetSlovy(n, rod, tvary) {                // rod: 'z' = jedna/dvě šipky, 'm' = jeden/dva zásahy
+  const c = n === 1 ? (rod === 'z' ? 'jedna' : 'jeden') : n === 2 ? (rod === 'z' ? 'dvě' : 'dva') : n < 1000 ? cisloSlovy(n) : String(n);
+  return c + ' ' + tvary[n === 1 ? 0 : n >= 2 && n <= 4 ? 1 : 2];
+}
+function rekordSlovy(id, v) {
+  const SIP = ['šipka', 'šipky', 'šipek'];
+  if (id.startsWith('kriket-body-')) return pocetSlovy(v, 'm', ['bod', 'body', 'bodů']);
+  if (id.startsWith('x01-') || id === 'kriket') return pocetSlovy(v, 'z', SIP) + ', ' + poradiSlovy(Math.ceil(v / 3)) + ' kolo';
+  if (/^(tri|cil)(-|$)/.test(id)) return pocetSlovy(v, 'm', ['zásah', 'zásahy', 'zásahů']);
+  return pocetSlovy(v, 'z', SIP);
+}
 // „Nový rekord“ – zazní až po šipce a vítězi (setTimeout = zařadí se na konec fronty řeči)
 function hlasRekordu(seznam) {
   if (!nast.hlas) return;
   const nove = seznam.filter(r => r.x && r.x.novy);
   if (!nove.length) return;
   const vic = stav.hraci.length > 1;
-  const t = nove.map(r => 'Nový rekord' + (vic ? ', ' + r.j : '') + ', ' + String(trText(r.id, r.x.nej)).replace(/[·|]/g, ',')).join('. ');
+  const t = nove.map(r => 'Nový rekord' + (vic ? ', ' + r.j : '') + ', ' + rekordSlovy(r.id, r.x.nej)).join('. ');
   setTimeout(() => rekni(t), 0);
 }
 function tipSlovy(x) {                              // 'T20' → tripl dvacet, 'D18' → dabl osmnáct, 'Bull' → bul
