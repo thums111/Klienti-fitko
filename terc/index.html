@@ -215,7 +215,11 @@
   /* 🏋️ počítadlo sérií cvičení */
   .serie { display:flex; flex-wrap:wrap; gap:.35em; align-items:stretch; }
   .serie .rozpis { flex:0 0 100%; min-width:0; text-align:center; font-size:.8em; color:var(--muted); font-variant-numeric:tabular-nums; }
-  .serie .sest { flex:0 0 100%; min-width:0; padding:.4em .7em; font-size:.85em; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .serie .sest { flex:1 1 0; min-width:0; padding:.4em .7em; font-size:.85em; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .serie .horni { flex:0 0 100%; min-width:0; display:flex; gap:.35em; }
+  .serie .vaha { flex:0 0 auto; display:flex; flex-direction:row; align-items:center; gap:.25em; padding:.1em .5em; font-size:.85em; border-radius:10px; background:var(--panel); }
+  .serie .vaha input { width:3.2em; font-size:1.1em; padding:.2em 0; }
+  .serie .vaha input::placeholder { color:#5d6b78; font-weight:normal; }
   /* 📋 sestava cviků a historie cvičení */
   #cviceni { position:fixed; inset:0; background:rgba(5,8,10,.88); display:none; align-items:flex-start; justify-content:center; z-index:600; padding:1em; }
   #cviceni.vidit { display:flex; }
@@ -252,6 +256,8 @@
   #cvHist table { margin:.4em 0 .6em; }
   #cvHist td:not(:first-child) { text-align:right; white-space:nowrap; }
   #cvHist .tl button { padding:.6em; }
+  .cvVaha { display:block; margin:.3em 0 .7em; }
+  .cvVaha input { width:4.2em; text-align:center; font-weight:bold; }
   #levy > * { flex-shrink:0; }
   #levy > #statKola { flex-shrink:1; min-height:7em; overflow:auto; }      /* málo místa → posouvá se tabulka kol, série zůstanou dole */
   #levy > .serie { margin-top:auto; }
@@ -468,7 +474,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.21</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.22</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -711,7 +717,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.21';
+const VERZE = '2.22';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -2937,11 +2943,24 @@ const casCz = x => { x = Math.round(x); return x < 60 ? x + ' s' : (x >= 3600 ? 
 function sestava() { return nacti(KLIC_SEST, []).filter(c => c.n.trim() && c.m > 0).map(cistyCvik); }
 const cvikuV = ses => ses.reduce((a, c) => a + (c.j === '×' ? c.m : 0), 0);
 const cvikText = c => c.n + ' ' + cisloCz(c.m) + (c.j === '×' ? '×' : ' ' + c.j) + zatez(c);
+// ⚖️ Moje váha: zapíše se jednou za den a uloží se ke každému tréninku toho dne (z.v). Včerejší se sama nepoužije, jen šedě napoví.
+const KLIC_VAHA = 'terc_vaha';
+const denZ = t => new Date(t).toDateString();
+function vahaZ(x) { const v = Math.round(parseFloat(String(x).replace(',', '.')) * 10) / 10; return v >= 30 && v <= 250 ? v : 0; }
+function posledniVaha() { return (nacti(KLIC_VAHA, null) || {}).v || 0; }
+function vahaDnes() { const x = nacti(KLIC_VAHA, null); return x && denZ(x.t) === denZ(Date.now()) ? x.v : 0; }
+function ulozVahu(v) {
+  uloz(KLIC_VAHA, { v, t: Date.now() });
+  const h = nacti(KLIC_CVIC, []), ted = serieData().id;
+  // právě běžící trénink + dnešní, které váhu ještě nemají
+  h.forEach(z => { if (z.id === ted || !z.v && denZ(z.id) === denZ(Date.now())) z.v = v; });
+  uloz(KLIC_CVIC, h); zalohujSerii();
+}
 function zapisCviceni(d) {                           // historie se píše sama po každé sérii
   const h = nacti(KLIC_CVIC, []), i = h.findIndex(x => x.id === d.id), ss = [], klice = [];
   const p = d.k.map(ses => { const kl = JSON.stringify(ses); let q = klice.indexOf(kl); if (q < 0) { q = klice.push(kl) - 1; ss.push(ses); } return q; });
   if (!p.length) { if (i >= 0) h.splice(i, 1); }
-  else { const z = { id: d.id, kon: Date.now(), ss, p }; if (i >= 0) h[i] = z; else h.unshift(z); }
+  else { const v = i >= 0 && h[i].v || vahaDnes(), z = { id: d.id, kon: Date.now(), ss, p, ...(v ? { v } : {}) }; if (i >= 0) h[i] = z; else h.unshift(z); }
   uloz(KLIC_CVIC, h); zalohujSerii();
 }
 function souhrnCviceni(z) {
@@ -3022,11 +3041,13 @@ function soucetCviku(souhrny) {
 function kresliSouhrnCviceni() {
   const h = nacti(KLIC_CVIC, []), box = el('cvSouhrn'); if (!box) return;
   const obd = OBDOBI.some(o => o[0] === nast.cvObd) ? nast.cvObd : 0, zas = cvZaskrt.size > 0, dnes = new Date().toDateString();
-  const vyb = h.filter(z => zas ? cvZaskrt.has(z.id) : obd === 'dnes' ? new Date(z.id).toDateString() === dnes : !obd || Date.now() - z.id < obd * 864e5).map(souhrnCviceni);
+  const vz = h.filter(z => zas ? cvZaskrt.has(z.id) : obd === 'dnes' ? new Date(z.id).toDateString() === dnes : !obd || Date.now() - z.id < obd * 864e5), vyb = vz.map(souhrnCviceni);
+  const vv = vz.filter(z => z.v).sort((a, b) => a.id - b.id), zm = vv.length > 1 ? Math.round((vv[vv.length - 1].v - vv[0].v) * 10) / 10 : 0;
   box.innerHTML = '<div class="cvObd">' + OBDOBI.map(([d, t]) => '<button data-d="' + d + '"' + (!zas && d === obd ? ' class="vybrano"' : '') + '>' + t + '</button>').join('') + '</div>' +
     '<div class="pozn">' + (zas ? '<b style="color:var(--acc)">☑ Vybráno:</b> ' : '') + pocet(vyb.length, 'cvičení', 'cvičení', 'cvičení') + (vyb.length ? ' · ' +
       souhrnText({ serii: vyb.reduce((a, x) => a + x.serii, 0), cviku: vyb.reduce((a, x) => a + x.cviku, 0), kg: vyb.reduce((a, x) => a + x.kg, 0) }) : '') + '</div>' +
-    '<div class="cvOkna">' + soucetCviku(vyb).map(x => '<div><small>' + esc(x.n) + '</small><b>' + x.text + '</b>' + (x.pod ? '<small>' + x.pod + '</small>' : '') + '</div>').join('') + '</div>';
+    '<div class="cvOkna">' + soucetCviku(vyb).map(x => '<div><small>' + esc(x.n) + '</small><b>' + x.text + '</b>' + (x.pod ? '<small>' + x.pod + '</small>' : '') + '</div>').join('') +
+      (vv.length ? '<div><small>⚖️ Moje váha</small><b>' + cisloCz(vv[vv.length - 1].v) + ' kg</b>' + (vv.length > 1 ? '<small>' + (zm > 0 ? '+' : '') + cisloCz(zm).replace('-', '−') + ' kg za období</small>' : '') + '</div>' : '') + '</div>';
   box.querySelectorAll('.cvObd button').forEach(b => { b.onclick = () => {          // období zruší zaškrtnutí
     nast.cvObd = b.dataset.d === 'dnes' ? 'dnes' : Number(b.dataset.d); uloz(KLIC_NAST, nast); cvZaskrt.clear();
     el('cvHist').querySelectorAll('summary input').forEach(x => { x.checked = false; }); el('cvHist').querySelectorAll('.zask').forEach(x => x.classList.remove('zask'));
@@ -3041,9 +3062,17 @@ function kresliHistorii() {
   h.slice(0, 200).forEach(z => {
     const x = souhrnCviceni(z), d = document.createElement('details'), t = new Date(z.id), bezi = z.id === ted;
     d.innerHTML = '<summary><input type="checkbox" title="Započítat do součtu nahoře"' + (cvZaskrt.has(z.id) ? ' checked' : '') + '><b>' + t.toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' }) + '</b> ' +
-      t.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }) + (bezi ? ' <b style="color:var(--acc)">teď</b>' : '') + '<br><small>' + souhrnText(x) + '</small><button class="kos" title="Smazat tohle cvičení">🗑️</button></summary>' +
+      t.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }) + (bezi ? ' <b style="color:var(--acc)">teď</b>' : '') + '<br><small>' + souhrnText(x) + (z.v ? ' · ⚖️ ' + cisloCz(z.v) + ' kg' : '') + '</small><button class="kos" title="Smazat tohle cvičení">🗑️</button></summary>' +
       '<table>' + x.v.map(c => '<tr><td>' + esc(c.n) + zatez(c) + '</td><td>' + cisloCz(c.m) + (c.j === '×' ? '×' : ' ' + c.j) + '</td><td>' +
-        (c.kg && c.j === '×' ? cisloCz(c.m * c.kg) + ' kg' : casBehu(c) ? casCz(casBehu(c)) : '') + '</td></tr>').join('') + '</table><div class="tl"></div>';
+        (c.kg && c.j === '×' ? cisloCz(c.m * c.kg) + ' kg' : casBehu(c) ? casCz(casBehu(c)) : '') + '</td></tr>').join('') + '</table><label class="cvVaha">⚖️ Moje váha <input inputmode="decimal" maxlength="5" placeholder="–" value="' + (z.v ? cisloCz(z.v) : '') + '"> kg</label><div class="tl"></div>';
+    const vi = d.querySelector('.cvVaha input');
+    vi.onfocus = () => vi.select();
+    vi.onchange = () => {                              // oprava nebo doplnění váhy zpětně
+      const v = vahaZ(vi.value), hh = nacti(KLIC_CVIC, []), q = hh.find(y => y.id === z.id); if (!q) return;
+      if (v) q.v = v; else delete q.v;
+      uloz(KLIC_CVIC, hh); if (v && denZ(z.id) === denZ(Date.now()) && (bezi || !vahaDnes())) uloz(KLIC_VAHA, { v, t: Date.now() });
+      zalohujSerii(); kresliSerie(); kresliHistorii();
+    };
     const tl = d.querySelector('.tl'), posl = z.ss[z.p[z.p.length - 1]];
     if (posl[0].n !== 'Cviky') {
       const b = document.createElement('button'); b.textContent = '↻ Cvičit znovu tuhle sestavu'; tl.appendChild(b);
@@ -3088,12 +3117,17 @@ function serieRozpis(s) {                            // [10,10,10,20] → „3×
   return (v.length > 5 ? '… + ' : '') + v.slice(-5).map(x => x.n > 1 ? x.n + '× ' + x.c : x.c).join(' + ');
 }
 function postavSerie(box) {                          // postaví se jen jednou, ať překreslení hry neruší psaní čísla
-  box.innerHTML = '<button class="sest" title="Vybrat cviky a podívat se do historie"></button><div class="rozpis"></div>' +
-    '<label title="Kolik opakování bude mít další série – klikni a přepiš"><small>Opakování</small><input inputmode="numeric" maxlength="3" autocomplete="off"></label>' +
+  box.innerHTML = '<div class="horni"><button class="sest" title="Vybrat cviky a podívat se do historie"></button>' +
+    '<label class="vaha" title="Moje váha dnes – zapíše se k tréninku">⚖️<input inputmode="decimal" maxlength="5" autocomplete="off">kg</label></div><div class="rozpis"></div>' +
+    '<label class="opak" title="Kolik opakování bude mít další série – klikni a přepiš"><small>Opakování</small><input inputmode="numeric" maxlength="3" autocomplete="off"></label>' +
     '<button class="plus" title="Ťukni po každé odcvičené sérii"><small>Série</small><b></b></button>' +
     '<div class="celkem"><small>Celkem</small><b></b></div>' +
     '<div class="vedle"><button class="minus" title="Odebrat poslední sérii">−</button><button class="nula"></button></div>';
-  const pole = box.querySelector('input');
+  const pole = box.querySelector('.opak input'), vp = box.querySelector('.vaha input');
+  vp.onfocus = () => vp.select();
+  vp.oninput = () => { vp.value = vp.value.replace(/[^\d.,]/g, ''); };
+  vp.onkeydown = e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); vp.blur(); } };
+  vp.onblur = () => { const v = vahaZ(vp.value); if (v && v !== vahaDnes()) ulozVahu(v); kresliSerie(); };
   box.querySelector('.sest').onclick = otevriCviceni;
   pole.onfocus = () => { if (pole.readOnly) { pole.blur(); otevriCviceni(); } else pole.select(); };
   pole.oninput = () => { pole.value = pole.value.replace(/\D/g, ''); };
@@ -3121,7 +3155,9 @@ function kresliSerie(blik) {
   const { s, r } = serieData(), ses = sestava();
   document.querySelectorAll('.serie').forEach(box => {
     if (!box.firstChild) postavSerie(box);
-    const pole = box.querySelector('input'), plus = box.querySelector('.plus'), nula = box.querySelector('.nula');
+    const vp = box.querySelector('.vaha input'), vd = vahaDnes();
+    if (document.activeElement !== vp) { vp.value = vd ? cisloCz(vd) : ''; vp.placeholder = vd ? '' : posledniVaha() ? cisloCz(posledniVaha()) : '–'; }
+    const pole = box.querySelector('.opak input'), plus = box.querySelector('.plus'), nula = box.querySelector('.nula');
     pole.readOnly = ses.length > 0;
     if (document.activeElement !== pole || pole.readOnly) pole.value = ses.length ? cvikuV(ses) : r;
     box.querySelector('.sest').textContent = '📋 ' + (ses.length ? ses.map(cvikText).join(' · ') : 'Vybrat cviky · historie');
