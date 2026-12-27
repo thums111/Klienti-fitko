@@ -104,6 +104,7 @@
   .card .who { flex:1; }
   .star { background:none; border:none; color:var(--muted); font-size:25px; line-height:1; width:44px; height:42px; margin:-3px -8px -3px -10px; padding:0; flex-shrink:0; }
   .star.on { color:var(--accent2); }
+  #eNew .acts { margin-top:4px; } #eNew .acts button { height:56px; font-size:17px; }
   #dMonth { margin-bottom:12px; } #dMonth .cols { margin-top:0; } #dMonth small { display:block; font-size:12.5px; color:var(--muted); }
   .acts.n3 { grid-template-columns:1fr 1fr 1fr; gap:6px; }
   .acts button { line-height:1.15; padding:0 4px; }
@@ -148,7 +149,7 @@ header h1{white-space:nowrap}
 <body>
 <div class="app">
   <header>
-    <h1>💪 Fitko <span>evidence</span> <small class="ver" style="font-size:12px;color:#888;font-weight:600">v3.6</small><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+    <h1>💪 Fitko <span>evidence</span> <small class="ver" style="font-size:12px;color:#888;font-weight:600">v3.7</small><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
     <button class="icon-btn" id="btnSettings" aria-label="Záloha a nastavení">⚙️</button>
   </header>
 
@@ -214,6 +215,10 @@ header h1{white-space:nowrap}
   </div>
   <div class="field"><label>Poznámka</label><input id="eNote"></div>
   <button class="btn primary" id="eSave">Uložit</button>
+  <div id="eNew">
+    <div class="acts"><button class="out" data-how="owe">Nezaplatil</button><button class="gave" data-how="paid">Zaplatil</button></div>
+    <button class="btn ghost" data-how="free">🎁 Zdarma</button>
+  </div>
   <button class="btn danger" id="eDelete">Smazat</button>
   <button class="btn ghost" id="eBack">Zpět</button>
 </div>
@@ -581,23 +586,31 @@ function openEntry(t, id) {
   entry = { t, id };
   $('eTitle').textContent = !id ? 'Přišel jiný den' : t === 'v' ? 'Návštěva (má dáti)' : 'Platba (dal)';
   $('eDate').max = ymd(new Date());
-  $('eDate').value = x ? x.date : ymd(new Date());
+  // zapomenutý den: předvyplní se včerejšek a místo Uložit se rovnou klepne, jestli zaplatil
+  const n = new Date(), vcera = ymd(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1));
+  $('eDate').value = x ? x.date : db.from && vcera < db.from ? ymd(n) : vcera;
+  $('eSave').style.display = id ? '' : 'none'; $('eNew').style.display = id ? 'none' : '';
   $('eAmount').value = x ? (t === 'v' ? x.price : x.amount) : client(detailId).price || '';
   $('eNote').value = x?.note || '';
   $('eDelete').style.display = id ? '' : 'none';
   openSheet('sheetEntry');
 }
-$('eSave').addEventListener('click', () => {
-  const { t, id } = entry, date = $('eDate').value, val = Number($('eAmount').value), arr = t === 'v' ? db.visits : db.payments;
+$('eSave').addEventListener('click', () => saveEntry());
+$('eNew').addEventListener('click', e => { const b = e.target.closest('[data-how]'); if (b) saveEntry(b.dataset.how); });
+function saveEntry(how) {
+  if (!$('sheetEntry').classList.contains('open')) return;   // dvojité ťuknutí nezapíše dvakrát
+  const { t, id } = entry, date = $('eDate').value, val = how === 'free' ? 0 : Number($('eAmount').value), arr = t === 'v' ? db.visits : db.payments;
   if (!date) { toast('Vyplň datum', { err: true }); return; }
-  if ($('eAmount').value === '' || val < 0 || (t === 'p' && !val)) { toast('Vyplň částku', { err: true }); return; }
+  if (how !== 'free' && ($('eAmount').value === '' || val < 0 || (t === 'p' && !val))) { toast('Vyplň částku', { err: true }); return; }
   const old = id && arr.find(y => y.id === id);
   if (date > ymd(new Date()) && date !== old?.date) { toast('Datum nesmí být v budoucnu', { err: true }); return; }
   if (!closedOk(old?.date, date)) return;
   const data = { date, note: $('eNote').value.trim(), [t === 'v' ? 'price' : 'amount']: val };
   if (old) Object.assign(old, data); else arr.push({ id: newId(), clientId: detailId, time: '12:00', ...data });
-  save(); render(); openDetail(detailId); toast('Uloženo'); nabidniZalohuFitka();
-});
+  if (how === 'paid' && val) db.payments.push({ id: newId(), clientId: detailId, date, amount: val, note: '' });
+  save(); render(); openDetail(detailId);
+  toast(old ? 'Uloženo' : `${fmtDate(date)} zapsáno – ${stateText(detailId)}`); nabidniZalohuFitka();
+}
 $('eDelete').addEventListener('click', () => {
   const { t, id } = entry, key = t === 'v' ? 'visits' : 'payments', x = db[key].find(y => y.id === id);
   if (mon(x) < thisMonth() ? !closedOk(x.date) : !confirm('Opravdu smazat?')) return;
