@@ -155,6 +155,8 @@
   #cilMrizka button { padding:.55em 0; font-size:1.05em; }
   #cilMrizka button.stred { grid-column:span 7; }
   #cilMrizka button.vybrano { background:var(--acc); color:#1a1300; font-weight:bold; }
+  #cilMrizka button { position:relative; }
+  #cilMrizka button[data-p]::after { content:attr(data-p); position:absolute; top:.15em; right:.35em; font-size:.62em; }   /* pořadí výběru */
   #zavriNast, #cilNast, #kolemNast, #triNast { margin-top:.6em; color:var(--muted); line-height:2.4; }
   #zavriNast select, #cilNast select, #kolemNast select, #triNast select { font:inherit; padding:.35em; border-radius:8px; border:1px solid #3a4652; background:#0c1014; color:var(--text); }
   #zavNast input, #zavNast select { font:inherit; width:4.5em; text-align:center; padding:.35em; border-radius:8px;
@@ -461,7 +463,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.17</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.18</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -516,21 +518,15 @@
       <button data-hra="tr-kolem">Kolem dokola</button>
       <button data-hra="tr-nahodne">Náhodné cíle</button>
       <button data-hra="tr-cil">Trénink cíle</button>
-      <button data-hra="tr-tri">Tři cíle</button>
     </div>
     <div id="popisHry"></div>
     <div id="cilNast" style="display:none">
-      <div>Cíl</div><select id="cilCast" data-m><option value="3">Triple</option><option value="2">Double</option><option value="1">Single</option></select>
-      <select id="cilCislo" hidden></select>
+      <select id="cilCast" data-m><option value="3">Triple</option><option value="2">Double</option><option value="1">Single</option></select>
+      <div style="line-height:1.3;margin-top:.4em">Ťukni <b>1 číslo</b> = celé kolo na něj, <b>2–3 čísla</b> = víc cílů v kole.</div>
       <div id="cilMrizka"></div>
     </div>
     <div id="kolemNast" style="display:none">
       <div>Platí</div><select id="kolemCast" data-m><option value="0">kterákoli část čísla</option><option value="1">jen single</option><option value="2">jen double</option><option value="3">jen triple</option></select>
-    </div>
-    <div id="triNast" style="display:none">
-      <div>Vyber 3 cíle (ťuknutím na další nahradíš nejstarší). Pořadí si při hře volíš sám.</div>
-      <select class="triSel" hidden></select><select class="triSel" hidden></select><select class="triSel" hidden></select>
-      <div id="triMrizka" class="mrz" style="grid-template-columns:repeat(7,minmax(0,1fr))"></div>
     </div>
     <div id="zavriNast" style="display:none">
       <div id="zavriCastL">Platí</div><select id="zavriCast" data-m><option value="0">kterákoli</option><option value="3">jen triple</option><option value="2">jen double</option><option value="1">jen single</option></select>
@@ -709,7 +705,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.17';
+const VERZE = '2.18';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -944,6 +940,9 @@ if (!nast.cil) nast.cil = { n:20, m:3 };
 if (nast.cil.n === 25) nast.cil.m = 0;                   // střed: 25 i Bull dohromady
 if (!nast.kolaHer) nast.kolaHer = {};
 if (!Array.isArray(nast.tri)) nast.tri = [20, 25, 19];   // Tři cíle: 20 · střed · 19                   // počet kol pro každou hru zvlášť (0 = bez omezení)                // Trénink cíle: T20
+// Trénink cíle: vybraná čísla v pořadí ťukání. 1 číslo = celé kolo na něj (engine 'cil'), 2–3 čísla = každá šipka jiný cíl (engine 'tri')
+if (!Array.isArray(nast.cile) || !nast.cile.length) nast.cile = nast.hra === 'tr-tri' ? nast.tri.slice() : [nast.cil.n];
+let cileZnovu = true;   // první ťuknutí po otevření nastavení začne nový výběr
 let stav = null;        // rozehraná hra
 let historie = [];      // pro ↶ Zpět
 
@@ -956,8 +955,9 @@ const POPISY = {
 
 function kresliNastaveni() {
   document.querySelectorAll('#volbaHry button, #volbaTrenink button').forEach(b => {
-    b.classList.toggle('vybrano', b.dataset.hra === nast.hra);
-    b.onclick = () => { nast.hra = b.dataset.hra; uloz(KLIC_NAST, nast); kresliNastaveni(); };
+    const cile = b.dataset.hra === 'tr-cil';         // Trénink cíle: podle počtu čísel jeden cíl, nebo víc cílů
+    b.classList.toggle('vybrano', b.dataset.hra === nast.hra || cile && nast.hra === 'tr-tri');
+    b.onclick = () => { nast.hra = cile && nast.cile.length > 1 ? 'tr-tri' : b.dataset.hra; cileZnovu = true; uloz(KLIC_NAST, nast); kresliNastaveni(); };
   });
   // vlastní číslo: okénko se zvýrazní, když hra není 301/501/701/kriket
   const trenink = nast.hra.startsWith('tr-') ? nast.hra.slice(3) : null;
@@ -975,11 +975,9 @@ function kresliNastaveni() {
     b.classList.toggle('vybrano', b.dataset.konec === (nast.konecX01 || 'double'));
     b.onclick = () => { nast.konecX01 = b.dataset.konec; uloz(KLIC_NAST, nast); kresliNastaveni(); };
   });
-  el('cilNast').style.display = trenink === 'cil' ? 'block' : 'none';
+  el('cilNast').style.display = trenink === 'cil' || trenink === 'tri' ? 'block' : 'none';
   el('kolemNast').style.display = trenink === 'kolem' ? 'block' : 'none';
   el('kolemCast').value = String(nast.kolemCast || 0);
-  el('triNast').style.display = trenink === 'tri' ? 'block' : 'none';
-  document.querySelectorAll('.triSel').forEach((sel, i) => { sel.value = String(nast.tri[i]); });
   kresliCilVolby();
   el('zavriNast').style.display = trenink === 'zavri' ? 'block' : 'none';
   el('zavriCislo').value = String(nast.zavri.n);
@@ -992,9 +990,9 @@ function kresliNastaveni() {
     b.classList.toggle('vybrano', Number(b.dataset.k) === kol);
     b.onclick = () => { nast.kolaHer[kk] = Number(b.dataset.k); uloz(KLIC_NAST, nast); kresliNastaveni(); };
   });
-  el('kolaProHru').textContent = '– ' + (trenink ? TRENINKY[trenink].nazev : nast.hra === 'kriket' ? 'Kriket' : 'X01 (301, 501, 701…)');
+  el('kolaProHru').textContent = '– ' + (trenink === 'tri' ? 'Trénink cíle' : trenink ? TRENINKY[trenink].nazev : nast.hra === 'kriket' ? 'Kriket' : 'X01 (301, 501, 701…)');
   el('kolaPopis').textContent = !kol ? 'Hraje se bez omezení počtu kol.'
-    : trenink === 'cil' ? 'Trénink skončí po ' + kol + ' kolech (' + kol * 3 + ' šipek).'
+    : trenink === 'cil' || trenink === 'tri' ? 'Trénink skončí po ' + kol + ' kolech (' + kol * 3 + ' šipek).'
     : trenink ? 'Když cíl nestihneš do ' + kol + '. kola, trénink skončí a výsledek se nezapočítá do rekordů.'
     : nast.hra === 'kriket' ? 'Po ' + kol + '. kole vyhrává, kdo má víc bodů (při shodě víc marků, pak rozhoz na střed).'
     : 'Když po ' + kol + '. kole nikdo nezavře, rozhoduje rozhoz na střed.';
@@ -1130,23 +1128,6 @@ function mrizky(root) {
       m.appendChild(b);
     }
   });
-  // Tři cíle: jedna mřížka, vybrané jsou 3 čísla
-  const tm = root.querySelector('#triMrizka');
-  if (tm) {
-    tm.innerHTML = '';
-    [...Array.from({ length:20 }, (_, i) => 20 - i), 25].forEach(n => {
-      const b = document.createElement('button');
-      b.textContent = n === 25 ? 'Střed (25/Bull)' : n;
-      if (n === 25) b.classList.add('siroke');
-      if (nast.tri.includes(n)) b.classList.add('vybrano');
-      b.onclick = () => {
-        if (nast.tri.includes(n)) return;
-        nast.tri = nast.tri.slice(1).concat(n);        // nejstarší výběr vypadne
-        uloz(KLIC_NAST, nast); kresliNastaveni();
-      };
-      tm.appendChild(b);
-    });
-  }
 }
 
 function ulozNast() { uloz(KLIC_NAST, nast); kresliNastaveni(); }
@@ -1176,44 +1157,41 @@ el('vlastniHra').oninput = () => {
 };
 el('vlastniHra').addEventListener('keydown', e => { if (e.key === 'Enter') el('bStart').click(); });
 
-// Trénink cíle: single / double / triple a číslo (u bullu jen 25 nebo Bull)
+// Trénink cíle: mřížka čísel, vybere se 1 až 3. Část (triple / double / single) se volí jen u jednoho čísla.
 function kresliCilVolby() {
-  const c = nast.cil, sel = el('cilCislo');
-  sel.innerHTML = '';
-  for (let n = 20; n >= 1; n--) { const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); }
-  const b = document.createElement('option'); b.value = 25; b.textContent = 'Střed (25 = 1, Bull = 2)'; sel.appendChild(b);
-  el('cilCast').value = String(c.m || 3);
-  el('cilCast').style.display = c.n === 25 ? 'none' : '';      // u středu se část nevolí
-  sel.value = String(c.n);
-  // všechna čísla najednou jako tlačítka – bez rolování v rozbalovací nabídce
+  const v = nast.cile, jeden = v.length === 1;
+  el('cilCast').value = String(nast.cil.m || nast.cilM || 3);
+  el('cilCast').style.display = jeden && v[0] !== 25 ? '' : 'none';      // u středu a u víc cílů platí jakákoli část
   const mr = el('cilMrizka');
   mr.innerHTML = '';
   [...Array.from({ length:20 }, (_, i) => 20 - i), 25].forEach(n => {
-    const b = document.createElement('button');
-    b.textContent = n === 25 ? 'Střed (25 = 1, Bull = 2)' : n;
+    const b = document.createElement('button'), i = v.indexOf(n);
+    b.textContent = n === 25 ? 'Střed (25/Bull)' : n;
     if (n === 25) b.className = 'stred';
-    b.classList.toggle('vybrano', n === c.n);
-    b.onclick = () => { sel.value = String(n); ulozCil(); };
+    b.classList.toggle('vybrano', i >= 0);
+    if (i >= 0 && !jeden) b.dataset.p = (i + 1) + '.';
+    b.onclick = () => ukliknutiCile(n);
     mr.appendChild(b);
   });
 }
-function ulozCil() {
-  let n = Number(el('cilCislo').value), m = Number(el('cilCast').value);
-  if (n === 25) m = 0;                 // střed: 25 i Bull
-  else if (!m) m = 3;
-  nast.cil = { n, m };
-  uloz(KLIC_NAST, nast);
-  kresliCilVolby();
-  el('popisHry').textContent = popisCil();
+function ukliknutiCile(n) {
+  let v = nast.cile;
+  if (cileZnovu) v = [n];                                         // první ťuknutí = nový výběr
+  else if (v.includes(n)) v = v.length > 1 ? v.filter(x => x !== n) : v;
+  else v = v.length < 3 ? [...v, n] : [n];                        // čtvrté číslo = začít znovu
+  cileZnovu = false;
+  nast.cile = v;
+  ulozCile();
 }
-el('cilCislo').onchange = ulozCil;
+function ulozCile() {
+  const v = nast.cile;
+  if (nast.cil.m) nast.cilM = nast.cil.m;                         // zapamatovat triple / double / single i přes střed
+  if (v.length === 1) { nast.cil = { n: v[0], m: v[0] === 25 ? 0 : nast.cilM || 3 }; nast.hra = 'tr-cil'; }
+  else { nast.tri = v.slice(); nast.hra = 'tr-tri'; }
+  uloz(KLIC_NAST, nast); kresliNastaveni();
+}
 el('kolemCast').onchange = () => { nast.kolemCast = Number(el('kolemCast').value); uloz(KLIC_NAST, nast); kresliNastaveni(); };
-document.querySelectorAll('.triSel').forEach((sel, i) => {
-  for (let n = 20; n >= 1; n--) { const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); }
-  const o = document.createElement('option'); o.value = 25; o.textContent = 'Střed (25/Bull)'; sel.appendChild(o);
-  sel.onchange = () => { nast.tri[i] = Number(sel.value); uloz(KLIC_NAST, nast); kresliNastaveni(); };
-});
-el('cilCast').onchange = ulozCil;
+el('cilCast').onchange = () => { nast.cil.m = nast.cilM = Number(el('cilCast').value); ulozCile(); };
 
 // Trénink Zavři číslo: výběr čísla a kolikrát
 (() => {
@@ -1266,6 +1244,7 @@ function ukazObrazovku(id) {
 //  ZALOŽENÍ HRY
 // =====================================================================
 function novaHra(noveNastaveni) {
+  cileZnovu = true;
   const trenink = nast.hra.startsWith('tr-') ? nast.hra.slice(3) : null;
   const kriket = nast.hra === 'kriket';
   const start = (kriket || trenink) ? 0 : Number(nast.hra);
@@ -2437,9 +2416,10 @@ function triNazev(n) { return n === 25 ? 'střed' : String(n); }
 function triPopisCile(c) { return c.map(triNazev).join(' · '); }
 function popisTri() {
   const k = pocetKol('tr-tri');
-  return 'Každé kolo svítí všechny tři cíle (' + triPopisCile(nast.tri) + ') a pořadí si volíš sám – klidně začni pokaždé jiným. Každý cíl platí v kole jednou' +
-         '. Platí jakákoli část čísla (střed = 25 i Bull). ' + (k ? k + ' kol (' + k * 3 + ' šipek). ' : 'Bez omezení kol – ukončíš 🏁 Konec. ') +
-         'Počítají se zásahy, rekord = nejvíc zásahů, vede se zvlášť pro každou trojici.';
+  const tri = nast.tri.length === 3;
+  return 'Každé kolo svítí ' + (tri ? 'všechny tři cíle' : 'oba cíle') + ' (' + triPopisCile(nast.tri) + ') a pořadí si volíš sám. ' +
+         (tri ? 'Každý cíl platí v kole jednou.' : 'Trefíš oba a třetí šipka platí na kterýkoli z nich.') + ' Platí jakákoli část čísla (střed = 25 i Bull). ' + (k ? k + ' kol (' + k * 3 + ' šipek). ' : 'Bez omezení kol – ukončíš 🏁 Konec. ') +
+         'Počítají se zásahy, rekord = nejvíc zásahů, vede se zvlášť pro každou ' + (tri ? 'trojici.' : 'dvojici.');
 }
 function triZasah(c, txt) {
   const n = txt === 'Bull' || txt === '25' ? 25 : Number(String(txt).replace(/^[TD]/, ''));
@@ -2449,12 +2429,21 @@ function triZasah(c, txt) {
 function triPrirad(t, txty) {
   const pouzito = [];
   return txty.map(x => {
+    if (pouzito.length === t.cile.length) pouzito.length = 0;      // dva cíle: po trefení obou platí znovu kterýkoli
     const i = t.cile.findIndex((c, j) => !pouzito.includes(j) && triZasah(c, x));
     if (i >= 0) pouzito.push(i);
     return i;
   });
 }
-function triZbyva(t, txty) { const p = triPrirad(t, txty); return t.cile.filter((c, j) => !p.includes(j)); }
+function triZbyva(t, txty) { const p = triPrirad(t, txty), z = t.cile.filter((c, j) => !p.includes(j)); return z.length || t.cile.length === 3 ? z : t.cile.slice(); }
+// Rekordy a forma: na pořadí čísel nezáleží (5·7·9 = 9·5·7). Když už stejná trojice záznam má, pokračuje se v něm.
+function triRekId(cile, lim) {
+  const mn = c => c.slice().sort((a, b) => a - b).join('_'), konec = '-' + (lim || 'x'), hled = mn(cile);
+  const fo = nacti(KLIC_FORMA, {}), kolik = id => Object.values(fo[id] || {}).reduce((a, x) => a + x.length, 0);
+  const st = [...new Set([...Object.keys(nacti(KLIC_REK, {})), ...Object.keys(fo)])]
+    .filter(id => id.startsWith('tri-') && id.endsWith(konec) && mn(id.split('-')[1].split('_').map(Number)) === hled);
+  return st.sort((a, b) => kolik(b) - kolik(a))[0] || 'tri-' + cile.join('_') + konec;
+}
 
 function popisZavri() {
   const z = nast.zavri, c = z.n === 25 ? 'Bull' : z.n, k = z.n === 25 ? 0 : (z.cast || 0);
@@ -2485,14 +2474,14 @@ function rekId() {
   if (stav.trenink === 'zavri') return 'zavri-' + t.cislo + '-' + t.krat + (t.cast ? '-' + t.cast : '');
   if (stav.trenink === 'cil') return 'cil-' + t.cn + '-' + t.cm + (limitKol() !== 10 ? '-' + (limitKol() || 'x') : '');
   if (stav.trenink === 'kolem' && t.cast) return 'kolem-' + t.cast;
-  if (stav.trenink === 'tri') return 'tri-' + t.cile.join('_') + '-' + (limitKol() || 'x');
+  if (stav.trenink === 'tri') return stav.triId = stav.triId || triRekId(t.cile, limitKol());
   return stav.trenink;
 }
 function trDef(id) {
   if (id.startsWith('kolem-')) return { ...TRENINKY.kolem, nazev: 'Kolem dokola (' + CAST_TXT[Number(id.split('-')[1])] + ')' };
   if (id.startsWith('tri-')) {
     const [, c, k] = id.split('-');
-    return { ...TRENINKY.tri, nazev: 'Tři cíle ' + triPopisCile(c.split('_').map(Number)) + ' (' + (k === 'x' ? 'bez limitu' : k + ' kol') + ')' };
+    return { ...TRENINKY.tri, nazev: (c.split('_').length === 2 ? 'Dva cíle ' : 'Tři cíle ') + triPopisCile(c.split('_').map(Number)) + ' (' + (k === 'x' ? 'bez limitu' : k + ' kol') + ')' };
   }
   if (id.startsWith('cil-')) {
     const [, n, m, k] = id.split('-');
@@ -2536,7 +2525,7 @@ function trInit(id) {
   if (id === 'zavri') Object.assign(t, { cislo: nast.zavri.n, krat: nast.zavri.krat, cast: nast.zavri.n === 25 ? 0 : (nast.zavri.cast || 0), marky:0, zavreno:0, naZav:0, kdy:[] });
   if (id === 'cil') Object.assign(t, { zasahy:0, vCisle:0, cn: nast.cil.n, cm: nast.cil.n === 25 ? 0 : nast.cil.m });
   if (id === 'kolem') t.cast = nast.kolemCast || 0;
-  if (id === 'tri') Object.assign(t, { zasahy:0, cile: nast.tri.slice(), poz:[0, 0, 0] });
+  if (id === 'tri') Object.assign(t, { zasahy:0, cile: nast.tri.slice(), poz: nast.tri.map(() => 0) });
   if (id === 'zavreni' || id === '121') {
     Object.assign(t, { pokus:0, pokusu:10, limit: id === '121' ? 9 : Number(nast.zav.sipek),
                        uspechy:0, nejvys:0, cislo121:121 });
