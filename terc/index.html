@@ -124,6 +124,11 @@
   .hrac .tip { font-size:1.05em; font-weight:700; color:#7ee787; margin-top:.15em; }
   #zalohaDnes { display:flex; align-items:center; gap:.6em; flex-wrap:wrap; background:#1b2a1f; border:1px solid #2f6b3a; border-radius:12px; padding:.6em .8em; margin:.6em 0; }
   #zalohaDnes { background:#161d24; border-color:#2c3640; padding:.4em .7em; font-size:.95em; }
+  #sy { background:none; border:none; color:var(--muted); font-size:.95em; padding:.5em .7em; cursor:pointer; }
+  #okPropoj { margin:auto; width:min(92vw,460px); background:var(--panel); color:var(--text); border:1px solid #2c3640; border-radius:16px; padding:18px; font-size:17px; } #okPropoj::backdrop { background:#000a; }
+  #okPropoj h3 { margin:0 0 .5em; } #okPropoj p { margin:.4em 0 .8em; line-height:1.45; color:var(--muted); } #okPropoj #p4 { color:var(--acc); font-weight:bold; }
+  #okPropoj label { display:block; margin:.6em 0; font-size:.9em; } #okPropoj input { display:block; width:100%; box-sizing:border-box; margin-top:.3em; padding:.6em; font:inherit; font-size:17px; background:var(--panel2); color:var(--text); border:1px solid #2c3640; border-radius:10px; }
+  #okPropoj .taj { -webkit-text-security:disc; } #okPropoj div { display:flex; gap:.6em; flex-wrap:wrap; } #okPropoj button { flex:1; padding:.7em .8em; font-weight:bold; font-size:17px; }
   #zalohaDnes button { font-weight:bold; padding:.35em .8em; }
   #zalohaLista { position:fixed; left:50%; bottom:1em; transform:translateX(-50%); z-index:500; display:flex; align-items:center; gap:.7em; flex-wrap:wrap;
                  background:#1b2a1f; border:1px solid #2f6b3a; color:#fff; border-radius:14px; padding:.7em 1em; box-shadow:0 6px 24px #000a; font-size:1.05em; }
@@ -474,7 +479,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.22</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.23</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -602,6 +607,7 @@
   <div class="sekce">
     <h2>📊 Statistiky a záloha</h2>
     <div id="zalohaDnes" hidden></div>
+    <button id="sy"></button>
     <details id="formaBox">
       <summary>📈 Vývoj formy</summary>
       <div id="forma"></div>
@@ -717,7 +723,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.22';
+const VERZE = '2.23';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -872,6 +878,7 @@ function kresliZalohuDnes() {
       const data = JSON.parse(t);
       if (!confirm('Načíst data ze zálohy? Současná data appky (hráči, rekordy, bilance) se nahradí zálohou.')) return;
       Object.entries(data).forEach(([k, v]) => { if (k.startsWith('terc')) localStorage.setItem(k, v); });
+      Propoj.poZaloze();
       location.reload();
     }).catch(() => alert('Soubor se nepodařilo načíst – je to záloha Šipek (.json)?'));
   };
@@ -933,7 +940,8 @@ function nacti(klic, vychozi) {
   try { const v = localStorage.getItem(klic); return v === null ? vychozi : JSON.parse(v); }
   catch (e) { return vychozi; }
 }
-function uloz(klic, hodnota) { try { localStorage.setItem(klic, JSON.stringify(hodnota)); } catch (e) {} }
+let poUlozeni = null;                                // propojení zařízení chce vědět, že se něco změnilo
+function uloz(klic, hodnota) { try { localStorage.setItem(klic, JSON.stringify(hodnota)); } catch (e) {} if (poUlozeni) poUlozeni(klic); }
 
 let nast = nacti(KLIC_NAST, { hra:'501', jmena:['Hráč 1', 'Hráč 2'] });
 // seznam hráčů (klientů) – ze starší verze převezmi jména, která nejsou "Hráč N"
@@ -3927,6 +3935,148 @@ if (ulozeno && ulozeno.stav && !(ulozeno.stav.typ === 'trenink' && !TRENINKY[ulo
 }
 kresliNastaveni();
 ukazObrazovku('nastaveni');
+
+// =====================================================================
+//  PROPOJENÍ ZAŘÍZENÍ – šifrovaný soubor sipky.txt v soukromém úložišti na GitHubu
+//  Klíč a heslo bere z Kondice (stejný prohlížeč). Srovnává hráče, zápasy, rekordy, formu a cvičení mezi hrami;
+//  rozehraná hra, rádio a nastavení her zůstávají v každém zařízení zvlášť.
+//  Data se rozloží na malé položky { klíč: hodnota }, u každé se hlídá čas změny a vyhrává novější.
+// =====================================================================
+const Propoj = (() => {
+  const SK = 'sipky-propojeni', SKO = 'tenis-kondice-sync', SOUB = 'sipky.txt';
+  const cti = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(q => [q, v[q]])) : v);
+  const otisk = t => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+  const JDE = (() => { try { return top === self && (location.protocol === 'https:' || location.hostname === 'localhost'); } catch (e) { return false; } })();
+  let Y = null, sha = '', hlava = '', cas, bezi = false, znovu = false, zprava = '';
+  const saveY = () => { try { localStorage.setItem(SK, JSON.stringify(Y || { off: 1 })); } catch (e) {} };
+  function vezmi() { const o = cti(SKO); if (!o || !o.token || !o.key || !o.salt) return false; Y = { repo: o.repo, token: o.token, salt: o.salt, key: o.key, m: {}, del: {}, prvni: 1 }; saveY(); return true; }
+  // --- rozložení dat na položky a zpátky
+  const K = (...a) => JSON.stringify(a), CELE = [KLIC_CVIKY, KLIC_SEST, KLIC_VAHA], KDE = { z: KLIC_ZAP, c: KLIC_CVIC, r: KLIC_REK, f: KLIC_FORMA, h: KLIC_NAST, n: KLIC_NAST };
+  function sber() {
+    const o = {};
+    nacti(KLIC_ZAP, []).forEach(x => { o[K('z', x.id)] = x; }); nacti(KLIC_CVIC, []).forEach(x => { o[K('c', x.id)] = x; });
+    for (const [p, k] of [['r', KLIC_REK], ['f', KLIC_FORMA]]) { const v = nacti(k, {}); for (const id in v) for (const j in v[id]) if (v[id][j]) o[K(p, id, j)] = v[id][j]; }
+    nast.seznam.forEach(j => { if (!/^Hráč \d+$/.test(j)) o[K('h', j)] = 1; });
+    for (const s of ['hlasky', 'naskok']) for (const j in nast[s] || {}) if (nast[s][j] !== undefined) o[K('n', s, j)] = nast[s][j];
+    CELE.forEach(k => { const v = nacti(k, null); if (v !== null) o[K('v', k)] = v; });
+    return o;
+  }
+  function rozdej(o) {
+    const zap = [], cvic = [], rek = {}, fo = {}, jm = [], n = { hlasky: {}, naskok: {} }, cele = {};
+    for (const k in o) { const [p, a, b] = JSON.parse(k), v = o[k]; if (p === 'z') zap.push(v); else if (p === 'c') cvic.push(v); else if (p === 'r') (rek[a] = rek[a] || {})[b] = v; else if (p === 'f') (fo[a] = fo[a] || {})[b] = v;
+      else if (p === 'h') jm.push(a); else if (p === 'n' && n[a]) n[a][b] = v; else if (p === 'v' && CELE.includes(a)) cele[a] = v; }
+    zap.sort((a, b) => a.d - b.d); cvic.sort((a, b) => b.id - a.id);
+    const zapis = (k, v, prazdne) => { if (canon(nacti(k, prazdne)) !== canon(v)) uloz(k, v); };
+    zapis(KLIC_ZAP, zap, []); zapis(KLIC_CVIC, cvic, []); zapis(KLIC_REK, rek, {}); zapis(KLIC_FORMA, fo, {}); for (const k in cele) zapis(k, cele[k], null);
+    const pred = canon(nast); nast.seznam = [...new Set([...nast.seznam.filter(j => /^Hráč \d+$/.test(j)), ...jm])].sort((a, b) => a.localeCompare(b, 'cs')); if (!nast.seznam.length) nast.seznam = nast.jmena.slice();
+    for (const s in n) if (nast[s] || Object.keys(n[s]).length) nast[s] = n[s];
+    if (canon(nast) !== pred) uloz(KLIC_NAST, nast);
+  }
+  // označí, co se od minula změnilo nebo smazalo; když zmizel celý klíč úložiště, bere to jako ztrátu dat, ne jako smazání
+  function stamp() {
+    const n = Date.now(), o = sber(); let z = false;
+    for (const k in o) { const h = otisk(canon(o[k])), m = Y.m[k]; if (!m || m[1] !== h) { Y.m[k] = [Y.prvni ? 1 : n, h]; z = true; } }
+    for (const k in Y.m) if (!(k in o)) { const [p, a] = JSON.parse(k); if (localStorage.getItem(KDE[p] || a) !== null) Y.del[k] = n; delete Y.m[k]; z = true; }
+    if (z) saveY(); return o;
+  }
+  // stejně starý, ale jiný zápis: u rekordu platí lepší, forma se složí dohromady, jinak to z úložiště
+  function spoj(k, tu, tam) {
+    const [p, id] = JSON.parse(k);
+    if (p === 'r') { const tr = trDef(id), a = tr && normRek(tu, tr), b = tr && normRek(tam, tr); return a && (!b || lepsi(tr, a.nej, b.nej)) ? tu : tam; }
+    if (p === 'f') { const m = new Map([...tam, ...tu].map(x => [canon(x), x])); return [...m.values()].sort((a, b) => a[0] - b[0]).slice(-100); }
+    return tam;
+  }
+  function slouc(o, V) {
+    const n = Date.now(); for (const k in o.del || {}) Y.del[k] = Math.max(Y.del[k] || 0, o.del[k]);
+    for (const k in o.v || {}) {
+      const a = o.u[k] || 1, m = Y.m[k]; if (Y.del[k] >= a) continue;
+      if (!m || a > m[0]) { V[k] = o.v[k]; Y.m[k] = [a, otisk(canon(V[k]))]; }
+      else if (a === m[0] || Y.prvni) { const x = canon(V[k]), y = canon(o.v[k]); if (x === y) { Y.m[k][0] = Math.max(a, m[0]); continue; }
+        const s = spoj(k, V[k], o.v[k]); V[k] = s; Y.m[k] = [canon(s) === y ? a : n, otisk(canon(s))]; }
+    }
+    for (const k in V) if (Y.del[k] >= (Y.m[k] ? Y.m[k][0] : 1)) { delete V[k]; delete Y.m[k]; }
+    return V;
+  }
+  const part = V => ({ v: V, u: Object.fromEntries(Object.keys(V).map(k => [k, Y.m[k] ? Y.m[k][0] : 1])), del: Y.del });
+  // --- šifra a GitHub
+  const b64 = u => { let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(t); };
+  const ub = t => Uint8Array.from(atob(t.replace(/\s/g, '')), c => c.charCodeAt(0));
+  const pipe = async (u, T) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T('gzip'))).arrayBuffer());
+  const aes = k => crypto.subtle.importKey('raw', ub(k), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  async function klicZ(heslo, salt) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(heslo), 'PBKDF2', false, ['deriveBits']);
+    return b64(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: ub(salt), iterations: 310000 }, k, 256))); }
+  async function zamkni(o) { let u = new TextEncoder().encode(canon(o)), z = 0; if (self.CompressionStream) { u = await pipe(u, CompressionStream); z = 1; }
+    const iv = crypto.getRandomValues(new Uint8Array(12)); return JSON.stringify({ v: 1, s: Y.salt, z, iv: b64(iv), d: b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aes(Y.key), u))) }); }
+  async function odemkni(t, k) { const e = JSON.parse(t); let u; try { u = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub(e.iv) }, await aes(k), ub(e.d))); } catch (x) { throw Error('heslo'); }
+    if (e.z) u = await pipe(u, DecompressionStream); return JSON.parse(new TextDecoder().decode(u)); }
+  async function gh(p, o = {}, y = Y) { let q; try { q = await fetch('https://api.github.com/repos/' + y.repo + p, { cache: 'no-store', method: o.method, body: o.body, headers: { Authorization: 'Bearer ' + y.token,
+      Accept: o.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } }); } catch (e) { throw Error('sit'); }
+    if (q.status === 401) throw Error('klic'); if (q.status === 403 || q.status === 429) throw Error('prava'); return q; }
+  const CHYBY = { sit: 'bez internetu', klic: 'klíč už neplatí', prava: 'klíč nemá práva', heslo: 'heslo nesedí', repo: 'úložiště nenalezeno' };
+  const text = () => !Y ? '🔗 Propojit zařízení' : '🔗 Zařízení: ' + (zprava || (Y.t ? 'uloženo ' + new Date(Y.t).toLocaleTimeString('cs-CZ', { hour: 'numeric', minute: '2-digit' }) : 'propojené'));
+  const rekni = t => { zprava = t; const b = el('sy'); if (b) b.textContent = text(); };
+  const volno = () => !el('cviceni').classList.contains('vidit') && !/INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '') && !(el('okPropoj') || {}).open;
+  function plan(t = 3000) { if (!Y || !JDE) return; clearTimeout(cas); cas = setTimeout(sync, t); }
+  async function sync() {
+    if (!Y || !JDE) return; if (bezi) { znovu = true; return; } if (!volno()) { plan(); return; }
+    bezi = true; rekni('ukládám…'); const y0 = Y;
+    try {
+      for (let i = 0; i < 5; i++) {
+        const q = await gh('/contents/'); if (q.status !== 200 && q.status !== 404) throw Error('sit'); if (q.status === 404 && (await gh('')).status !== 200) throw Error('repo');
+        const f = q.status === 200 ? (await q.json()).find(x => x.name === SOUB) : null; let o = null;
+        if (f && f.sha !== sha) { const r = await gh('/contents/' + SOUB, { raw: 1 }); if (r.status !== 200) throw Error('sit'); o = await odemkni(await r.text(), Y.key); }
+        if (Y !== y0) return; if (!volno()) { rekni(''); plan(); return; }
+        let V = stamp(); if (o) { V = slouc(o, V); rozdej(V); sha = f.sha; hlava = otisk(canon({ v: o.v, u: o.u, del: o.del })); if (el('nastaveni').classList.contains('vidit')) kresliNastaveni(); }
+        delete Y.prvni; saveY();
+        const p = part(V), h = otisk(canon(p)); if (f && h === hlava || !f && !Object.keys(V).length) { Y.t = Date.now(); saveY(); rekni(''); return; }
+        const z = await gh('/contents/' + SOUB, { method: 'PUT', body: JSON.stringify({ message: 'zápis', content: btoa(await zamkni(p)), ...(f ? { sha: f.sha } : {}) }) });
+        if (z.status === 409 || z.status === 422) { sha = ''; await new Promise(k => setTimeout(k, 300 + Math.random() * 700)); continue; }
+        if (z.status >= 500) throw Error('sit'); if (z.status >= 300) throw Error('prava');
+        sha = (await z.json()).content.sha; hlava = h; if (Y !== y0) return; Y.t = Date.now(); saveY(); rekni(''); return;
+      }
+      throw Error('sit');
+    } catch (e) { if (e.message === 'klic') { const o = cti(SKO); if (Y && o && o.token && o.token !== Y.token && o.repo === Y.repo) { Y.token = o.token; saveY(); plan(500); } } rekni(CHYBY[e.message] || 'zkusím znovu'); }
+    finally { bezi = false; if (znovu) { znovu = false; plan(); } }
+  }
+  // --- okénko
+  function okno() {
+    let d = el('okPropoj'); if (!d) { d = document.createElement('dialog'); d.id = 'okPropoj'; document.body.appendChild(d); d.addEventListener('keydown', e => e.stopPropagation()); }
+    const k = cti(SKO);
+    d.innerHTML = Y ? '<h3>🔗 Zařízení je propojené</h3><p>Hráči, zápasy, rekordy, forma i cvičení se samy srovnají na všech tvých zařízeních.' + (Y.t ? ' Naposledy ' + new Date(Y.t).toLocaleString('cs-CZ') + '.' : '') + '</p><div><button data-p="ted" class="hlavni">Srovnat teď</button><button data-p="pryc">Odpojit</button><button data-p="zavri">Zavřít</button></div>'
+      : '<h3>🔗 Propojit zařízení</h3>' + (k && k.token ? '<p>Klíč vezmu z Kondice.</p><div><button data-p="kon" class="hlavni">Propojit</button><button data-p="zavri">Zavřít</button></div>'
+      : '<p>Stejný klíč a heslo jako v Kondici, stačí jednou.</p><label>Úložiště<input id="p1" value="thums111/tenis-data" autocomplete="off" spellcheck="false"></label><label>Klíč z GitHubu<input id="p2" class="taj" placeholder="github_pat_..." autocomplete="off" spellcheck="false"></label><label>Heslo k datům<input id="p3" class="taj" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p id="p4" role="alert"></p><div><button data-p="go" class="hlavni">Propojit</button><button data-p="zavri">Zavřít</button></div>');
+    d.onclick = async e => {
+      const a = (e.target.dataset || {}).p; if (!a) { if (e.target === d) d.close(); return; }
+      if (a === 'zavri') d.close(); if (a === 'ted') { d.close(); sync(); }
+      if (a === 'pryc') { Y = null; saveY(); d.close(); rekni(''); } if (a === 'kon') { vezmi(); sha = ''; d.close(); sync(); }
+      if (a === 'go') {
+        const [repo, token, heslo] = ['p1', 'p2', 'p3'].map(i => el(i).value.trim()), chyba = t => { el('p4').textContent = t; };
+        if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return chyba('Úložiště napiš jako jméno/název.'); if (!/^(github_pat_|ghp_)/.test(token)) return chyba('Klíč z GitHubu začíná na github_pat_.'); if (heslo.length < 8) return chyba('Heslo musí mít aspoň 8 znaků.');
+        chyba('Zkouším spojení…');
+        try {
+          const y = { repo, token }, q = await gh('', {}, y); if (q.status !== 200) throw Error('repo'); const inf = await q.json(); if (!inf.private) throw Error('verej');
+          const l = await gh('/contents/', {}, y), L = l.status === 200 ? await l.json() : [], f = [SOUB, 'n5-jadro.txt', 'jadro.txt', 'fitko.txt'].map(n => L.find(x => x.name === n)).find(Boolean);
+          if (f) { const t = await (await gh('/contents/' + f.name, { raw: 1 }, y)).text(); y.salt = JSON.parse(t).s; y.key = await klicZ(heslo, y.salt); await odemkni(t, y.key); } else { y.salt = b64(crypto.getRandomValues(new Uint8Array(16))); y.key = await klicZ(heslo, y.salt); }
+          if (!(cti(SKO) || {}).token) localStorage.setItem(SKO, JSON.stringify({ sha: {}, h: {}, ...y }));   // ať si ho najdou i ostatní appky
+          Y = { ...y, m: {}, del: {}, prvni: 1 }; sha = ''; saveY(); d.close(); sync();
+        } catch (x) { chyba({ sit: 'Nejde se připojit. Zkontroluj internet.', klic: 'GitHub ten klíč nepřijal. Zkopíruj ho znovu celý.', prava: 'Klíč nemá právo zapisovat.', heslo: 'Heslo nesedí.', repo: 'Úložiště nenalezeno.', verej: 'Úložiště je veřejné. Na GitHubu ho přepni na Private.' }[x.message] || 'Nepovedlo se to, zkus to znovu.'); }
+      }
+    };
+    d.showModal();
+  }
+  function start() {
+    const b = el('sy'); if (!JDE) { b.style.display = 'none'; return; }
+    const y = cti(SK); if (y && y.token) Y = { m: {}, del: {}, ...y }; else if (!y || !y.off) vezmi();
+    b.onclick = okno; rekni(''); setTimeout(sync, 1200); setInterval(() => { if (!document.hidden) sync(); }, 60000);
+    addEventListener('online', () => sync()); document.addEventListener('visibilitychange', () => sync());
+  }
+  // po načtení starší zálohy: co je v úložišti, má přednost a nic se nemaže
+  const poZaloze = () => { if (Y || (Y = cti(SK)) && Y.token) { Y.m = {}; Y.prvni = 1; saveY(); } };
+  return { start, plan, sync, poZaloze, SLEDUJ: new Set([KLIC_ZAP, KLIC_CVIC, KLIC_REK, KLIC_FORMA, KLIC_NAST, ...CELE]), Y: () => Y };
+})();
+poUlozeni = k => { if (Propoj.SLEDUJ.has(k)) Propoj.plan(); };
+Propoj.start();
 </script>
 <script>
 /* Aktualizace appky (jednotné ve všech appkách): kulatá šipka vedle čísla verze.
