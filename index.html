@@ -151,7 +151,7 @@ header h1{white-space:nowrap}
 <body>
 <div class="app">
   <header>
-    <h1>💪 Fitko <span>evidence</span> <small class="ver" style="font-size:12px;color:#888;font-weight:600">v3.8</small><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+    <h1>💪 Fitko <span>evidence</span> <small class="ver" style="font-size:12px;color:#888;font-weight:600">v3.9</small><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
     <button class="icon-btn" id="btnSettings" aria-label="Záloha a nastavení">⚙️</button>
   </header>
 
@@ -203,7 +203,7 @@ header h1{white-space:nowrap}
     <p class="hint" id="lInfo" style="font-size:16px;color:var(--text)"></p>
     <button class="btn primary" id="lUloz">Data z úložiště</button>
     <button class="btn ghost" id="lOboje">Spojit obojí dohromady</button>
-    <p class="hint">Zdejší data se předtím uloží do souboru, takže o nic nepřijdeš. Když nevíš, vyber <b>Data z úložiště</b>.</p>
+    <p class="hint">Zdejší data se předtím uloží do souboru, takže o nic nepřijdeš. <b>Data z úložiště</b> vyber, když sem jen nahlížíš. <b>Spojit</b>, když jsou tu zápisy, které jinde chybí.</p>
   </div>
   <p id="lErr" role="alert" style="font-weight:700;color:var(--accent2);margin:10px 2px"></p>
   <button class="btn ghost" data-close>Zavřít</button>
@@ -987,6 +987,7 @@ async function sync() {
     for (let n = 0; n < 5; n++) {
       const r = await nacti(Y, sySha); if (Y !== y0) return; if (!volno()) { syM(''); syPlan(); return; }
       stamp(); if (r.o) { const zm = slouc(r.o); sySha = r.sha; Y.h = canon(r.o).length + ':' + otisk(r.o); if (zm) { ulozDb(); render(); } }
+      if (!r.sha && !KOL.some(k => db[k].length)) { syM(''); return; }   // prázdné zařízení nezakládá prázdné úložiště
       const o = part(), h = canon(o).length + ':' + otisk(o); if (r.sha && Y.h === h) { Y.t = Date.now(); saveY(); syM(''); return; }
       const z = await gh('/contents/' + SOUB, { method: 'PUT', body: JSON.stringify({ message: 'zápis', content: btoa(await zamkni(o)), ...(r.sha ? { sha: r.sha } : {}) }) });
       if (z.status === 409 || z.status === 422) { sySha = ''; await new Promise(k => setTimeout(k, 300 + Math.random() * 700)); continue; }
@@ -1023,8 +1024,11 @@ async function propoj(y) {
     const r = await nacti(y), n = { repo: y.repo, token: y.token, salt: y.salt, key: y.key, del: {}, fu: 0 };
     const mam = KOL.some(k => db[k].length), O = r.o; let jen = 0, jine = 0;
     if (O && mam) KOL.forEach(k => { const m = new Map((O[k] || []).map(x => [x.id, x])); db[k].forEach(x => { const v = m.get(x.id); if (!v) jen++; else if (bezU(v) !== bezU(x)) jine++; }); });
+    // v úložišti nic není (první se propojilo prázdné zařízení): platí data odsud
+    if (O && mam && !KOL.some(k => (O[k] || []).length)) { ceka = { n, O }; hotovoLink('moje'); return; }
     ceka = { n, O }; if (O && mam && (jen || jine)) {
-      $('lInfo').textContent = `V úložišti už data z jiného zařízení jsou a tady se liší: ${[jen ? `navíc tu je ${jen} zápisů` : '', jine ? `jinak je zapsáno ${jine}` : ''].filter(Boolean).join(', ')}. Co je správně?`;
+      const poc = d => `klientů ${(d.clients || []).filter(c => !c.archived).length}, návštěv ${(d.visits || []).length}, plateb ${(d.payments || []).length}`;
+      $('lInfo').innerHTML = `V úložišti už jsou jiná data než tady.<br><br><b>V úložišti:</b> ${poc(O)}<br><b>Tady:</b> ${poc(db)}<br><br>Co platí?`;
       $('lOff').style.display = 'none'; $('lDif').style.display = ''; lErr(''); return;
     }
     hotovoLink(O ? 'ulozene' : 'moje');
@@ -1038,7 +1042,7 @@ function hotovoLink(jak) {
   else if (jak === 'obojí') {
     if (O.from) ['visits', 'payments', 'money'].forEach(k => { db[k] = db[k].filter(x => x.date >= O.from); });   // uzavřený rok už je v převodu
     KOL.forEach(k => db[k].forEach(x => { x.u = 0; })); slouc(O); KOL.forEach(k => db[k].forEach(x => { x.u = x.u || Date.now(); })); if (O.from) { db.from = O.from; Y.fu = O.fu; } basel(); }
-  else { basel(); Y.fu = Date.now(); }
+  else { KOL.forEach(k => db[k].forEach(x => { x.u = Date.now(); })); basel(); Y.fu = Date.now(); }
   // stejný záznam si odsud berou i Kondice a Šaton v tomhle prohlížeči
   if (!cti(SKO)?.token) try { localStorage.setItem(SKO, JSON.stringify({ sha: {}, h: {}, repo: n.repo, token: n.token, salt: n.salt, key: n.key })); } catch (e) {}
   ulozDb(); saveY(); view = thisMonth(); closeSheets(); render(); syM(''); sync(); toast('Propojeno, teď se to ukládá samo');
