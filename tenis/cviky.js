@@ -18,6 +18,7 @@ const CV=[
 {"i":"vyskok","n":"Výskok z dřepu","g":"telo","d":"c"},
 {"i":"sumo","n":"Sumo","g":"telo","d":"c"},
 {"i":"sumos","n":"Sumo, výdrž","g":"telo","d":"c"},
+{"i":"zedbez","n":"Sed u zdi","g":"telo","d":"c"},
 {"i":"zed","n":"Sed u zdi s činkou","g":"telo","d":"c"},
 {"i":"sedleh","n":"Sed leh","g":"telo","d":"c"},
 {"i":"zkracovacky","n":"Zkracovačky","g":"telo","d":"c"},
