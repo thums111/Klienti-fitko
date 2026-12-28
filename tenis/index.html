@@ -59,8 +59,8 @@ dialog{border:0;padding:0;border-radius:20px;width:min(94vw,620px);max-height:90
 </style></head><body><div id="z"></div><div id="run" hidden></div><dialog id="d"></dialog>
 <script src="cviky.js"></script><script>
 'use strict';
-const VER='7.1',FV='1',$=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const C=Object.fromEntries(CV.map(c=>[c.i,c])),film=i=>`film/${i}.mp4?${FV}`,foto=i=>`film/${i}.webp?${FV}`;
+const VER='7.2',FV='1',FN={kolo:2},$=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C=Object.fromEntries(CV.map(c=>[c.i,c])),film=i=>`film/${i}.mp4?${FN[i]||FV}`,foto=i=>`film/${i}.webp?${FN[i]||FV}`;
 const GR=[['','Vše'],['telo','Vlastní tělo'],['mic','Balón'],['jedno','Jednoručky'],['osa','Dlouhá osa'],['stroj','Nohy na stroji'],['kondice','Kondice']];
 const p=(i,n,z)=>({i,n,...(z?{z}:{})});
 const PLA={zakladni:['Základní','horolezec',[p('cyklo','Cyklo'),p('mike','Mike'),p('kliky','Klik'),p('vysokakolena','Vysoká kolena'),p('nuzky','Nůžky'),p('horolezec','Horolezec'),p('prkno','Prkno'),p('sumo','Sumo')]],
