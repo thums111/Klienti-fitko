@@ -1,7 +1,7 @@
 // Service worker – uloží aplikaci do mobilu, aby běžela i bez internetu.
 // Když nahraješ novou verzi aplikace, zvyš číslo verze níže (v1 -> v2),
 // jinak bude mobil dál používat starou uloženou verzi.
-const CACHE = 'fitko-v17';
+const CACHE = 'fitko-v18';
 const FILES = [
   './',
   './index.html',
@@ -27,6 +27,13 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
+// Internet má 3 sekundy. Když neodpoví (wifi svítí, ale router nejede), otevře se kopie uložená v zařízení.
+let vazne=0;   // kdy naposledy internet neodpověděl; pak se 20 s nečeká znovu
+const sit=(e,name,klic)=>{const net=fetch(e.request.url,{cache:'no-cache'}).then(r=>{vazne=0;if(r.ok){const c=r.clone();e.waitUntil(caches.open(name).then(x=>x.put(klic||e.request,c)))}return r});
+  const kopie=()=>caches.open(name).then(c=>c.match(klic||e.request,{ignoreSearch:true}).then(h=>h||(e.request.mode==='navigate'?c.match('./index.html'):undefined)));
+  e.waitUntil(net.catch(()=>{}));
+  return Promise.race([net,new Promise(o=>setTimeout(o,Date.now()-vazne<20000?50:3000)).then(()=>{vazne=Date.now();return kopie()}).then(h=>h||net)]).catch(()=>kopie().then(h=>h||Response.error()))};
+
 // 3) Stránka aplikace: nejdřív z internetu (vždy nejnovější verze),
 //    bez internetu z uložené kopie. Ostatní soubory: z uložené kopie.
 self.addEventListener('fetch', e => {
@@ -35,13 +42,7 @@ self.addEventListener('fetch', e => {
   if (u.origin !== doma.origin || !u.pathname.startsWith(doma.pathname) || u.pathname.slice(doma.pathname.length).includes('/')) return;   // GitHub ani ostatní appky neřeší
   if (e.request.url.includes('?kontrola=')) return;   // dotaz na novou verzi jde vždy přímo na web
   if (e.request.mode === 'navigate') {
-    e.respondWith(
-      fetch(e.request, { cache: 'no-cache' }).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy));
-        return res;
-      }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(hit => hit || caches.match('./index.html')))
-    );
+    e.respondWith(sit(e, CACHE, './index.html'));
     return;
   }
   e.respondWith(

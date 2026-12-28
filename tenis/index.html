@@ -59,7 +59,7 @@ dialog{border:0;padding:0;border-radius:20px;width:min(94vw,620px);max-height:90
 </style></head><body><div id="z"></div><div id="run" hidden></div><dialog id="d"></dialog>
 <script src="cviky.js"></script><script>
 'use strict';
-const VER='7.0',FV='1',$=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VER='7.1',FV='1',$=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C=Object.fromEntries(CV.map(c=>[c.i,c])),film=i=>`film/${i}.mp4?${FV}`,foto=i=>`film/${i}.webp?${FV}`;
 const GR=[['','Vše'],['telo','Vlastní tělo'],['mic','Balón'],['jedno','Jednoručky'],['osa','Dlouhá osa'],['stroj','Nohy na stroji'],['kondice','Kondice']];
 const p=(i,n,z)=>({i,n,...(z?{z}:{})});
@@ -405,6 +405,9 @@ stara();basel();uloz();history.replaceState({v:'uvod'},'');R();
 addEventListener('storage',e=>{if(e.key==KEY&&e.newValue&&volno()){S={...NEW,...JSON.parse(e.newValue)};S.cfg={...NEW.cfg,...S.cfg};basel();R()}});
 addEventListener('resize',()=>{if(V=='testy')kresli()});
 if(SYN){setTimeout(sync,800);setInterval(()=>{if(!document.hidden)sync()},60000);addEventListener('online',()=>sync());document.addEventListener('visibilitychange',()=>sync())}
-if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-self.__t={sync,propoj,part,Y:()=>Y,D:()=>D,S:()=>S,T:()=>T,skok:s=>{T.el+=s}};
+if('serviceWorker'in navigator&&location.protocol=='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});setTimeout(zasoba,5000);addEventListener('online',()=>setTimeout(zasoba,5000))}
+/* všechny postavičky se potichu stáhnou do zařízení, aby šly i bez internetu (ne přes mobilní data, ne při cvičení) */
+let ZB=0;async function zasoba(){if(ZB||!self.caches)return;const n=navigator.connection||{};if(n.saveData||n.type=='cellular')return;ZB=1;
+ try{await navigator.serviceWorker.ready;const c=await caches.open('kondice-film-2');for(const x of CV)for(const u of[foto(x.i),film(x.i)]){while(T&&!T.fin)await new Promise(o=>setTimeout(o,5000));const h=new URL(u,location.href).href;if(await c.match(h))continue;const r=await fetch(h);if(r.ok&&!await c.match(h))await c.put(h,r)}}catch(e){}ZB=0}
+self.__t={zasoba,sync,propoj,part,Y:()=>Y,D:()=>D,S:()=>S,T:()=>T,skok:s=>{T.el+=s}};
 </script></body></html>
