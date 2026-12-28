@@ -46,7 +46,7 @@ dialog{border:0;padding:0;border-radius:20px;width:min(94vw,620px);max-height:90
 </style></head><body><div id="z"></div><div id="run" hidden></div><dialog id="d"></dialog>
 <script src="cviky.js"></script><script>
 'use strict';
-const VER='5.1',FV='1',$=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VER='5.2',FV='1',$=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C=Object.fromEntries(CV.map(c=>[c.i,c])),film=i=>`film/${i}.mp4?${FV}`,foto=i=>`film/${i}.webp?${FV}`;
 const GR=[['','Vše'],['telo','Vlastní tělo'],['mic','Balón'],['jedno','Jednoručky'],['osa','Dlouhá osa'],['stroj','Nohy na stroji'],['kondice','Kondice']];
 const p=(i,n,z)=>({i,n,...(z?{z}:{})});
@@ -140,7 +140,7 @@ function konecQ(){if(!T||T.fin)return;T.q=T.on;T.on=0;okno('<div class="in"><h3>
 /* --- rádio --- */
 // u: známé adresy, h: jméno pro vyhledání v seznamu stanic, když se adresa změní
 const ST=[['České',[['e2','Evropa 2',['https://ice.actve.net/fm-evropa2-128','https://ice.actve.net/web-e2-csweb'],'evropa 2'],['f1','Frekvence 1',['https://ice.actve.net/fm-frekvence1-128'],'frekvence 1'],['im','Impuls',['https://icecast5.play.cz/impuls128.mp3','https://icecast1.play.cz/impuls128.mp3'],'impuls'],['fa','Fajn rádio',['https://ice.abradio.cz/fajn128.mp3'],'fajn']]],
-['Fitness',[['dr','Dance Radio',['https://ice.actve.net/dance-radio128.mp3'],'dance radio'],['wh','Workout Hits',['https://stream.antenne.de/workout-hits/stream/mp3','https://mp3channels.webradio.antenne.de/workout-hits'],'workout hits'],['fw','FFH Workout',['https://mp3.ffh.de/ffhchannels/hqworkout.mp3'],'ffh workout'],['tb','TechnoBase',['https://listener1.mp3.tb-group.fm/tb.mp3','https://listen.technobase.fm/tunein-mp3'],'technobase']]],
+['Fitness',[['dr','Dance Radio',['https://ice.actve.net/dance-radio128.mp3'],'dance radio'],['wh','Workout Hits',['https://stream.antenne.de/workout-hits/stream/mp3','https://mp3channels.webradio.antenne.de/workout-hits'],'workout hits'],['ht','HouseTime',['https://listener1.mp3.tb-group.fm/ht.mp3','https://listener2.mp3.tb-group.fm/ht.mp3'],'housetime'],['tb','TechnoBase',['https://listener1.mp3.tb-group.fm/tb.mp3','https://listen.technobase.fm/tunein-mp3'],'technobase']]],
 ['Rock',[['be','Rádio Beat',['https://icecast2.play.cz/radiobeat128.mp3'],'radio beat'],['rr','Rock Rádio',['https://ice.abradio.cz/sumava128.mp3'],'rock radio'],['ra','Rock Antenne',['https://stream.rockantenne.de/rockantenne/stream/mp3','https://mp3channels.webradio.antenne.de/rockantenne'],'rock antenne'],['hm','Heavy Metal',['https://stream.rockantenne.de/heavy-metal/stream/mp3','https://stream.antenne.de/heavy-metal/stream/mp3'],'rock antenne heavy metal']]]];
 const SA=ST.flatMap(g=>g[1]),bez=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),RD={on:0,n:0,t:''},au=new Audio();au.preload='none';
 const rK=t=>{if(t!=null)RD.t=t;$$('[data-a=rad]').forEach(b=>b.classList.toggle('on',!!RD.on));const e=$('#rt');if(e){e.textContent=RD.t||'Ťukni na stanici.';$$('[data-a=rst]').forEach(b=>b.setAttribute('aria-pressed',!!RD.on&&b.dataset.v==S.st));$('#rx').hidden=!RD.on}};
