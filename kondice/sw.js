@@ -1,8 +1,3 @@
-// Service worker nové Kondice: appka nejdřív z internetu, animace jednou stažené zůstávají v zařízení.
-const CACHE='kondice-v5.9',FILM='kondice-film-1',FILES=['./','./index.html','./cviky.js','./manifest.webmanifest','./uvod.webp'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('kondice-')&&x!==CACHE&&x!==FILM).map(x=>caches.delete(x)))));self.clients.claim()});
-const cast=async(r,req)=>{const h=req.headers.get('range');if(!h)return r;const b=await r.blob(),m=/bytes=(\d+)-(\d*)/.exec(h);if(!m)return new Response(b,{headers:{'Content-Type':b.type}});const s=+m[1],k=m[2]?Math.min(+m[2],b.size-1):b.size-1;return new Response(b.slice(s,k+1,b.type),{status:206,headers:{'Content-Type':b.type||'video/mp4','Content-Range':`bytes ${s}-${k}/${b.size}`,'Content-Length':k-s+1,'Accept-Ranges':'bytes'}})};
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||!u.pathname.includes('/kondice/'))return;
-  if(u.pathname.includes('/kondice/film/')){e.respondWith(caches.open(FILM).then(async c=>{let r=await c.match(u.href);if(!r){r=await fetch(u.href);if(!r.ok)return r;try{await c.put(u.href,r.clone())}catch(x){}}return cast(r,e.request)}));return}
-  e.respondWith(fetch(e.request.url,{cache:'no-cache'}).then(r=>{const c=r.clone();if(r.ok)caches.open(CACHE).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(h=>h||caches.match('./index.html'))))});
+// Kondice se přestěhovala na /tenis/: tenhle service worker se jen odhlásí.
+self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(self.registration.unregister()));
