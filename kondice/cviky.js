@@ -90,4 +90,5 @@ const CV=[
 {"i":"zakop","n":"Zakopávání","g":"stroj","d":"k"},
 {"i":"beh","n":"Běh","g":"kondice","d":"b"},
 {"i":"kolo","n":"Kolo","g":"kondice","d":"w"},
+{"i":"airbike","n":"Airbike","g":"kondice","d":"w"},
 {"i":"veslo","n":"Veslo","g":"kondice","d":"w"}];
