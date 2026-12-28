@@ -46,7 +46,7 @@ dialog{border:0;padding:0;border-radius:20px;width:min(94vw,620px);max-height:90
 </style></head><body><div id="z"></div><div id="run" hidden></div><dialog id="d"></dialog>
 <script src="cviky.js"></script><script>
 'use strict';
-const VER='5.2',FV='1',$=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VER='5.3',FV='1',$=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C=Object.fromEntries(CV.map(c=>[c.i,c])),film=i=>`film/${i}.mp4?${FV}`,foto=i=>`film/${i}.webp?${FV}`;
 const GR=[['','Vše'],['telo','Vlastní tělo'],['mic','Balón'],['jedno','Jednoručky'],['osa','Dlouhá osa'],['stroj','Nohy na stroji'],['kondice','Kondice']];
 const p=(i,n,z)=>({i,n,...(z?{z}:{})});
@@ -105,7 +105,12 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='kf'){
  if(e.target.id=='uf'){const n=$('#un').value.trim();if(!n)return $('#un').focus();S.my.push({id:uid(),n,c:JSON.parse(JSON.stringify(S.sel)),cfg:{...S.cfg}});save();d.close();toast('Uloženo, najdeš ho na úvodní stránce.')}});
 /* --- zvuk --- */
 let ac;const zv=()=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch(e){}},pip=(f=880,l=.14,g=.9)=>{g*=S.hp/100;if(!S.zvuk||!ac||g<.005)return;try{const o=ac.createOscillator(),q=ac.createGain(),t=ac.currentTime;o.frequency.value=f;q.gain.setValueAtTime(g,t);q.gain.exponentialRampToValueAtTime(.001,t+l);o.connect(q).connect(ac.destination);o.start(t);o.stop(t+l)}catch(e){}};
-let ut;function rekni(t){if(!S.zvuk||!S.hh||!self.speechSynthesis)return;try{speechSynthesis.cancel();setTimeout(()=>{ut=new SpeechSynthesisUtterance(t);ut.lang='cs-CZ';ut.volume=S.hh/100;const v=speechSynthesis.getVoices().find(v=>/^cs/i.test(v.lang));if(v)ut.voice=v;speechSynthesis.speak(ut)},120)}catch(e){}}
+// bzučák na konci cviku: dva rozladěné tóny s drnčením
+const drnc=(l=1.4)=>{if(!S.zvuk||!ac||S.hp<1)return;ztis(l*1000+300);try{const t=ac.currentTime,g=ac.createGain(),q=ac.createGain(),lf=ac.createOscillator(),lg=ac.createGain(),v=S.hp/100*.75;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.setValueAtTime(v,t+l-.08);g.gain.linearRampToValueAtTime(.0001,t+l);q.gain.value=.6;lf.type='square';lf.frequency.value=24;lg.gain.value=.4;lf.connect(lg).connect(q.gain);for(const f of[311,329,622]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;const m=ac.createGain();m.gain.value=f>600?.25:.45;o.connect(m).connect(q);o.start(t);o.stop(t+l)}q.connect(g).connect(ac.destination);lf.start(t);lf.stop(t+l)}catch(e){}};
+// při hlášení a bzučáku se rádio ztiší, pak se samo vrátí
+let zt,zI,zD=0;const rCil=()=>(S.hr/100)**1.6*(zD?.1:1),rVol=h=>{clearInterval(zI);const go=()=>{const c=rCil(),n=au.volume+Math.max(-.12,Math.min(.06,c-au.volume));au.volume=Math.max(0,Math.min(1,n));if(Math.abs(c-n)<.002){au.volume=c;clearInterval(zI)}};if(h){au.volume=rCil();return}go();zI=setInterval(go,40)};
+function ztis(ms){clearTimeout(zt);if(!zD){zD=1;rVol()}zt=setTimeout(()=>{zD=0;rVol()},ms)}
+let ut,uT;function rekni(t,za=250){clearTimeout(uT);if(!S.zvuk||!S.hh||!self.speechSynthesis)return;try{speechSynthesis.cancel();ztis(za+7000);uT=setTimeout(()=>{ut=new SpeechSynthesisUtterance(t);ut.lang='cs-CZ';ut.volume=S.hh/100;const v=speechSynthesis.getVoices().find(v=>/^cs/i.test(v.lang));if(v)ut.voice=v;ut.onend=()=>ztis(250);ut.onerror=()=>ztis(100);speechSynthesis.speak(ut)},za)}catch(e){}}
 let wl;const bdi=async()=>{try{wl=await navigator.wakeLock.request('screen')}catch(e){}};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&T&&!T.fin)bdi()});
 /* --- jede se --- */
 let T=null;
@@ -115,7 +120,7 @@ function start(sel,name,cfg){if(!sel.length)return;zv();const c={...S.cfg,...cfg
  T={sel,name:name||'',c,Q,i:0,on:1,rec:sel.map(()=>({t:0,k:0,s:[]})),t0:Date.now(),fin:0};sel.forEach(x=>fetch(film(x.i)).catch(()=>{}));$('.to')?.remove();$('#run').hidden=false;$('#z').inert=true;bdi();krok(0);clearInterval(T.iv);T.iv=setInterval(tik,100)}
 const dal=()=>{for(let j=T.i+1;j<T.Q.length;j++)if(T.Q[j].t!='rest')return T.Q[j]};
 function krok(i){if(i>=T.Q.length)return konec();T.i=Math.max(0,i);const q=T.Q[T.i];T.el=0;T.on=1;T.tl=performance.now();T.pp=0;const x=T.sel[q.k],nx=q.t=='rest'?dal():null,vx=nx?T.sel[nx.k]:x,n=jm(vx);
- if(q.t=='prep'){rekni('Připrav se. '+n);T.rek=q.k}else if(q.t=='rest'){pip(440,.35);if(nx&&nx.k!=q.k){rekni('Další cvik. '+n);T.rek=nx.k}}else{pip(1175,.4);if(T.rek!==q.k){rekni(n);T.rek=q.k}}
+ if(q.t=='prep'){rekni('Připrav se. '+n);T.rek=q.k}else if(q.t=='rest'){const kon=nx&&nx.k!=q.k,l=kon&&q.d>=5?1.4:.55;drnc(l);if(kon){rekni('Pauza. Další cvik. '+n,l*1000+150);T.rek=nx.k}}else{pip(1175,.4);if(T.rek!==q.k){rekni(n);T.rek=q.k}}
  const l=last(x),r=T.rec[q.k],po=r.s.at(-1)||l?.s?.[q.o]||l?.s?.at(-1),bk=C[x.i].d=='k',inp=(id,la,v,st)=>`<div><label for="${id}">${la}</label><span><button data-a="pm" data-v="${id}" data-s="${-st}" aria-label="Ubrat">−</button><input id="${id}" value="${v}" inputmode="decimal" maxlength="6" autocomplete="off"><button data-a="pm" data-v="${id}" data-s="${st}" aria-label="Přidat">+</button></span></div>`;
  let mid='';if(q.t=='set')mid=`<div class="st2">${bk||po?.kg?inp('rkg','Kila',po?.kg!=null?cs(po.kg):'',2.5):''}${inp('rr','Počet',po?.r??10,1)}</div>`;if(q.t=='free')mid=`<div class="st2">${x.i=='kolo'?'':inp('rm','Metry',l?.m?cs(l.m):'',100)}${C[x.i].d=='w'?inp('rw','Watty',l?.w||'',5):''}</div>`;
  const kde=`${q.k+1} z ${T.sel.length}${T.c.s>1?`, kolo ${(T.Q.slice(T.i).find(z=>z.s!=null)?.s??T.c.s-1)+1} z ${T.c.s}`:''}`;
@@ -131,10 +136,10 @@ const zap=(q,s)=>{const r=T.rec[q.k];r.t+=s;r.k++;r.w0=T.c.w};
 function hot(){const q=T.Q[T.i],r=T.rec[q.k];if(q.t=='set'){const n=cis($('#rr').value);if(!n)return toast('Napiš počet opakování.');r.s.push({r:Math.round(n),...(cis($('#rkg')?.value||'')?{kg:cis($('#rkg').value)}:{})});r.t+=T.el;r.k++}
  else{r.t+=T.el;r.k++;const m=cis($('#rm')?.value||''),w=cis($('#rw')?.value||'');if(m)r.m=(r.m||0)+m;if(w)r.w=Math.round(w)}krok(T.i+1)}
 function uklid(){const o=T.rec.map((r,k)=>({i:T.sel[k].i,n:jm(T.sel[k]),...r,t:Math.round(r.t)})).filter(r=>r.k);o.forEach(r=>{if(!r.s.length)delete r.s;if(r.k<2)delete r.w0});return o}
-function konec(){if(!T)return;clearInterval(T.iv);const c=uklid(),x={id:uid(),t:T.t0,d:Math.round((Date.now()-T.t0)/1000),kl:S.akt||'',n:T.name,c};T.fin=1;try{wl?.release()}catch(e){}
- if(!c.length)return zavri();S.log.push(x);c.forEach(r=>S.last[(S.akt||'-')+'/'+r.i]=r);save();pip(784,.2);setTimeout(()=>pip(1047,.5),190);rekni('Hotovo, skvělá práce.');
+function konec(){if(!T)return;clearTimeout(uT);clearInterval(T.iv);const c=uklid(),x={id:uid(),t:T.t0,d:Math.round((Date.now()-T.t0)/1000),kl:S.akt||'',n:T.name,c};T.fin=1;try{wl?.release()}catch(e){}
+ if(!c.length)return zavri();S.log.push(x);c.forEach(r=>S.last[(S.akt||'-')+'/'+r.i]=r);save();drnc(1.4);rekni('Hotovo, skvělá práce.',1550);
  T.log=x.id;$('#run').hidden=true;okno(`<div class="in"><h3>Hotovo, skvělá práce</h3><p class="mut" style="margin:0 0 8px">${mm(x.d)}, zapsáno do deníku${kl()?', '+esc(kl().n):''}.</p><div class="dn" style="padding:0"><ul>${c.map(r=>`<li><span>${esc(r.n)}</span><span class="mut">${esc(vys(r))}</span></li>`).join('')}</ul></div><div class="row"><button data-a="fzn">Ještě jednou</button><button class="go" data-a="fok">Hotovo</button></div><button class="txt" data-a="fza">Nezapisovat</button></div>`)}
-function zavri(){if(T){clearInterval(T.iv);T=null}try{speechSynthesis.cancel();wl?.release()}catch(e){}$('#run').hidden=true;$('#run').innerHTML='';$('#z').inert=false;if(d.open)d.close();R()}
+function zavri(){clearTimeout(uT);if(T){clearInterval(T.iv);T=null}try{speechSynthesis.cancel();wl?.release()}catch(e){}$('#run').hidden=true;$('#run').innerHTML='';$('#z').inert=false;if(d.open)d.close();R()}
 d.addEventListener('close',()=>{if(T?.fin)zavri();else if(T?.q!=null){T.on=T.q;T.q=null;T.tl=performance.now()}});
 function konecQ(){if(!T||T.fin)return;T.q=T.on;T.on=0;okno('<div class="in"><h3>Ukončit trénink?</h3><p class="mut" style="margin:0">Co máš odcvičené, se zapíše do deníku.</p><div class="row"><button data-a="kne">Pokračovat</button><button class="go" data-a="kan">Ukončit</button></div></div>')}
 /* --- rádio --- */
@@ -144,7 +149,7 @@ const ST=[['České',[['e2','Evropa 2',['https://ice.actve.net/fm-evropa2-128','
 ['Rock',[['be','Rádio Beat',['https://icecast2.play.cz/radiobeat128.mp3'],'radio beat'],['rr','Rock Rádio',['https://ice.abradio.cz/sumava128.mp3'],'rock radio'],['ra','Rock Antenne',['https://stream.rockantenne.de/rockantenne/stream/mp3','https://mp3channels.webradio.antenne.de/rockantenne'],'rock antenne'],['hm','Heavy Metal',['https://stream.rockantenne.de/heavy-metal/stream/mp3','https://stream.antenne.de/heavy-metal/stream/mp3'],'rock antenne heavy metal']]]];
 const SA=ST.flatMap(g=>g[1]),bez=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),RD={on:0,n:0,t:''},au=new Audio();au.preload='none';
 const rK=t=>{if(t!=null)RD.t=t;$$('[data-a=rad]').forEach(b=>b.classList.toggle('on',!!RD.on));const e=$('#rt');if(e){e.textContent=RD.t||'Ťukni na stanici.';$$('[data-a=rst]').forEach(b=>b.setAttribute('aria-pressed',!!RD.on&&b.dataset.v==S.st));$('#rx').hidden=!RD.on}};
-const rTry=u=>new Promise(r=>{let h=0;const k=o=>{if(h)return;h=1;clearTimeout(t);au.onplaying=au.onerror=null;r(o)},t=setTimeout(()=>k(0),8000);au.onplaying=()=>k(1);au.onerror=()=>k(0);au.src=u;au.volume=S.hr/100;au.play().catch(()=>k(0))});
+const rTry=u=>new Promise(r=>{let h=0;const k=o=>{if(h)return;h=1;clearTimeout(t);au.onplaying=au.onerror=null;r(o)},t=setTimeout(()=>k(0),8000);au.onplaying=()=>k(1);au.onerror=()=>k(0);au.src=u;rVol(1);au.play().catch(()=>k(0))});
 async function rDb(h,cz){for(const q of['de1','de2','fi1','nl1'])try{const o=await fetch(`https://${q}.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(h)}${cz?'&countrycode=CZ':''}&hidebroken=true&order=clickcount&reverse=true&limit=40`);if(!o.ok)continue;return(await o.json()).filter(x=>bez(x.name||'').includes(h)&&!x.hls&&(x.url_resolved||x.url||'').startsWith('https://')).map(x=>x.url_resolved||x.url).slice(0,5)}catch(e){}return[]}
 function rStop(){RD.n++;RD.on=0;au.onplaying=au.onerror=null;au.pause();au.removeAttribute('src');au.load();rK('')}
 async function rPlay(id){rStop();const me=++RD.n,s=SA.find(x=>x[0]==id)||SA[0];S.st=s[0];save();RD.on=1;rK('Zapínám '+s[1]+'…');let ul='';try{ul=localStorage.getItem('kondice-radio-'+id)||''}catch(e){}
@@ -153,8 +158,8 @@ async function rPlay(id){rStop();const me=++RD.n,s=SA.find(x=>x[0]==id)||SA[0];S
 const pos=(id,la,k)=>`<label class="ps" for="${id}"><span>${la}</span><input type="range" id="${id}" data-h="${k}" min="0" max="100" step="5" value="${S[k]}"><b>${S[k]}</b></label>`;
 const rO=()=>{okno(`<div class="in"><div class="hr"><h3>Rádio</h3><button data-a="zav">Zavřít</button></div>${pos('h1','Hlasitost','hr')}<p id="rt" class="mut" role="status" style="margin:4px 0 0"></p>${ST.map(([g,l])=>`<h4>${g}</h4><div class="sg">${l.map(x=>`<button data-a="rst" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`).join('')}<div class="row"><button id="rx" class="go" data-a="rvy">Vypnout rádio</button></div></div>`);rK()};
 const zO=()=>okno(`<div class="in"><div class="hr"><h3>Hlas a pípání</h3><button data-a="zav">Zavřít</button></div>${pos('h2','Hlas','hh')}${pos('h3','Pípání','hp')}<div class="row"><button data-a="zzk">Vyzkoušet</button><button data-a="zvy" class="${S.zvuk?'':'go'}">${S.zvuk?'Vypnout obojí':'Zapnout'}</button></div></div>`);
-document.addEventListener('input',e=>{const k=e.target.dataset?.h;if(!k)return;S[k]=+e.target.value;e.target.nextElementSibling.textContent=S[k];if(k=='hr')au.volume=S.hr/100;save()});
-document.addEventListener('change',e=>{const k=e.target.dataset?.h;if(k=='hp'){zv();pip()}if(k=='hh')rekni('Takhle nahlas')});
+document.addEventListener('input',e=>{const k=e.target.dataset?.h;if(!k)return;S[k]=+e.target.value;e.target.nextElementSibling.textContent=S[k];if(k=='hr')rVol(1);save()});
+document.addEventListener('change',e=>{const k=e.target.dataset?.h;if(k=='hp'){zv();drnc(.8)}if(k=='hh')rekni('Takhle nahlas')});
 /* --- tlačítka --- */
 // vlastní výběr se odloží stranou, když si pustíš plakát nebo uložený trénink
 const nahrat=(id,sel,cfg)=>{if(!S.cur)S.own={sel:S.sel,cfg:S.cfg};S.cur=id;S.sel=JSON.parse(JSON.stringify(sel));S.cfg={...NEW.cfg,...cfg,...S.pc[id]};save()};
@@ -171,7 +176,7 @@ const A={zpet:()=>history.state?.v&&history.length>1&&V!='uvod'?history.back():j
  dex:v=>{const k=S.log.findIndex(x=>x.id==v),[o]=S.log.splice(k,1);save();R();toast('Záznam je smazaný.',()=>{S.log.splice(k,0,o);save();R()})},
  kon:konecQ,kne:()=>d.close(),kan:()=>{const q=T.Q[T.i];if(q.t=='work'&&T.el>=3)zap(q,T.el);konec()},kd:()=>{const q=T.Q[T.i];if(q.t=='work'&&T.el>=3)zap(q,T.el);krok(T.i+1)},kz:()=>{let j=T.i-1;while(j>0&&T.Q[j].t=='rest')j--;krok(Math.max(0,j))},hot,
  stp:(v,b)=>{T.on=T.on?0:1;T.tl=performance.now();const m=b||$('[data-a=stp]');m.textContent=T.on?(T.Q[T.i].t=='free'?'Zastavit čas':'Zastavit'):'Pokračovat';const w=$('#run video');T.on?w.play().catch(()=>{}):w.pause()},
- pm:(v,b)=>{const e=$('#'+v),n=Math.max(0,(cis(e.value)||0)+ +b.dataset.s);e.value=cs(Math.round(n*100)/100)},zvu:zO,zzk:()=>{zv();pip();rekni('Další cvik. Horolezec')},zvy:()=>{S.zvuk=S.zvuk?0:1;save();if(!S.zvuk)try{speechSynthesis.cancel()}catch(e){}zO();$$('[data-a=zvu]').forEach(b=>b.style.opacity=S.zvuk?1:.4)},rad:rO,rst:v=>rPlay(v),rvy:()=>rStop(),
+ pm:(v,b)=>{const e=$('#'+v),n=Math.max(0,(cis(e.value)||0)+ +b.dataset.s);e.value=cs(Math.round(n*100)/100)},zvu:zO,zzk:()=>{zv();drnc();rekni('Pauza. Další cvik. Horolezec',1550)},zvy:()=>{S.zvuk=S.zvuk?0:1;save();if(!S.zvuk)try{speechSynthesis.cancel()}catch(e){}zO();$$('[data-a=zvu]').forEach(b=>b.style.opacity=S.zvuk?1:.4)},rad:rO,rst:v=>rPlay(v),rvy:()=>rStop(),
  fok:()=>{zavri();V='uvod';history.replaceState({v:V},'');R();scrollTo(0,0)},fzn:()=>{const t=T;zavri();start(t.sel,t.name,t.c)},fza:()=>{const id=T.log;S.log=S.log.filter(x=>x.id!=id);save();zavri();toast('Nezapsáno.')},
  akt:async(v,b)=>{b.classList.add('toci');try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(e){}setTimeout(()=>location.reload(),600)}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]){e.preventDefault();A[b.dataset.a](b.dataset.v,b)}});
