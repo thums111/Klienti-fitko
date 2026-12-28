@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Kondice, ukázka nových postav</title>
+<style>
+:root{--r:#c5125c;--t:#1d1f24}*{box-sizing:border-box}body{margin:0;background:#f1f2f4;color:var(--t);font:17px/1.4 system-ui,sans-serif}
+header{padding:18px 16px 10px;max-width:1200px;margin:auto}h1{margin:0;font-size:25px}h1 small{font-size:14px;color:#6b7079;font-weight:500;margin-left:6px}
+nav{position:sticky;top:0;z-index:2;background:#f1f2f4;padding:8px 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:1200px;margin:auto}
+nav button{border:0;border-radius:12px;padding:12px 4px;font:600 15px system-ui;background:#fff;color:var(--t);cursor:pointer}nav button[aria-pressed=true]{background:var(--r);color:#fff}
+main{max-width:1200px;margin:auto;padding:8px 16px 40px;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.c{background:#fff;border:0;border-radius:16px;overflow:hidden;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}.c video{display:block;width:100%;aspect-ratio:4/3;background:#f1f2f4}.z video{transform:scaleX(-1)}
+.c b{display:block;padding:10px 14px 12px;font-size:18px}.c b i{font-style:normal;color:#8a8f98;font-weight:500;margin-right:8px}
+@media(max-width:600px){main{grid-template-columns:1fr 1fr;gap:8px;padding:8px}.c b{font-size:15px;padding:8px 10px}nav button{font-size:13px}}
+dialog{border:0;padding:0;border-radius:18px;width:min(96vw,1000px);background:#fff}dialog::backdrop{background:#000a}dialog video{width:100%;display:block}dialog div{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-size:24px;font-weight:700}dialog button{border:0;border-radius:10px;background:var(--r);color:#fff;font:600 17px system-ui;padding:11px 20px}
+</style></head><body>
+<header><h1>Kondice, nové postavy<small>ukázka 1</small></h1></header><nav id="n"></nav><main id="m"></main>
+<dialog id="d"><video id="v" muted loop playsinline autoplay></video><div><span id="t"></span><button onclick="d.close()">Zavřít</button></div></dialog>
+<script>
+const P={'Základní':[['Cyklo','cyklo'],['Mike','mike'],['Klik','kliky'],['Vysoká kolena','vysokakolena'],['Nůžky','nuzky'],['Horolezec','horolezec'],['Prkno','prkno'],['Sumo','sumo']],
+'Protahovací':[['Činka','zed'],['Kříž','kriz'],['Véčko','vicko'],['Mike','mike'],['Čísla','cisla'],['Výpon','vypon'],['Prkno','prkno'],['Klik','kliky']],
+'Balóny':[['Semafor','semafor'],['Sed leh','sedlehmic'],['Klik','klikmic'],['Rolovačka','rolovacka'],['Svíčka','svicka'],['Výpon','vyponmic'],['Podávačka','podavacka'],['Čísla','cislamic']],
+'Statická':[['Sumo','sumos'],['Výpad levá','vypad'],['Výpad pravá','vypad',1],['Výpon levá','vypon1'],['Výpon pravá','vypon1',1],['Prkno levá','bocniprkno',1],['Prkno pravá','bocniprkno'],['Výdrž nohou nad zemí','vydrz']]};
+const n=document.getElementById('n'),m=document.getElementById('m'),d=document.getElementById('d'),v=document.getElementById('v'),t=document.getElementById('t');
+function jdi(k){n.innerHTML=Object.keys(P).map(x=>`<button aria-pressed="${x==k}">${x}</button>`).join('');[...n.children].forEach(b=>b.onclick=()=>jdi(b.textContent));
+ m.innerHTML=P[k].map(([a,f,z],i)=>`<button class="c${z?' z':''}"><video src="film/${f}.mp4" poster="film/${f}.webp" muted loop playsinline autoplay preload="auto"></video><b><i>${i+1}</i>${a}</b></button>`).join('');
+ [...m.children].forEach((c,i)=>{const[a,f,z]=P[k][i];c.querySelector('video').play().catch(()=>{});c.onclick=()=>{v.src=`film/${f}.mp4`;v.style.transform=z?'scaleX(-1)':'';t.textContent=a;d.showModal();v.play().catch(()=>{})}});scrollTo(0,0)}
+d.onclick=e=>{if(e.target==d)d.close()};d.onclose=()=>v.pause();jdi('Základní');
+</script></body></html>
