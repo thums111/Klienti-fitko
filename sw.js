@@ -1,7 +1,7 @@
 // Service worker – uloží aplikaci do mobilu, aby běžela i bez internetu.
 // Když nahraješ novou verzi aplikace, zvyš číslo verze níže (v1 -> v2),
 // jinak bude mobil dál používat starou uloženou verzi.
-const CACHE = 'fitko-v15';
+const CACHE = 'fitko-v16';
 const FILES = [
   './',
   './index.html',
@@ -21,7 +21,8 @@ self.addEventListener('install', e => {
 // 2) Aktivace: smaže staré verze cache
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('fitko-') && k !== CACHE)   // cizí appky na stejné adrese se nemažou
+      .map(k => caches.delete(k))))
   );
   self.clients.claim();
 });
@@ -30,6 +31,8 @@ self.addEventListener('activate', e => {
 //    bez internetu z uložené kopie. Ostatní soubory: z uložené kopie.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const u = new URL(e.request.url), doma = new URL('./', self.location);
+  if (u.origin !== doma.origin || !u.pathname.startsWith(doma.pathname) || u.pathname.slice(doma.pathname.length).includes('/')) return;   // GitHub ani ostatní appky neřeší
   if (e.request.url.includes('?kontrola=')) return;   // dotaz na novou verzi jde vždy přímo na web
   if (e.request.mode === 'navigate') {
     e.respondWith(

@@ -53,7 +53,7 @@ dialog{border:0;padding:0;border-radius:20px;width:min(94vw,620px);max-height:90
 </style></head><body><div id="z"></div><div id="run" hidden></div><dialog id="d"></dialog>
 <script src="cviky.js"></script><script>
 'use strict';
-const VER='6.4',FV='1',$=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VER='6.5',FV='1',$=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C=Object.fromEntries(CV.map(c=>[c.i,c])),film=i=>`film/${i}.mp4?${FV}`,foto=i=>`film/${i}.webp?${FV}`;
 const GR=[['','Vše'],['telo','Vlastní tělo'],['mic','Balón'],['jedno','Jednoručky'],['osa','Dlouhá osa'],['stroj','Nohy na stroji'],['kondice','Kondice']];
 const p=(i,n,z)=>({i,n,...(z?{z}:{})});
@@ -96,7 +96,7 @@ const canon=x=>JSON.stringify(x,(k,v)=>v&&typeof v=='object'&&!Array.isArray(v)?
 const hash=t=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
 const SUN={d1:'W',d2:'km/h',d3:'m',py:'km/h',e1:'W',e2:'m',e3:'km/h',e4:'W',v10:'W',o4:'s',o1:'s',o2:'s',s11:'s'};
 const CO=['kl','my','log','soub','tv','tx'],KV={l:'last',p:'par'};
-function un(k,a){const m=new Map(S[k].map(x=>[x.id,x]));let z=0;for(const x of a||[]){if(!x?.id||S.del[x.id]>=(x.u||1))continue;const y=m.get(x.id);if(!y||(x.u||1)>(y.u||1)){m.set(x.id,x);z=1}}if(z)S[k]=[...m.values()];return z}
+function un(k,a){const m=new Map(S[k].map(x=>[x.id,x]));let z=0;for(const x of a||[]){if(!x?.id||S.del[x.id]>=(x.u||1))continue;const y=m.get(x.id);if(!y||(x.u||1)>(y.u||1)||(x.u||1)==(y.u||1)&&canon(x)>canon(y)){m.set(x.id,x);z=1}}if(z)S[k]=[...m.values()];return z}
 function stara(){let o;try{o=JSON.parse(localStorage.getItem('tenis-kondice-1')||'null')}catch(e){}if(!o)return;
  try{const K=[[o.akt||'k0',o],...Object.entries(o.kl||{})].filter(([,k])=>k&&k.name),I=x=>x.id||'i'+hash(canon(x)),prv=!S.kl.length;
   un('kl',K.filter(([id])=>!S.kl.some(k=>k.id==id)).map(([id,k])=>({id,n:k.name,...(k.arch?{arch:1}:{}),u:1})));if(prv&&S.kl.some(k=>k.id==(o.akt||'k0')))S.akt=o.akt||'k0';
@@ -173,7 +173,7 @@ function dKon(){clearTimeout(uT);clearInterval(dT);D=null;try{speechSynthesis.ca
 const SK='kondice-5-sync',SKO='tenis-kondice-sync',cti=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},SYN=(()=>{try{return top===self&&(location.protocol=='https:'||location.hostname=='localhost')}catch(e){return false}})();
 let Y=null,syT,syOn=0,syA=0,syS='';const saveY=()=>{try{localStorage.setItem(SK,JSON.stringify(Y||{off:1}))}catch(e){}};
 function vezmi(){const o=cti(SKO);if(!o?.token||!o.key||!o.salt)return 0;Y={repo:o.repo,token:o.token,salt:o.salt,key:o.key,sha:{},h:{}};saveY();return 1}
-{const y=cti(SK);if(y?.token)Y=y;else if(!y?.off)vezmi()}
+{const y=cti(SK);if(y?.token){Y=y;Y.sha={}/* po startu se vždy nejdřív stáhne, co je v úložišti */}else if(!y?.off)vezmi()}
 const syT1=()=>!SYN?'':Y?'Zařízení: '+(syS||(Y.t?'uloženo '+new Date(Y.t).toLocaleTimeString('cs',{hour:'numeric',minute:'2-digit'}):'propojené')):'Propojit zařízení',syM=t=>{syS=t;const e=$('#sy');if(e)e.textContent=syT1()};
 const B=new Map(),BK={},jn=x=>{const{u,...y}=x;return JSON.stringify(y)},kvs=()=>{const o={};for(const[z,n]of Object.entries(KV))for(const k in S[n])o[z+'|'+k]=S[n][k];if(S.tr)o.tr=S.tr;return o};
 function basel(){B.clear();for(const c of CO)for(const x of S[c]){x.u=x.u||1;B.set(x.id,jn(x))}for(const k in BK)delete BK[k];const v=kvs();for(const k in v){BK[k]=JSON.stringify(v[k]);S.ku[k]=S.ku[k]||1}}
@@ -186,7 +186,7 @@ async function odem(t,k){const e=JSON.parse(t);let u;try{u=new Uint8Array(await 
 async function gh(p,o={},y=Y){let q;try{q=await fetch('https://api.github.com/repos/'+y.repo+p,{cache:'no-store',method:o.method,body:o.body,headers:{Authorization:'Bearer '+y.token,Accept:o.raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}})}catch(e){throw Error('sit')}if(q.status==401)throw Error('klic');if(q.status==403||q.status==429)throw Error('prava');return q}
 const syE={sit:'bez internetu',klic:'klíč už neplatí',prava:'klíč nemá práva',heslo:'heslo nesedí',repo:'úložiště nenalezeno'},N5=/^n5-(jadro|log-\d{4}-\d\d)\.txt$/;
 function part(){const so=a=>a.slice().sort((x,y)=>x.id<y.id?-1:1),m={},v=kvs(),kv={};for(const k in v)kv[k]=[S.ku[k]||1,v[k]];for(const l of S.log){const D=new Date(l.t),k=`n5-log-${D.getUTCFullYear()}-${String(D.getUTCMonth()+1).padStart(2,'0')}.txt`;(m[k]=m[k]||{log:[]}).log.push(l)}for(const k in m)m[k].log=so(m[k].log);m['n5-jadro.txt']={kl:so(S.kl),my:so(S.my),soub:so(S.soub),tv:so(S.tv),tx:so(S.tx),del:S.del,kv};return m}
-function slouc(o){for(const[k,t]of Object.entries(o.del||{}))S.del[k]=Math.max(S.del[k]||0,t);for(const c of CO){un(c,o[c]);S[c]=S[c].filter(x=>!(S.del[x.id]>=(x.u||1)))}S.my.forEach(m=>m.c=m.c.filter(x=>C[x.i]));for(const[k,[u,v]]of Object.entries(o.kv||{}))if(u>(S.ku[k]||0)){S.ku[k]=u;if(k=='tr')S.tr=v;else{const z=KV[k[0]];if(z)S[z][k.slice(2)]=v}}if(S.akt&&!S.kl.some(k=>k.id==S.akt))S.akt='';basel()}
+function slouc(o){for(const[k,t]of Object.entries(o.del||{}))S.del[k]=Math.max(S.del[k]||0,t);for(const c of CO){un(c,o[c]);S[c]=S[c].filter(x=>!(S.del[x.id]>=(x.u||1)))}S.my.forEach(m=>m.c=m.c.filter(x=>C[x.i]));for(const[k,[u,v]]of Object.entries(o.kv||{}))if(u>(S.ku[k]||0)||u==S.ku[k]&&canon([v])>canon([k=='tr'?S.tr:S[KV[k[0]]]?.[k.slice(2)]])){S.ku[k]=u;if(k=='tr')S.tr=v;else{const z=KV[k[0]];if(z)S[z][k.slice(2)]=v}}if(S.akt&&!S.kl.some(k=>k.id==S.akt))S.akt='';basel()}
 const volno=()=>!T&&!D&&!d.open&&!$('.dr')&&!/INPUT|SELECT/.test(document.activeElement?.tagName||''),plan1=(t=3000)=>{if(!Y||!SYN)return;clearTimeout(syT);syT=setTimeout(sync,t)};
 async function sync(){if(!Y||!SYN)return;if(syOn){syA=1;return}if(!volno())return plan1();syOn=1;syM('ukládám…');
  try{for(let n=0;n<5;n++){const q=await gh('/contents/');if(q.status!=200&&q.status!=404)throw Error('sit');if(q.status==404&&(await gh('')).status!=200)throw Error('repo');
