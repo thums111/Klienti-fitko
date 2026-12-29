@@ -73,7 +73,7 @@ dialog{border:0;padding:0;border-radius:20px;width:min(94vw,620px);max-height:90
 </style></head><body><div id="z"></div><div id="run" hidden></div><button id="srd" data-a="srd" hidden></button><dialog id="d"></dialog>
 <script src="cviky.js"></script><script>
 'use strict';
-const VER='9.5',FV='5',FN={},$=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VER='9.6',FV='5',FN={},$=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C=Object.fromEntries(CV.map(c=>[c.i,c])),film=i=>`film/${i}.mp4?${FN[i]||FV}`,foto=i=>`film/${i}.webp?${FN[i]||FV}`;
 // živá postava k otáčení: v okně cviku hned, při tréninku a souboji po přejetí prstem; když ji zařízení nezvládne, zůstane video
 const ZV='5',ziM=()=>import('./3d/postava.js?'+ZV);let ziC=0; // ziC: čeká se na 3D, stahování do zásoby zatím stojí
@@ -148,7 +148,7 @@ const strB=q=>{const dl=q.t=='rest'?dal():null,vx=q.t=='prep'?0:dl?dl.k:q.k,i=T.
 // pás se rozjíždí se zpožděním: čas úseku stojí, dokud se pás nehne, a znovu když se zastaví. 1 = čekáme na rozjezd, 2 = pás zastavil
 const behJede=o=>strV(o)>.1&&(o.cas==null||o.cas>0||Date.now()-o.rz>5000);
 // letmý start: čas i metry začnou, až pás drží rychlost (už se nezrychluje; na zadaném tempu to pozná dřív); pomalý pás na začátku se nepočítá
-const behDrzi=(o,tp)=>{const v=strV(o),c=tp?3600/tp:0,t=Date.now()-(o.vz||0);if(!behJede(o))return 0;if(c&&v>=c-.15)return t>1400;return c?v>=.7*c&&t>2500:v>=6?t>2500:t>5000};
+const behDrzi=(o,tp)=>{const v=strV(o),c=tp?3600/tp:0,t=Date.now()-(o.vz||0);if(!behJede(o))return 0;if(c&&v>=c-.15)return t>1400;return c?v>=.7*c&&t>8000:v>=6?t>2500:t>5000};
 function strStoj(q){const o=STR.beh;if(strX(q)!='beh'||!o.on)return 0;if(T.roz)return o.v>.1?0:2;if(!behDrzi(o,T.sel[q.k].p?.tp))return T.cek=1;
  T.roz=1;if(T.cek){T.cek=0;T.st=null;T.sto=0;if(T.on){pip(1175,.5);rekni('Teď',0)}}return 0}
 // měření jednoho úseku: metry se sčítají, watty jsou průměr od prvního pohybu
