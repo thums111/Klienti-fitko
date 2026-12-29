@@ -73,7 +73,7 @@ dialog{border:0;padding:0;border-radius:20px;width:min(94vw,620px);max-height:90
 </style></head><body><div id="z"></div><div id="run" hidden></div><button id="srd" data-a="srd" hidden></button><dialog id="d"></dialog>
 <script src="cviky.js"></script><script>
 'use strict';
-const VER='9.4',FV='5',FN={},$=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VER='9.5',FV='5',FN={},$=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C=Object.fromEntries(CV.map(c=>[c.i,c])),film=i=>`film/${i}.mp4?${FN[i]||FV}`,foto=i=>`film/${i}.webp?${FN[i]||FV}`;
 // živá postava k otáčení: v okně cviku hned, při tréninku a souboji po přejetí prstem; když ji zařízení nezvládne, zůstane video
 const ZV='5',ziM=()=>import('./3d/postava.js?'+ZV);let ziC=0; // ziC: čeká se na 3D, stahování do zásoby zatím stojí
@@ -118,7 +118,7 @@ const hrO=()=>okno(`<form class="in" id="hrf"><div class="hr"><h3>Tep</h3><butto
 if(navigator.bluetooth)(async()=>{try{if(navigator.bluetooth.getAvailability&&!await navigator.bluetooth.getAvailability())return}catch(e){}btJe=1;strU();srd.hidden=false;srdU()})();
 // stroje přes Bluetooth: kolo a běžecký pás podle normy FTMS, veslo Concept2 PM5 po svém. Jen se čtou, nic se jim neposílá.
 // pás: rychlost, metry a čas, které ukazuje sám (metry a čas neposílá každý)
-const behCti=(o,d)=>{const f=u16(d,0),n=Date.now(),L=d.byteLength;let i=2;if(!(f&1)){const v=u16(d,2)/100;if(v>.1&&!(o.v>.1))o.rz=n;o.v=v;o.tv=n;i=4}if(f&2)i+=2;
+const behCti=(o,d)=>{const f=u16(d,0),n=Date.now(),L=d.byteLength;let i=2;if(!(f&1)){const v=u16(d,2)/100;if(v>.1&&!(o.v>.1))o.rz=n;if(Math.abs(v-(o.vk||0))>.15){o.vk=v;o.vz=n}o.v=v;o.tv=n;i=4}if(f&2)i+=2;
  if(f&4){if(i+3<=L){const m=u24(d,i);if(o.om!=null&&m>o.om)o.uj=(o.uj||0)+m-o.om;o.om=m}i+=3}
  for(const[b,k]of[[8,4],[16,4],[32,1],[64,1],[128,5],[256,1],[512,1]])if(f&b)i+=k;if(f&1024&&i+2<=L)o.cas=u16(d,i)};
 const c2=n=>`ce0600${n}-43e5-11e4-916c-0800200c9a66`,u16=(d,i)=>d.getUint16(i,true),u24=(d,i)=>u16(d,i)+(d.getUint8(i+2)<<16),
@@ -147,8 +147,10 @@ const strB=q=>{const dl=q.t=='rest'?dal():null,vx=q.t=='prep'?0:dl?dl.k:q.k,i=T.
  const F=i=='beh'?[['Rychlost (km/h)','v'],['Metry','m'],['Tempo','t']]:i=='veslo'?[['Watty','w'],['Metry','m'],['Na 500 m','p']]:[['Watty','w'],['Metry','m']];return `<div id="szb" class="st2 sz">${F.map(([n,k])=>`<div data-pl="${k}"><label>${n}</label><b data-s="${k}">–</b></div>`).join('')}</div>`};
 // pás se rozjíždí se zpožděním: čas úseku stojí, dokud se pás nehne, a znovu když se zastaví. 1 = čekáme na rozjezd, 2 = pás zastavil
 const behJede=o=>strV(o)>.1&&(o.cas==null||o.cas>0||Date.now()-o.rz>5000);
-function strStoj(q){const o=STR.beh;if(strX(q)!='beh'||!o.on)return 0;if(T.roz)return o.v>.1?0:2;if(!behJede(o))return T.cek=1;
- T.roz=1;if(T.cek){T.cek=0;T.st=null;if(o.cas>0&&o.cas<=5)T.el=o.cas;if(T.on)pip(1175,.4)}return 0}
+// letmý start: čas i metry začnou, až pás drží rychlost (už se nezrychluje; na zadaném tempu to pozná dřív); pomalý pás na začátku se nepočítá
+const behDrzi=(o,tp)=>{const v=strV(o),c=tp?3600/tp:0,t=Date.now()-(o.vz||0);if(!behJede(o))return 0;if(c&&v>=c-.15)return t>1400;return c?v>=.7*c&&t>2500:v>=6?t>2500:t>5000};
+function strStoj(q){const o=STR.beh;if(strX(q)!='beh'||!o.on)return 0;if(T.roz)return o.v>.1?0:2;if(!behDrzi(o,T.sel[q.k].p?.tp))return T.cek=1;
+ T.roz=1;if(T.cek){T.cek=0;T.st=null;T.sto=0;if(T.on){pip(1175,.5);rekni('Teď',0)}}return 0}
 // měření jednoho úseku: metry se sčítají, watty jsou průměr od prvního pohybu
 function strTik(q){const i=strX(q),o=STR[i];if(!i)return;if(!o.on&&!T.st)return;const z=T.st??={m:0,t:0,ws:0,uj:o.uj||0,od:T.el,sto:T.sto},v=strV(o),w=strW(o),dt=T.on?T.dt:0;
  if(i=='veslo'){const d=(o.uj||0)-z.uj;z.uj=o.uj||0;if(T.on)z.m+=d}else if(i=='beh'){// drží se metrů z pásu, mezi jeho hlášeními dopočítává z rychlosti; bez nich nebo s nesmyslnými jede jen podle rychlosti
@@ -513,9 +515,9 @@ function veskok(x,fr,c,tp,hd){const F=C[x.i].f,v=$('#run video'),t=fr*(tp+hd),e=
  const rt=L/n/tp;if(Math.abs(o)>.5*Math.max(1,rt))v.currentTime=((ct+o)%v.duration+v.duration)%v.duration,o=0;v.playbackRate=Math.max(.1,Math.min(8,rt*(1+Math.max(-.4,Math.min(.4,o*1.5)))));if(v.paused)v.play().catch(()=>{});return 0}
 function tik(){if(!T||T.fin)return;const q=T.Q[T.i],n=performance.now(),b=STR.beh;
  // rozjede-li pás už při přípravě, cvik začne hned s ním
- if(q.t=='prep'&&T.on&&b.on&&strX(T.Q[T.i+1])=='beh'){if(!behJede(b))T.pst=1;else if(T.pst){T.pst=0;T.spo=1;krok(T.i+1);return}}
+ if(q.t=='prep'&&T.on&&b.on&&strX(T.Q[T.i+1])=='beh'){if(!behDrzi(b,T.sel[T.Q[T.i+1].k].p?.tp))T.pst=1;else if(T.pst){T.pst=0;T.spo=1;krok(T.i+1);return}}
  const cs0=strStoj(q);if(cs0==1)T.sto=1;T.dt=T.on&&!cs0?(n-T.tl)/1000:0;T.el+=T.dt;T.tl=n;const e=$('#tm');if(!e)return;
- const dl0=$('#dl');if(cs0){T.dlp??=dl0.textContent;if(cs0==1)T.st=null;strTik(q);e.textContent=q.d?(c=>c<100?c:mm(c))(Math.ceil(q.d-T.el)):mm(T.el);dl0.textContent=cs0==1?'Rozjeď pás, čas se spustí s ním':'Pás stojí, čas čeká';return}
+ const dl0=$('#dl');if(cs0){T.dlp??=dl0.textContent;if(cs0==1)T.st=null;strTik(q);e.textContent=q.d?(c=>c<100?c:mm(c))(Math.ceil(q.d-T.el)):mm(T.el);dl0.textContent=cs0==1?(strV(STR.beh)>.1?'Pás se rozjíždí, čas začne na plné rychlosti':'Rozjeď pás, čas začne na plné rychlosti'):'Pás stojí, čas čeká';return}
  if(T.dlp!=null){dl0.textContent=T.dlp;T.dlp=null}if(strTik(q))return;
  if(q.d){const z=q.d-T.el;if(z<=0){if(q.t=='work')zap(q,q.d);return krok(T.i+1)}const c=Math.ceil(z);e.textContent=c<100?c:mm(c);if(c<=3&&T.pp!=c&&T.on){T.pp=c;pip(q.t=='work'?660:880,.12)}}
  else if(q.t=='set'){const tp=cis($('#rt')?.value||'')||0,cil=Math.round(rrV()||0),hd=T.sel[q.k].p?.h||0,ck=tp+hd;if(tp>0){if(T.on)T.cp+=T.dt/ck;const c=Math.floor(T.cp+1e-6);e.textContent=c;const z=veskok(T.sel[q.k],T.cp-c,c,tp,hd);
@@ -530,7 +532,7 @@ function hot(sam){const q=T.Q[T.i],r=T.rec[q.k];if(T.cek&&!viL())return krok(T.i
  else if(!q.dp&&strZ(q)){r.t+=T.el;r.k++}
  else if(!q.dp){r.t+=T.el;r.k++;const m=cis($('#rm')?.value||''),w=cis($('#rw')?.value||'');const p=Math.round(cis($('#rs')?.value||'')||0);if(p>0)r.p=(r.p||0)+p;if(m)r.m=(r.m||0)+m;if(w)r.w=Math.round(w)}krok(T.i+1)}
 // zápis pro jednoho člověka; kdo nebyl mezi cvičícími a přidá se až na konci, dostane svou minulou váhu
-function uklid(id=T.os[0]){const mam=T.os.includes(id),vi=viL();return T.rec.map((r,k)=>{if(!r.k)return null;const x=T.sel[k],z=x.p||{},V=vi&&mam?osV(x,id):z,cizi=!mam&&id&&T.os.length?lkg(id,x.i):0,{o,...R}=r,q={i:x.i,n:jm(x),...R,t:Math.round(r.t),...(mam&&o?.[id]||{})};
+function uklid(id=T.os[0]){const mam=T.os.includes(id),vi=viL();return T.rec.map((r,k)=>{if(!r.k)return null;const x=T.sel[k],z=x.p||{},V=vi&&mam?osV(x,id):z,cizi=!mam&&id&&T.os.length?lkg(id,x.i):0,{o,...R}=r,q={i:x.i,n:jm(x),...R,t:x.i=='beh'&&r.m?Math.round(r.t*10)/10:Math.round(r.t),...(mam&&o?.[id]||{})};
   if(vi&&mam)for(const f of'zpw')if(!o?.[id]?.[f])delete q[f];if(vi&&mam&&!o?.[id]?.m&&Object.values(o||{}).some(y=>y.m))delete q.m;
   q.s=r.s.map(({o:u,...y})=>{const w={...y,...(mam&&u?.[id]||{})};if(w.kg&&cizi)w.kg=cizi;if(!w.kg)delete w.kg;return w}).filter(w=>w.r>0);if(r.s.length&&!q.s.length)return null;
   if(V.v)q.v=V.v;if(!q.s.length){delete q.s;const kg=V.kg&&cizi?cizi:V.kg;if(kg)q.kg=kg}else if(z.h)q.h=z.h;if(r.k<2)delete q.w0;return q}).filter(Boolean)}
