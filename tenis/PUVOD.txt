@@ -1,1 +1,2 @@
 Animace postav: pohyby a základ postavy z free-exercise-3d (webmatehq, CC0 1.0) a MakeHuman (CC0). Upraveno a doplněno pro Kondici. zdroj/postava.tgz jsou podklady k výrobě animací.
+Otáčecí postava v tenis/3d používá navíc three.js (licence MIT).
