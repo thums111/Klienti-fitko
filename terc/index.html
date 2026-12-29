@@ -503,7 +503,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.27</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.28</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -746,7 +746,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.27';
+const VERZE = '2.28';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1682,7 +1682,7 @@ function kresliHlasky() {
 function hlasHodu(s, h, bylRozhoz, markyPred) {
   const t = [];
   let rada = '';
-  if (!bylRozhoz) t.push(sipkaSlovy(s));
+  if (!bylRozhoz) rekni(sipkaSlovy(s), { sipka: true });
   if (stav.typ === 'kriket' && markyPred && h.marky) {          // „dvacet zavřeno“, „střed zavřeno“
     const nove = Object.keys(h.marky).filter(n => (markyPred[n] || 0) < 3 && h.marky[n] >= 3);
     if (nove.length) {
@@ -1700,8 +1700,7 @@ function hlasHodu(s, h, bylRozhoz, markyPred) {
     if (stav.typ === 'x01') {
       const sum = stav.kolo.reduce((a, x) => a + (x.b || 0), 0);
       if (stav.prehoz) t.push('přehoz');
-      else if (sum === 180) { rekni(t.join('. ')); rekni('Sto osmdesát!', { pitch: 1.4, rate: .9 }); t.length = 0; }
-      else if (sum && cisloSlovy(sum) !== sipkaSlovy(s)) t.push(cisloSlovy(sum));   // jen číslo náhozu; „mimo, mimo, dvacet“ už podruhé dvacet neříká
+      else if (sum === 180) rekni('Sto osmdesát!', { pitch: 1.4, rate: .9 });     // jiný součet se nehlásí, je vidět na obrazovce
       if (!stav.prehoz) { const v = vlastniHlaska(h.jmeno, sum, stav.zacatek); if (v) t.push(v); }
       // rada na double tu není – zazní až hráči, který jde házet (hlasNaRade)
     }
@@ -1719,13 +1718,12 @@ function hlasNaRade() {
 // Rada, která se nestihla říct před další šipkou, už neplatí → zahodit
 let hlasRadaBezi = false;
 function zahodRadu() {
-  hlasFronta = hlasFronta.filter(x => !x.o.rada);
-  if (hlasRadaBezi && 'speechSynthesis' in window) speechSynthesis.cancel();
-  hlasRadaBezi = false;
+  const noveKolo = stav.kolo.length <= 1;            // hází se nové kolo → nevyslovené šipky z minulého už neplatí
+  hlasFronta = hlasFronta.filter(x => !x.o.rada && !(noveKolo && x.o.sipka));
+  if (hlasRadaBezi) utniHlas();
 }
 function ztichni() {                                // Zpět: co se mělo říct o vrácené šipce, neplatí
-  hlasFronta = []; clearTimeout(hlasCas); hlasRadaBezi = false;
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  hlasFronta = []; clearTimeout(hlasCas); utniHlas();
 }
 // Rekord slovy: z číslic si hlas skloňuje špatně („5. kolo“ četl „pátá kolo“)
 function pocetSlovy(n, rod, tvary) {                // rod: 'z' = jedna/dvě šipky, 'm' = jeden/dva zásahy
@@ -1796,8 +1794,13 @@ function zhustiOpakovani(text) {                    // „mimo. mimo. mimo“ �
   }
   return v.map(x => x.n > 1 && KRAT[x.n] ? KRAT[x.n] + ' ' + x.t : Array(x.n).fill(x.t).join('. ')).join('. ');
 }
+let hlasBeh = 0;                                    // zvedne se, když se hlas utne
+function utniHlas() { hlasBeh++; hlasKolik = 0; hlasDo = 0; hlasRadaBezi = false; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+let hlasDo = 0, hlasKolik = 0;                      // do kdy se nejdéle čeká, než hlas domluví (kdyby prohlížeč konec neohlásil), a kolik vět zbývá
 function rekniTed() {
+  if (Date.now() < hlasDo) { clearTimeout(hlasCas); hlasCas = setTimeout(rekniTed, 120); return; }   // ještě mluví → další hody se zatím spojí do jedné věty
   const f = hlasFronta; hlasFronta = [];
+  if (!f.length) return;
   const kusy = [];                                  // stejné nastavení hlasu → jedna věta
   for (const x of f) {
     const p = kusy[kusy.length - 1];
@@ -1811,7 +1814,10 @@ function rekniJedno(text, o) {
   u.lang = 'cs-CZ'; u.rate = (o && o.rate) || 1.1; u.pitch = (o && o.pitch) || 1;
   u.volume = (nast.hlasHlasitost === undefined ? 100 : nast.hlasHlasitost) / 100;
   const v = ceskyHlas(); if (v) u.voice = v;
-  if (o && o.rada) { hlasRadaBezi = true; u.onend = u.onerror = () => { hlasRadaBezi = false; }; }
+  if (o && o.rada) hlasRadaBezi = true;
+  hlasKolik++; hlasDo = Math.max(hlasDo, Date.now()) + 1500 + text.length * 110;
+  const beh = hlasBeh;
+  u.onend = u.onerror = () => { if (beh !== hlasBeh) return; if (o && o.rada) hlasRadaBezi = false; if (--hlasKolik <= 0) { hlasKolik = 0; hlasDo = 0; } };
   speechSynthesis.speak(u);
 }
 document.addEventListener('pointerdown', () => { if (nast.hlas) udrzZvuk(); });
