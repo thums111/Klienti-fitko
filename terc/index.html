@@ -237,6 +237,14 @@
   #bStZavri { flex:0 0 2.8em !important; }
   #stObsah { flex:1; min-height:0; overflow:auto; }
   #stObsah > div { display:none; } #stObsah > div.vidit { display:block; }
+  #trefaBlik { position:fixed; left:50%; top:38%; transform:translate(-50%,-50%) scale(.6); z-index:550; pointer-events:none; opacity:0; transition:.25s; white-space:nowrap;
+    background:var(--acc); color:#1a1300; font-weight:900; font-size:clamp(2em, 7vw, 5em); padding:.25em .6em; border-radius:.35em; box-shadow:0 10px 50px #000c; }
+  #trefaBlik.vidit { opacity:1; transform:translate(-50%,-50%) scale(1); }
+  #trefy table { width:100%; border-collapse:collapse; margin:.2em 0 1em; } #trefy td, #trefy th { padding:.45em .4em; border-top:1px solid #2c3640; text-align:center; }
+  #trefy td:first-child, #trefy th:first-child { text-align:left; } #trefy .poc td { font-size:1.5em; font-weight:800; color:var(--acc); } #trefy .poc td:first-child { font-size:1em; color:var(--text); }
+  #trefy .poc td.nic { color:#4a5661; } #trefy .kos.jo { background:#b3261e; color:#fff; font-weight:bold; }
+  #trefy details { background:#141a20; border-radius:10px; padding:.3em .8em; margin-bottom:.8em; } #trefy summary { cursor:pointer; padding:.45em 0; }
+  #trefy .rucne { display:flex; flex-wrap:wrap; gap:.5em; padding:.3em 0 .7em; } #trefy .rucne > * { font:inherit; padding:.5em .6em; border-radius:8px; border:1px solid #3a4652; background:#0c1014; color:var(--text); color-scheme:dark; } #trefy .rucne button { background:var(--acc); color:#1a1300; font-weight:bold; }
   .dnPruh { display:flex; gap:.35em; overflow-x:auto; padding-bottom:.4em; margin-bottom:.5em; }
   .dnPruh button { flex:0 0 auto; min-width:4.6em; padding:.4em .5em; line-height:1.25; }
   .dnPruh small { display:block; font-size:.75em; color:var(--muted); font-weight:normal; }
@@ -249,7 +257,7 @@
   #den .lip { color:#7ee787; } #den .hor { color:#ff9d8a; }
   #den details { margin-top:.4em; } #den summary { cursor:pointer; color:var(--muted); padding:.4em 0; }
   #den table { width:100%; margin:0; } #den td { text-align:left; padding:.3em .35em; } #den td:last-child { text-align:right; font-weight:bold; white-space:nowrap; }
-  @media (max-width: 480px) { #stTab button { font-size:.8em; } #statOkno { padding:.4em; } body:has(#hra.vidit) #bStat { display:none; } }   /* na mobilu při hře by se hlavička zalomila */
+  @media (max-width: 480px) { #stTab { gap:.2em; } #stTab button { font-size:.72em; padding:.7em .1em; } #statOkno { padding:.4em; } body:has(#hra.vidit) #bStat { display:none; } }   /* na mobilu při hře by se hlavička zalomila */
   #cviceni { position:fixed; inset:0; background:rgba(5,8,10,.88); display:none; align-items:flex-start; justify-content:center; z-index:600; padding:1em; }
   #cviceni.vidit { display:flex; }
   #cviceni .karta { max-width:680px; max-height:100%; margin:auto; text-align:left; padding:1em 1.2em; }
@@ -503,7 +511,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.28</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.29</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -696,10 +704,11 @@
 <!-- ===================== STATISTIKY ===================== -->
 <div id="statOkno">
   <div class="karta">
-    <div id="stTab"><button data-t="den">📅 Den</button><button data-t="forma">📈 Vývoj</button><button data-t="bilance">🏆 Zápasy</button><button data-t="rekordy">⭐ Rekordy</button><button id="bStZavri" title="Zavřít">✕</button></div>
-    <div id="stObsah"><div id="den"></div><div id="forma"></div><div id="bilance"></div><div id="rekordy"></div></div>
+    <div id="stTab"><button data-t="den">📅 Den</button><button data-t="forma">📈 Vývoj</button><button data-t="bilance">🏆 Zápasy</button><button data-t="trefy">💎 Trefy</button><button data-t="rekordy">⭐ Rekordy</button><button id="bStZavri" title="Zavřít">✕</button></div>
+    <div id="stObsah"><div id="den"></div><div id="forma"></div><div id="bilance"></div><div id="trefy"></div><div id="rekordy"></div></div>
   </div>
 </div>
+<div id="trefaBlik"></div>
 
 <!-- ===================== PŘED HROU ===================== -->
 <div id="predHrou">
@@ -746,7 +755,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.28';
+const VERZE = '2.29';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -956,6 +965,7 @@ function prejmenujHrace(stare, nove) {
   uloz(KLIC_DNY, dn); spocitejDny();
   if (nast.naskok && nast.naskok[stare] !== undefined) { nast.naskok[nove] = nast.naskok[stare]; delete nast.naskok[stare]; uloz(KLIC_NAST, nast); }
   if (nast.hlasky && nast.hlasky[stare]) { nast.hlasky[nove] = nast.hlasky[nove] || nast.hlasky[stare]; delete nast.hlasky[stare]; uloz(KLIC_NAST, nast); }
+  uloz(KLIC_TREFY, nacti(KLIC_TREFY, []).map(x => x.j === stare ? { ...x, j: nove } : x));
   uloz(KLIC_ZAP, nacti(KLIC_ZAP, []).map(z => ({ ...z, hraci: z.hraci.map(x => x === stare ? nove : x), v: z.v === stare ? nove : z.v })));
   if (stav && stav.hraci) { stav.hraci.forEach(h => { if (h.jmeno === stare) h.jmeno = nove; }); ulozStav(); }
   bilDvojice = '';
@@ -1404,7 +1414,9 @@ function zpet() {
   zrusAutoDalsi();
   if (!historie.length) return;
   ztichni();
+  const trPred = (stav && stav.trefy) || [];
   stav = JSON.parse(historie.pop());
+  vratTrefy(trPred);
   if (stav && !stav.konec) { smazZapas(stav.idHry); vratRekordy(stav.idHry); vratFormu(stav.idHry); }     // výhra vrácena Zpět → zápas se z bilance odebere
   if (stav) { nast.jmena = stav.hraci.map(h => h.jmeno); uloz(KLIC_NAST, nast); }
   psaniSmaz();
@@ -1613,6 +1625,7 @@ function hod(s) {
   else if (stav.typ === 'x01') hodX01(s);
   else if (stav.typ === 'trenink') hodTrenink(s);
   else hodKriket(s);
+  if (!bylRozhoz) zkusTrefu(h.jmeno);
   zahodRadu();
   if (nast.hlas) hlasHodu(s, h, bylRozhoz, markyPred);
   ulozStav();
@@ -3337,7 +3350,7 @@ function kresliFormu() {
 //  📊 STATISTIKY – jedno okno: Den (rozbor), Vývoj, Zápasy, Rekordy
 // =====================================================================
 let stTab = 'den', dnDen = '', dnHrac = '';
-const KRESLI_ST = { den: () => kresliDen(), forma: () => kresliFormu(), bilance: () => kresliBilanci(), rekordy: () => kresliRekordy() };
+const KRESLI_ST = { den: () => kresliDen(), forma: () => kresliFormu(), bilance: () => kresliBilanci(), rekordy: () => kresliRekordy(), trefy: () => kresliTrefy() };
 function otevriStat() { stTab = 'den'; dnDen = ''; dnHrac = ''; el('statOkno').classList.add('vidit'); kresliStat(); }
 function zavriStat() { el('statOkno').classList.remove('vidit'); }
 function kresliStat() {
@@ -3356,6 +3369,41 @@ function vysledkyHrace(j) {
   for (const id in f) if (!id.endsWith('-vc')) (f[id][j] || []).forEach(e => v.push({ id, t: e[0], v: e[1], p: e[5] || 0, hra: e[2] }));
   return v.sort((a, b) => a.t - b.t);
 }
+// 💎 Speciální trefy: všechny 3 šipky kola v T20, T19, T18 nebo ve středu (25 i Bull). [{ id, t, j (hráč), k (druh), h (hra), p (u středu součet) }]
+const KLIC_TREFY = 'terc_trefy';
+const TREFY = { T20: '3× T20', T19: '3× T19', T18: '3× T18', B: '3× bull' };
+function zkusTrefu(jmeno) {                           // po 3. šipce kola
+  const k = stav.kolo; if (k.length !== 3 || stav.rozhoz) return;
+  const druh = k.every(x => x.n === 25) ? 'B' : k.every(x => x.m === 3 && x.n === k[0].n) && TREFY['T' + k[0].n] ? 'T' + k[0].n : '';
+  if (!druh) return;
+  const z = { id: 't' + Date.now(), t: Date.now(), j: jmeno, k: druh, h: stav.typ === 'trenink' ? 'Trénink' : stav.typ === 'kriket' ? 'Kriket' : 'X01 ' + stav.start };
+  if (druh === 'B') z.p = k.reduce((a, x) => a + 25 * x.m, 0);
+  uloz(KLIC_TREFY, [z, ...nacti(KLIC_TREFY, [])]);
+  stav.trefy = [...(stav.trefy || []), z.id];         // kvůli Zpět
+  const b = el('trefaBlik'); b.textContent = '💎 ' + TREFY[druh] + '!'; b.classList.add('vidit'); clearTimeout(b.cas); b.cas = setTimeout(() => b.classList.remove('vidit'), 2200);
+}
+function vratTrefy(pred) {                            // Zpět: trefa z vrácené šipky zmizí i z historie
+  const ted = (stav && stav.trefy) || [], pryc = pred.filter(id => !ted.includes(id)); if (!pryc.length) return;
+  uloz(KLIC_TREFY, nacti(KLIC_TREFY, []).filter(x => !pryc.includes(x.id))); el('trefaBlik').classList.remove('vidit');
+}
+const trefaText = x => TREFY[x.k] + (x.k === 'B' && x.p ? ' (' + (x.p === 150 ? 'vše Bull 50' : x.p === 75 ? 'vše 25' : 'součet ' + x.p) + ')' : '');
+function kresliTrefy() {
+  const box = el('trefy'), v = nacti(KLIC_TREFY, []).slice().sort((a, b) => b.t - a.t), otevreno = !!box.querySelector('details[open]');
+  const jm = [...new Set([MAJITEL_SAD, ...v.map(x => x.j)])], hraci = [...new Set([MAJITEL_SAD, ...nast.jmena, ...nast.seznam.filter(j => !/^Hráč \d+$/.test(j))])];
+  box.innerHTML = '<div class="pozn" style="margin-bottom:.5em">Všechny tři šipky jednoho kola do stejného cíle. Zapisuje se samo ve hrách i trénincích.</div>' +
+    '<table class="poc"><tr><th></th>' + Object.values(TREFY).map(t => '<th>' + t + '</th>').join('') + '</tr>' +
+    jm.map(j => '<tr><td>' + esc(j) + '</td>' + Object.keys(TREFY).map(k => { const n = v.filter(x => x.j === j && x.k === k).length; return '<td' + (n ? '' : ' class="nic"') + '>' + n + '</td>'; }).join('') + '</tr>').join('') + '</table>' +
+    '<details' + (otevreno ? ' open' : '') + '><summary>➕ Zapsat trefu z dřívějška</summary><div class="rucne"><select id="trH">' + hraci.map(j => '<option>' + esc(j) + '</option>').join('') + '</select><select id="trK">' +
+      Object.entries(TREFY).map(([k, t]) => '<option value="' + k + '">' + t + '</option>').join('') + '</select><input type="date" id="trD" value="' + denK(Date.now()) + '" max="' + denK(Date.now()) + '"><button id="trZ">Zapsat</button></div></details>' +
+    (v.length ? '<table>' + v.map(x => { const d = new Date(x.t);
+      return '<tr><td>' + d.toLocaleDateString('cs-CZ') + (x.h ? ' ' + d.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }) : '') + '</td><td><b>💎 ' + trefaText(x) + '</b></td><td>' + esc(x.j) + '</td><td>' + esc(x.h || 'ručně') + '</td><td><button class="kos" data-id="' + esc(x.id) + '" title="Smazat">🗑️</button></td></tr>'; }).join('') + '</table>'
+      : '<div class="prazdne">Zatím žádná. První na sebe jistě nenechá dlouho čekat.</div>');
+  el('trZ').onclick = () => { if (!el('trD').value) return; uloz(KLIC_TREFY, [{ id: 't' + Date.now(), t: denT(el('trD').value) + 12 * 36e5, j: el('trH').value, k: el('trK').value }, ...nacti(KLIC_TREFY, [])]); box.querySelector('details').open = false; kresliTrefy(); };
+  box.querySelectorAll('.kos').forEach(b => { b.onclick = () => {                     // první ťuknutí se zeptá, druhé smaže
+    if (!b.classList.contains('jo')) { b.classList.add('jo'); b.textContent = 'Smazat?'; setTimeout(() => { b.classList.remove('jo'); b.textContent = '🗑️'; }, 4000); return; }
+    uloz(KLIC_TREFY, nacti(KLIC_TREFY, []).filter(x => x.id !== b.dataset.id)); kresliTrefy();
+  }; });
+}
 // Souhrny všech dní jednoho hráče: { druh: { den: [her, součet, min, max, pokusů] } }
 function dnyHrace(j) { const d = spocitejDny(), o = {}; for (const id in d) if (d[id][j]) o[id] = d[id][j]; return o; }
 function slozDny(D, ids, plati) {                     // víc druhů a dní dohromady → { n, pr, min, max, s, p } nebo null
@@ -3365,13 +3413,13 @@ function slozDny(D, ids, plati) {                     // víc druhů a dní dohr
 }
 function kresliDen() {
   const box = el('den'), f = nacti(KLIC_FORMA, {}), zap = nacti(KLIC_ZAP, []), cv = nacti(KLIC_CVIC, []);
-  const jmena = [...new Set([...Object.values(f).flatMap(x => Object.keys(x)), ...Object.values(nacti(KLIC_DNY, {})).flatMap(x => Object.keys(x)), ...zap.flatMap(z => z.hraci)])].filter(j => nast.seznam.includes(j) || nast.jmena.includes(j) || j === MAJITEL_SAD);
+  const jmena = [...new Set([...Object.values(f).flatMap(x => Object.keys(x)), ...Object.values(nacti(KLIC_DNY, {})).flatMap(x => Object.keys(x)), ...zap.flatMap(z => z.hraci), ...nacti(KLIC_TREFY, []).map(x => x.j)])].filter(j => nast.seznam.includes(j) || nast.jmena.includes(j) || j === MAJITEL_SAD);
   if (cv.length && !jmena.includes(MAJITEL_SAD)) jmena.push(MAJITEL_SAD);
   if (!jmena.length) { box.innerHTML = '<div class="prazdne">Zatím nic. Dohraj hru nebo trénink a tady uvidíš rozbor dne.</div>'; return; }
   jmena.sort((a, b) => (b === MAJITEL_SAD) - (a === MAJITEL_SAD) || a.localeCompare(b, 'cs'));
   if (!jmena.includes(dnHrac)) dnHrac = jmena[0];
   const j = dnHrac, ja = j === MAJITEL_SAD, vse = vysledkyHrace(j), D = dnyHrace(j), mz = zap.filter(z => z.hraci.includes(j));
-  const casy = [...Object.values(D).flatMap(x => Object.keys(x).map(denT)), ...mz.map(z => z.d), ...(ja ? cv.map(z => z.id) : [])].sort((a, b) => b - a), dny = [...new Set(casy.map(denZ))];
+  const casy = [...Object.values(D).flatMap(x => Object.keys(x).map(denT)), ...mz.map(z => z.d), ...nacti(KLIC_TREFY, []).filter(x => x.j === j).map(x => x.t), ...(ja ? cv.map(z => z.id) : [])].sort((a, b) => b - a), dny = [...new Set(casy.map(denZ))];
   if (!dny.includes(dnDen)) dnDen = dny[0] || '';
   const vDni = t => denZ(t) === dnDen, d0 = new Date(dnDen);
   const kl = dnDen ? denK(+d0) : '', od = denK(+d0 - 60 * 864e5), tenDen = k => k === kl, bezne = k => k < kl && k >= od;       // „běžně“ = předchozích 60 dní
@@ -3395,6 +3443,8 @@ function kresliDen() {
       veta.push('Na začátku ' + des1(a) + ', ke konci ' + des1(c) + (Math.abs(z) < 2 ? ', tedy vyrovnaný den.' : z > 0 ? ', postupně to šlo nahoru.' : ', postupně to klesalo.'));
     }
   }
+  const tr = nacti(KLIC_TREFY, []).filter(x => x.j === j && vDni(x.t)), trT = Object.keys(TREFY).map(k => [k, tr.filter(x => x.k === k).length]).filter(x => x[1]).map(([k, n]) => TREFY[k] + (n > 1 ? ' (' + n + '×)' : ''));
+  if (tr.length) { sip += okno('💎 Speciální trefy', tr.length, trT); veta.push('💎 Povedlo se <b>' + trT.join(', ') + '</b>!'); }
   const dD = slozDny(D, [KLIC_DBL], tenDen), dB = slozDny(D, [KLIC_DBL], bezne);
   if (dD && dD.p) sip += okno('Úspěšnost na double', proc(dD.s, dD.p), [dD.s + ' z ' + dD.p + ' šipek', dB && dB.p >= 10 ? srov(dD.s / dD.p * 100, dB.s / dB.p * 100, false, ' %') : '']);
   const zd = mz.filter(z => vDni(z.d));
@@ -4159,10 +4209,10 @@ const Propoj = (() => {
   const saveY = () => { try { localStorage.setItem(SK, JSON.stringify(Y || { off: 1 })); } catch (e) {} };
   function vezmi() { const o = cti(SKO); if (!o || !o.token || !o.key || !o.salt) return false; Y = { repo: o.repo, token: o.token, salt: o.salt, key: o.key, m: {}, del: {}, prvni: 1 }; saveY(); return true; }
   // --- rozložení dat na položky a zpátky
-  const K = (...a) => JSON.stringify(a), CELE = [KLIC_CVIKY, KLIC_SEST, KLIC_VAHA], KDE = { z: KLIC_ZAP, c: KLIC_CVIC, r: KLIC_REK, f: KLIC_FORMA, d: KLIC_DNY, h: KLIC_NAST, n: KLIC_NAST };
+  const K = (...a) => JSON.stringify(a), CELE = [KLIC_CVIKY, KLIC_SEST, KLIC_VAHA], KDE = { z: KLIC_ZAP, c: KLIC_CVIC, t: KLIC_TREFY, r: KLIC_REK, f: KLIC_FORMA, d: KLIC_DNY, h: KLIC_NAST, n: KLIC_NAST };
   function sber() {
     const o = {};
-    nacti(KLIC_ZAP, []).forEach(x => { o[K('z', x.id)] = x; }); nacti(KLIC_CVIC, []).forEach(x => { o[K('c', x.id)] = x; });
+    nacti(KLIC_ZAP, []).forEach(x => { o[K('z', x.id)] = x; }); nacti(KLIC_CVIC, []).forEach(x => { o[K('c', x.id)] = x; }); nacti(KLIC_TREFY, []).forEach(x => { o[K('t', x.id)] = x; });
     for (const [p, k] of [['r', KLIC_REK], ['f', KLIC_FORMA], ['d', KLIC_DNY]]) { const v = nacti(k, {}); for (const id in v) for (const j in v[id]) if (v[id][j]) o[K(p, id, j)] = v[id][j]; }
     nast.seznam.forEach(j => { if (!/^Hráč \d+$/.test(j)) o[K('h', j)] = 1; });
     for (const s of ['hlasky', 'naskok']) for (const j in nast[s] || {}) if (nast[s][j] !== undefined) o[K('n', s, j)] = nast[s][j];
@@ -4170,12 +4220,12 @@ const Propoj = (() => {
     return o;
   }
   function rozdej(o) {
-    const zap = [], cvic = [], rek = {}, fo = {}, dn = {}, jm = [], n = { hlasky: {}, naskok: {} }, cele = {};
-    for (const k in o) { const [p, a, b] = JSON.parse(k), v = o[k]; if (p === 'z') zap.push(v); else if (p === 'c') cvic.push(v); else if (p === 'r') (rek[a] = rek[a] || {})[b] = v; else if (p === 'f') (fo[a] = fo[a] || {})[b] = v; else if (p === 'd') (dn[a] = dn[a] || {})[b] = v;
+    const zap = [], cvic = [], tre = [], rek = {}, fo = {}, dn = {}, jm = [], n = { hlasky: {}, naskok: {} }, cele = {};
+    for (const k in o) { const [p, a, b] = JSON.parse(k), v = o[k]; if (p === 'z') zap.push(v); else if (p === 'c') cvic.push(v); else if (p === 't') tre.push(v); else if (p === 'r') (rek[a] = rek[a] || {})[b] = v; else if (p === 'f') (fo[a] = fo[a] || {})[b] = v; else if (p === 'd') (dn[a] = dn[a] || {})[b] = v;
       else if (p === 'h') jm.push(a); else if (p === 'n' && n[a]) n[a][b] = v; else if (p === 'v' && CELE.includes(a)) cele[a] = v; }
     zap.sort((a, b) => a.d - b.d); cvic.sort((a, b) => b.id - a.id);
     const zapis = (k, v, prazdne) => { if (canon(nacti(k, prazdne)) !== canon(v)) uloz(k, v); };
-    zapis(KLIC_ZAP, zap, []); zapis(KLIC_CVIC, cvic, []); zapis(KLIC_REK, rek, {}); zapis(KLIC_FORMA, fo, {}); zapis(KLIC_DNY, dn, {}); for (const k in cele) zapis(k, cele[k], null);
+    zapis(KLIC_ZAP, zap, []); zapis(KLIC_CVIC, cvic, []); zapis(KLIC_TREFY, tre.sort((a, b) => b.t - a.t || (a.id < b.id ? 1 : -1)), []); zapis(KLIC_REK, rek, {}); zapis(KLIC_FORMA, fo, {}); zapis(KLIC_DNY, dn, {}); for (const k in cele) zapis(k, cele[k], null);
     const pred = canon(nast); nast.seznam = [...new Set([...nast.seznam.filter(j => /^Hráč \d+$/.test(j)), ...jm])].sort((a, b) => a.localeCompare(b, 'cs')); if (!nast.seznam.length) nast.seznam = nast.jmena.slice();
     for (const s in n) if (nast[s] || Object.keys(n[s]).length) nast[s] = n[s];
     if (canon(nast) !== pred) uloz(KLIC_NAST, nast);
@@ -4284,7 +4334,7 @@ const Propoj = (() => {
   }
   // po načtení starší zálohy: co je v úložišti, má přednost a nic se nemaže
   const poZaloze = () => { if (Y || (Y = cti(SK)) && Y.token) { Y.m = {}; Y.prvni = 1; saveY(); } };
-  return { start, plan, sync, poZaloze, SLEDUJ: new Set([KLIC_ZAP, KLIC_CVIC, KLIC_REK, KLIC_FORMA, KLIC_DNY, KLIC_NAST, ...CELE]), Y: () => Y };
+  return { start, plan, sync, poZaloze, SLEDUJ: new Set([KLIC_ZAP, KLIC_CVIC, KLIC_REK, KLIC_FORMA, KLIC_DNY, KLIC_TREFY, KLIC_NAST, ...CELE]), Y: () => Y };
 })();
 poUlozeni = k => { if (Propoj.SLEDUJ.has(k)) Propoj.plan(); };
 Propoj.start();
