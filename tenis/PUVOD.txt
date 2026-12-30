@@ -2,4 +2,4 @@ Animace postav: pohyby a základ postavy z free-exercise-3d (webmatehq, CC0 1.0)
 Otáčecí postava v tenis/3d používá navíc three.js (licence MIT).
 
 Fotky na pozadí úvodu (tenis/pozadi) jsou z Pexels, licence Pexels (zdarma, i na web), oříznuté, složené a barevně upravené:
-https://www.pexels.com/photo/ + číslo: 1229356, 896058, 19722863 (Николай Векшарев), 1431282, 6844938, 20379171 a 20379172 (@marcuschanmedia), 1480520 (Sabel Blanco), 136394, 136409, 9114704, 13219897, 13219994, 1552242 (Leon Mart), 20574034, 20574057, 9434435.
+https://www.pexels.com/photo/ + číslo: 1229356, 896058, 19722863 (Николай Векшарев), 1431282, 6844938, 20379171 a 20379172 (@marcuschanmedia), 1480520 (Sabel Blanco), 136394, 136409, 9114704, 13219897, 13219994, 1552242 (Leon Mart), 20574034, 20574057, 9434435, 28246644, 8401791, 34791496, 14405948.
