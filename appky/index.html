@@ -48,7 +48,7 @@ header #auBtn{align-self:center;margin-left:-6px}
 </head>
 <body>
 <header>
-  <h1>Moje appky</h1><span class="ver">v1.17</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button>
+  <h1>Moje appky</h1><span class="ver">v1.18</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button>
   <span class="hodiny" id="hodiny"></span>
 </header>
 <main id="obsah"></main>
@@ -65,10 +65,17 @@ const ikonaBublina = (barva, text) => 'data:image/svg+xml,' + encodeURIComponent
   '<path d="M14 18h36a5 5 0 0 1 5 5v16a5 5 0 0 1-5 5H30l-9 8v-8h-7a5 5 0 0 1-5-5V23a5 5 0 0 1 5-5z" fill="#fff"/>' +
   '<text x="32" y="37.5" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="' + barva + '" text-anchor="middle">' + text + '</text></svg>');
 
+// ikona fotek: fotoaparát (vlastní kresba)
+const ikonaFotky = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#f59e0b"/>' +
+  '<path d="M24 20l3-5h10l3 5h8a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V24a4 4 0 0 1 4-4z" fill="#fff"/>' +
+  '<circle cx="32" cy="34" r="8" fill="#f59e0b"/><circle cx="32" cy="34" r="4.5" fill="#fff"/></svg>');
+
 const SKUPINY = [
   { nazev: 'Pomocník', appky: [
     { n:'Claude', p:'Úpravy a nové appky', u:'https://claude.ai/new', i:ikonaBublina('#d97757', 'AI'), b:'#d97757', venku:'com.anthropic.claude' },
     { n:'Gemini', p:'Asistent od Googlu', u:'https://gemini.google.com/app', i:ikonaBublina('#4f7cf7', 'G'), b:'#4f7cf7', venku:'com.google.android.apps.bard' },
+    { n:'Fotky', p:'Fotky Google', u:'https://photos.google.com/', i:ikonaFotky, b:'#f59e0b', venku:'com.google.android.apps.photos' },
   ]},
   { nazev: 'Fitko a trénink', appky: [
     { n:'Fitko', p:'Evidence klientů, platby a dluhy', u:'../', i:'../icon-192.png', b:'#22c55e' },
