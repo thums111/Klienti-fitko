@@ -48,7 +48,7 @@ header #auBtn{align-self:center;margin-left:-6px}
 </head>
 <body>
 <header>
-  <h1>Moje appky</h1><span class="ver">v1.16</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button>
+  <h1>Moje appky</h1><span class="ver">v1.17</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button>
   <span class="hodiny" id="hodiny"></span>
 </header>
 <main id="obsah"></main>
@@ -59,14 +59,16 @@ header #auBtn{align-self:center;margin-left:-6px}
 </footer>
 
 <script>
-const IKONA_CLAUDE = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#d97757"/>' +
+// ikona pomocníka: bublina s textem (vlastní kresba)
+const ikonaBublina = (barva, text) => 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="' + barva + '"/>' +
   '<path d="M14 18h36a5 5 0 0 1 5 5v16a5 5 0 0 1-5 5H30l-9 8v-8h-7a5 5 0 0 1-5-5V23a5 5 0 0 1 5-5z" fill="#fff"/>' +
-  '<text x="32" y="37.5" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#d97757" text-anchor="middle">AI</text></svg>');
+  '<text x="32" y="37.5" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="' + barva + '" text-anchor="middle">' + text + '</text></svg>');
 
 const SKUPINY = [
   { nazev: 'Pomocník', appky: [
-    { n:'Claude', p:'Úpravy a nové appky', u:'https://claude.ai/new', i:IKONA_CLAUDE, b:'#d97757', venku:true },
+    { n:'Claude', p:'Úpravy a nové appky', u:'https://claude.ai/new', i:ikonaBublina('#d97757', 'AI'), b:'#d97757', venku:'com.anthropic.claude' },
+    { n:'Gemini', p:'Asistent od Googlu', u:'https://gemini.google.com/app', i:ikonaBublina('#4f7cf7', 'G'), b:'#4f7cf7', venku:'com.google.android.apps.bard' },
   ]},
   { nazev: 'Fitko a trénink', appky: [
     { n:'Fitko', p:'Evidence klientů, platby a dluhy', u:'../', i:'../icon-192.png', b:'#22c55e' },
@@ -98,7 +100,7 @@ for (const s of SKUPINY) {
     el.className = 'app'; el.href = a.u; el.style.setProperty('--barva', a.b);
     // každá appka ve vlastním okně → víc appek najednou (třeba tabata na TV a šipky na dotykáči);
     // opakované ťuknutí přepne do už otevřeného okna té appky
-    el.onclick = e => { e.preventDefault(); a.venku ? otevriVenku(a.u) : otevri(a.u); };
+    el.onclick = e => { e.preventDefault(); a.venku ? otevriVenku(a.u, a.venku) : otevri(a.u); };
     el.innerHTML = `<img src="${esc(a.i)}" alt="" onerror="this.style.visibility='hidden'">
       <div><div class="nazev">${esc(a.n)}</div><div class="popis">${esc(a.p)}</div><div class="verze"></div></div>`;
     m.appendChild(el);
@@ -119,11 +121,11 @@ function otevri(url) {
   else location.href = url;                       // kdyby prohlížeč nové okno zablokoval
 }
 
-// Claude: na Androidu otevře appku Claude (když není nainstalovaná, web), jinde web v nové kartě
-function otevriVenku(url) {
+// Pomocník: na Androidu otevře jeho appku (když není nainstalovaná, web), jinde web v nové kartě
+function otevriVenku(url, balicek) {
   if (/Android/i.test(navigator.userAgent)) {
     const u = new URL(url);
-    location.href = 'intent://' + u.host + u.pathname + '#Intent;scheme=https;package=com.anthropic.claude;' +
+    location.href = 'intent://' + u.host + u.pathname + '#Intent;scheme=https;package=' + balicek + ';' +
       'S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
   } else {
     window.open(url, '_blank', 'noopener') || (location.href = url);
