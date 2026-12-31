@@ -319,7 +319,12 @@
   #predHrou .rada3 { display:flex; gap:.5em; width:100%; }
   #predHrou .rada3 button { flex:1; font-size:1.6em; padding:.5em; }
   #predHrou .primBox[hidden] { display:none; }
-  #bHrat { width:100%; padding:.9em; font-size:1.3em; }
+  /* sada = zároveň tlačítko, kterým se spouští hra; naposledy použitá má bílý rámeček */
+  .sadaBox.start .rada3 { display:flex; gap:.5em; width:100%; }
+  .sadaBox.start .rada3 button, .sadaBox.start .rada3 button.vybrano { flex:1; font-size:1.5em; padding:.5em; background:var(--acc); color:#1a1300; font-weight:bold; }
+  .sadaBox.start .rada3 button.vybrano { box-shadow:0 0 0 3px #fff; }
+  #vysledek .sadaBox.start:not([hidden]) { display:flex; flex-direction:column; gap:.4em; font-size:1em; margin:0 0 .7em; white-space:normal; }
+  #den .sadaB { padding:.25em .6em; font-size:.85em; }
   #vysledek .primBox:not([hidden]), #vysledek .sadaBox:not([hidden]) { display:inline-flex; margin:0 .3em .8em; font-size:.75em; white-space:nowrap; }
   /* dole zůstane místo na lištu se zálohou; tlačítka karty jsou vidět vždy */
   #vysledek { align-items:flex-start; padding-bottom:8.5em; }
@@ -456,6 +461,7 @@
   /* po konci hry zůstane tabulka zapsaných hodů rozsvícená nad ztmavením (jen kde je pro ni vedle karty místo) */
   @media (min-width: 1100px) and (orientation: landscape) {
     body:has(#vysledek.vidit) #statKola, body:has(#vysledek.vidit) #kriket { background-color:var(--panel); position:relative; z-index:21; box-shadow:inset 0 0 0 2px var(--acc); }
+    #vysledekStat table { display:none; }                     /* stejná tabulka svítí vlevo */
     body:has(#vysledek.vidit) #kriket { pointer-events:none; }     /* jen na koukání, ať nejde omylem odebrat hráče */
   }
   .karta { background:var(--panel); border-radius:18px; padding:1.4em; max-width:560px; width:100%; text-align:center; }
@@ -511,7 +517,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.29</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.30</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -714,9 +720,8 @@
 <div id="predHrou">
   <div class="karta">
     <h2>🎯 Než začneš</h2>
-    <div class="sadaBox">Kterou sadou házíš?<div class="rada3"><button data-sada="1">1</button><button data-sada="2">2</button><button data-sada="3">3</button></div></div>
     <div class="primBox">Primárně na<div class="rada3"><button data-prim="20">20</button><button data-prim="19">19</button></div></div>
-    <button id="bHrat" class="hlavni">▶ Hrát</button>
+    <div class="sadaBox start"><b>Kterou sadou házíš? Ťukni a hraješ.</b><div class="rada3"><button data-sada="1">▶ 1</button><button data-sada="2">▶ 2</button><button data-sada="3">▶ 3</button></div></div>
   </div>
 </div>
 
@@ -727,8 +732,8 @@
     <table id="vysledekTab"></table>
     <div id="vysledekStat"></div>
     <div class="serie"></div>
-    <div class="sadaBox" hidden>🎯 Další hra sadou <button data-sada="1">1</button><button data-sada="2">2</button><button data-sada="3">3</button></div>
     <div class="primBox" hidden>🎯 Primárně na <button data-prim="20">20</button><button data-prim="19">19</button></div>
+    <div class="sadaBox start" hidden><b id="dalsiSadou"></b><div class="rada3"><button data-sada="1">▶ 1</button><button data-sada="2">▶ 2</button><button data-sada="3">▶ 3</button></div></div>
     <div class="tl">
       <button id="bDalsiLeg" class="hlavni">Další leg</button>
       <button id="bZpetVysl">↶ Zpět</button>
@@ -755,7 +760,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.29';
+const VERZE = '2.30';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -1273,7 +1278,6 @@ function zacniHru() {
   try { novaHra(true); }
   catch (e) { ukazChybu(e.message + ' | ' + String(e.stack || '').split('\n').slice(1, 3).join(' ')); }
 }
-el('bHrat').onclick = zacniHru;
 el('predHrou').onclick = e => { if (e.target === el('predHrou')) el('predHrou').classList.remove('vidit'); };   // ťuknutí vedle = zpět do nastavení
 document.addEventListener('keydown', e => {
   if (!el('predHrou').classList.contains('vidit')) return;
@@ -2917,13 +2921,17 @@ const FORMA_MAX = 600;                              // tolik her na hráče a dr
 const MAJITEL_SAD = 'Míra';
 // Stejná volba je na 3 místech: před hrou (platí nastavení), při hře a u výsledku (platí rozehraná hra)
 function kresliSady() {
+  const hraje = !!(stav && stav.hraci.some(h => h.jmeno === MAJITEL_SAD));
   document.querySelectorAll('.sadaBox').forEach(box => {
-    box.hidden = box.closest('#predHrou') ? false : !(stav && stav.hraci.some(h => h.jmeno === MAJITEL_SAD));
+    const pred = !!box.closest('#predHrou'), po = !!box.closest('#vysledek');
+    box.hidden = pred ? false : !hraje;
     box.querySelectorAll('button').forEach(b => {
       b.classList.toggle('vybrano', String(nast.sada || 1) === b.dataset.sada);
-      b.onclick = () => { nast.sada = Number(b.dataset.sada); uloz(KLIC_NAST, nast); kresliSady(); };
+      b.onclick = () => { nast.sada = Number(b.dataset.sada); uloz(KLIC_NAST, nast); kresliSady(); if (pred) zacniHru(); else if (po) novaHra(false); };   // před hrou a po ní rovnou spustí
     });
   });
+  el('bDalsiLeg').style.display = hraje ? 'none' : '';      // hraje Míra → další hru spouští tlačítka se sadou
+  el('dalsiSadou').textContent = (stav && stav.typ === 'trenink' ? 'Znovu' : 'Další leg') + ' – kterou sadou?';
 }
 // 🎯 Primární číslo v X01 (20 nebo 19) – jen pro Míru; ovlivní radu na zavření a statistiku
 function kresliPrim() {
@@ -3366,7 +3374,7 @@ const prumer = a => a.reduce((x, y) => x + y, 0) / a.length;
 // Všechny výsledky jednoho hráče: [{ id, t (čas), v, p (pokusy na double), hra }]
 function vysledkyHrace(j) {
   const f = nacti(KLIC_FORMA, {}), v = [];
-  for (const id in f) if (!id.endsWith('-vc')) (f[id][j] || []).forEach(e => v.push({ id, t: e[0], v: e[1], p: e[5] || 0, hra: e[2] }));
+  for (const id in f) if (!id.endsWith('-vc')) (f[id][j] || []).forEach(e => v.push({ id, t: e[0], v: e[1], p: e[5] || 0, hra: e[2], sada: e[3] || 0 }));
   return v.sort((a, b) => a.t - b.t);
 }
 // 💎 Speciální trefy: všechny 3 šipky kola v T20, T19, T18 nebo ve středu (25 i Bull). [{ id, t, j (hráč), k (druh), h (hra), p (u středu součet) }]
@@ -3473,7 +3481,7 @@ function kresliDen() {
   const po = dnes.filter(x => x.id !== KLIC_DBL && formaDef(x.id)), dh = new Map(dnes.filter(x => x.id === KLIC_DBL).map(x => [x.hra, x]));
   const seznam = po.map(x => {
     const d = dh.get(x.hra), z = zd.find(q => q.id === x.hra), n = X(x) ? 'X01 ' + x.id.split('-')[1] : x.id === 'kriket-mpr' ? 'Kriket' : esc(formaDef(x.id).nazev);
-    return '<tr><td>' + new Date(x.t).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }) + '</td><td>' + n + (z ? (z.v === j ? ' · 🏆' : ' · prohra') : '') + '</td><td>' + (d ? 'double ' + d.v + '/' + d.p : '') + '</td><td>' + (X(x) ? 'Ø ' : '') + des1(x.v) + '</td></tr>';
+    return '<tr><td>' + new Date(x.t).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }) + '</td><td>' + n + (z ? (z.v === j ? ' · 🏆' : ' · prohra') : '') + '</td><td>' + (d ? 'double ' + d.v + '/' + d.p : '') + '</td>' + (ja ? '<td><button class="sadaB" data-hra="' + esc(x.hra) + '" title="Oprava: ťuknutím změníš sadu">🎯 ' + (x.sada || '–') + '</button></td>' : '') + '<td>' + (X(x) ? 'Ø ' : '') + des1(x.v) + '</td></tr>';
   }).join('');
   const denTxt = d => d === denZ(Date.now()) ? 'dnes' : d === denZ(Date.now() - 864e5) ? 'včera' : new Date(d).toLocaleDateString('cs-CZ', { weekday: 'short' });
   const kal = (dny.length > 7 ? '<label class="dnDatum">Jiný den <input type="date" value="' + kl + '" min="' + denK(+new Date(dny[dny.length - 1])) + '" max="' + denK(Date.now()) + '"></label>' : '');
@@ -3483,9 +3491,14 @@ function kresliDen() {
       return '<button data-d="' + d + '"' + (d === dnDen ? ' class="vybrano"' : '') + '>' + denTxt(d) + ' ' + q.getDate() + '. ' + (q.getMonth() + 1) + '.' + (q.getFullYear() !== new Date().getFullYear() ? ' ' + q.getFullYear() : '') + '<small>' + (v ? 'Ø ' + des1(v.pr) : '–') + '</small></button>';
     }).join('') + '</div>' + (veta.length ? '<div class="dnVeta">' + veta.join(' ') + '</div>' : '') +
     (sip ? '<h3>🎯 Šipky</h3><div class="cvOkna">' + sip + '</div>' : '') + cvi +
-    (seznam ? '<details' + (dnRozbal ? ' open' : '') + '><summary>Hry jedna po druhé (' + po.length + ')</summary><table>' + seznam + '</table></details>' : '');
+    (seznam ? '<details' + (dnRozbal ? ' open' : '') + '><summary>Hry jedna po druhé (' + po.length + ')</summary>' + (ja ? '<div class="pozn">Zapomněl jsi přepnout šipky? Ťukni na 🎯 u hry a sadu opravíš.</div>' : '') + '<table>' + seznam + '</table></details>' : '');
   box.querySelectorAll('[data-j]').forEach(b => { b.onclick = () => { dnHrac = b.dataset.j; dnDen = ''; kresliDen(); }; });
   box.querySelectorAll('[data-d]').forEach(b => { b.onclick = () => { const x = box.querySelector('.dnPruh').scrollLeft; dnDen = b.dataset.d; kresliDen(); box.querySelector('.dnPruh').scrollLeft = x; }; });
+  box.querySelectorAll('.sadaB').forEach(b => { b.onclick = () => {        // zapomenutá sada se opraví zpětně: 1 → 2 → 3 → 1
+    const fo = nacti(KLIC_FORMA, {}); let nova = 0;
+    for (const id in fo) (fo[id][MAJITEL_SAD] || []).forEach(e => { if (e[2] === b.dataset.hra) { while (e.length < 5) e.push(0); nova = nova || (e[3] || 0) % 3 + 1; e[3] = nova; } });
+    uloz(KLIC_FORMA, fo); const o = el('stObsah'), y = o.scrollTop; kresliDen(); o.scrollTop = y;
+  }; });
   const dat = box.querySelector('.dnDatum input');       // starší den přes kalendář; když se ten den nehrálo, vezme nejbližší
   if (dat) dat.onchange = () => { if (!dat.value) return; const t = denT(dat.value); dnDen = dny.reduce((a, d) => Math.abs(new Date(d) - t) < Math.abs(new Date(a) - t) ? d : a, dny[0]); kresliDen(); const v = box.querySelector('.dnPruh .vybrano'); if (v) v.scrollIntoView({ block: 'nearest', inline: 'center' }); };
   const det = box.querySelector('details'); if (det) det.ontoggle = () => { dnRozbal = det.open; };
