@@ -324,6 +324,7 @@
   .sadaBox.start .rada3 button, .sadaBox.start .rada3 button.vybrano { flex:1; font-size:1.5em; padding:.5em; background:var(--acc); color:#1a1300; font-weight:bold; }
   .sadaBox.start .rada3 button.vybrano { box-shadow:0 0 0 3px #fff; }
   #vysledek .sadaBox.start:not([hidden]) { display:flex; flex-direction:column; gap:.4em; font-size:1em; margin:0 0 .7em; white-space:normal; }
+  @media (max-width:600px) { #zalohaLista { left:.5em !important; right:.5em !important; width:auto !important; max-width:none !important; transform:none !important; flex-wrap:nowrap !important; font-size:.85em; } }
   #den .sadaB { padding:.25em .6em; font-size:.85em; }
   #vysledek .primBox:not([hidden]), #vysledek .sadaBox:not([hidden]) { display:inline-flex; margin:0 .3em .8em; font-size:.75em; white-space:nowrap; }
   /* dole zůstane místo na lištu se zálohou; tlačítka karty jsou vidět vždy */
@@ -517,7 +518,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.30</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.31</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -738,7 +739,7 @@
       <button id="bDalsiLeg" class="hlavni">Další leg</button>
       <button id="bZpetVysl">↶ Zpět</button>
       <button id="bStatVysl" title="Rozbor dne">📊</button>
-      <button id="bNastaveniVysl">Nastavení</button>
+      <button id="bNastaveniVysl" title="Zpět na hlavní stránku">🏠 Konec</button>
     </div>
   </div>
 </div>
@@ -760,7 +761,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.30';
+const VERZE = '2.31';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
