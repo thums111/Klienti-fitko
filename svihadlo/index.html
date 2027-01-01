@@ -4,9 +4,10 @@
 :root{--a:#d3125f;--t:#14161c;--m:#5f6772}*{box-sizing:border-box}body{margin:0;background:#eff1f3;color:var(--t);font:17px/1.45 system-ui,sans-serif}main{max-width:620px;margin:auto;padding:18px 16px 40px}h1{margin:0;font-size:27px;letter-spacing:-.02em}h1 small{font-size:15px;color:var(--m);font-weight:600}p{margin:8px 0}.m{color:var(--m)}[hidden]{display:none!important}
 button{font:700 18px system-ui;border:0;border-radius:16px;padding:17px 14px;width:100%;margin-top:10px;background:#fff;color:var(--t);cursor:pointer}button.a{background:var(--a);color:#fff}button:disabled{opacity:.45}.k{background:#fff;border-radius:18px;padding:16px;margin-top:14px}.v{font-size:22px;font-weight:800;line-height:1.25}.ok{color:#0d7a40}ol{margin:8px 0;padding-left:24px}li{margin:6px 0}textarea{width:100%;height:110px;margin-top:12px;border:1px solid #d5dae0;border-radius:12px;padding:10px;font:12px ui-monospace,monospace}
 </style></head><body><main>
-<h1>Zkouška švihadla <small>v1.0</small></h1>
+<h1>Zkouška švihadla <small>v1.1</small></h1>
 <div id="s1"><p>Zjistíme, jestli švihadlo prozradí počet přeskoků. Zavři jeho mobilní aplikaci, zapni ho, párkrát s ním toč a ťukni, které to je.</p>
 <button data-j="inSPORTline">inSPORTline</button><button data-j="GymBeam">GymBeam</button><button data-j="Xiaomi">Xiaomi</button></div>
+<div id="vse" hidden><div class="k"><b>Nevíš, které to je?</b><ol><li>Švihadlo <b>vypni</b> a otevři seznam znovu. Zapamatuj si, co v něm je.</li><li>Seznam zavři, švihadlo <b>zapni</b>, zatoč s ním a otevři seznam ještě jednou.</li><li>Co přibylo, to je ono.</li></ol></div><button id="vs">Není tam? Ukázat úplně všechno</button></div>
 <div id="st" class="k" hidden><div class="v" id="v"></div><p class="m" id="p"></p></div>
 <div id="s2" hidden><div class="k"><ol><li>Podívej se na displej švihadla a vynuluj ho, jestli to jde.</li><li>Skoč <b>přesně 20×</b>, v klidu.</li><li>Počkej 5 vteřin a ťukni na <b>Mám hotovo</b>.</li></ol></div><button class="a" id="hot">Mám hotovo</button></div>
 <div id="s3" hidden><button class="a" id="kop">Zkopírovat výsledek</button><p class="m">Pak ho vlož Claudovi do chatu. I když to nevyšlo, pošli ho.</p><textarea id="tx" readonly aria-label="Výsledek"></textarea><button id="dal">Zkusit jiné švihadlo</button></div>
@@ -18,10 +19,13 @@ SL=[...R(0x1800,0x185f),...R(0xfe00,0xffff),...R(0xae00,0xae3f),...R(0xa000,0xa0
 kr=u=>/^0000....-0000-1000-8000-00805f9b34fb$/.test(u)?u.slice(4,8):u,hx=d=>[...new Uint8Array(d.buffer,d.byteOffset,d.byteLength)].map(x=>x.toString(16).padStart(2,'0')).join(' ');
 let dev,jm,t0,Z,S,chy,kon;
 const stav=(a,b='',ok=0)=>{$('st').hidden=false;$('v').textContent=a;$('v').className='v'+(ok?' ok':'');$('p').textContent=b},uk=n=>{for(const i of[1,2,3])$('s'+i).hidden=i!=n};
-async function jdi(j){jm=j;Z=[];S=[];chy=[];kon=0;
+// do seznamu jen zařízení, která mají jméno, a bez strojů, hodinek a televizí; "všechno" ukáže i ostatní
+const VYN=['FS-','TRN','PM5','CAD','SPD','HRM','fenix','Fenix','Forerunner','Edge','Galaxy','[TV]','[AV]','TV ','Samsung','SAMSUNG','LE-','Buds','WH-','WF-','JBL','Renpho','RENPHO'].map(x=>({namePrefix:x})),
+vyber=(j,vse)=>vse?{acceptAllDevices:true}:j=='inSPORTline'?{filters:[{namePrefix:'JC'}]}:{filters:[...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'].map(x=>({namePrefix:x})),exclusionFilters:[...VYN,{namePrefix:'JC'}]};
+async function jdi(j,vse){jm=j;$('vse').hidden=true;Z=[];S=[];chy=[];kon=0;
  if(!navigator.bluetooth)return stav('Tady to nejde','Otevři stránku v Chromu na počítači nebo na Androidu. Na iPhonu to nefunguje.');
- stav('Vyber švihadlo v seznamu','Když tam není, zatoč s ním. Jméno může být i jiné než značka.');
- try{dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[...new Set(SL)]})}catch(e){return e.name=='NotFoundError'&&!/adapter/i.test(e.message)?stav('Nic nevybráno','Ťukni na švihadlo znovu.'):stav('Bluetooth nejde','Zkontroluj, že je zapnuté. ('+e.message+')')}
+ stav('Vyber švihadlo v seznamu','Jméno může být jiné než značka. Když nevíš, které to je, dej Zrušit a poradím ti.');
+ try{dev=await navigator.bluetooth.requestDevice({...vyber(j,vse),optionalServices:[...new Set(SL)]})}catch(e){return e.name=='NotFoundError'&&!/adapter/i.test(e.message)?($('vse').hidden=false,stav('Nic nevybráno','Ťukni na '+j+' znovu, nebo zkus postup dole.')):stav('Bluetooth nejde','Zkontroluj, že je zapnuté. ('+e.message+')')}
  document.querySelectorAll('[data-j]').forEach(b=>b.disabled=true);stav('Připojuji…',dev.name||'bez jména');t0=Date.now();
  const d=dev;d.addEventListener('gattserverdisconnected',()=>{if(d!==dev||kon)return;chy.push('odpojeno po '+((Date.now()-t0)/1000).toFixed(1)+' s');if(!$('s2').hidden)stav('Švihadlo se odpojilo','Ťukni na Mám hotovo, pošli mi i tohle.')},{once:true});
  let n=0;try{let g;for(let k=0;;k++)try{g=await d.gatt.connect();break}catch(e){if(k>1)throw e;await new Promise(r=>setTimeout(r,1000))}
@@ -35,11 +39,11 @@ async function jdi(j){jm=j;Z=[];S=[];chy=[];kon=0;
 // hledá číslo, které jen roste a naroste zhruba o 20
 function najdi(){const O=[];for(const k of new Set(Z.map(z=>z.k))){const A=Z.filter(z=>z.k==k);for(const len of new Set(A.map(z=>z.b.length))){const B=A.filter(z=>z.b.length==len).map(z=>z.b);if(B.length<3)continue;
  for(let i=0;i<len;i++)for(const[n,w,f]of[['1B',1,b=>b[i]],['2B LE',2,b=>b[i]+256*b[i+1]],['2B BE',2,b=>b[i]*256+b[i+1]]]){if(i+w>len)continue;const V=B.map(f),d=V.at(-1)-V[0];if(d>=15&&d<=24&&V.every((x,j)=>!j||x>=V[j-1]&&x-V[j-1]<=6))O.push({k,i,n,len,a:V[0],z:V.at(-1),p:V.at(-1)<=30?0:1})}}}return O.sort((a,b)=>a.p-b.p)}
-function konec(){kon=1;const N=najdi(),K=[...new Set(Z.map(z=>z.k))],T=[`ŠVIHADLO ${jm} | jméno: ${dev?.name||'-'} | v1.0 | ${((Date.now()-t0)/1000).toFixed(0)} s`,navigator.userAgent.replace(/^.*?\(/,'('),'SLUŽBY',...S.map(o=>`${o.s} ${o.c} [${o.p}] ${o.r}`),...(chy.length?['CHYBY',...chy]:[]),'NALEZENO',...(N.length?N.slice(0,12).map(o=>`${o.k} délka ${o.len} bajt ${o.i} ${o.n}: ${o.a} -> ${o.z}`):['nic'])];
+function konec(){kon=1;const N=najdi(),K=[...new Set(Z.map(z=>z.k))],T=[`ŠVIHADLO ${jm} | jméno: ${dev?.name||'-'} | v1.1 | ${((Date.now()-t0)/1000).toFixed(0)} s`,navigator.userAgent.replace(/^.*?\(/,'('),'SLUŽBY',...S.map(o=>`${o.s} ${o.c} [${o.p}] ${o.r}`),...(chy.length?['CHYBY',...chy]:[]),'NALEZENO',...(N.length?N.slice(0,12).map(o=>`${o.k} délka ${o.len} bajt ${o.i} ${o.n}: ${o.a} -> ${o.z}`):['nic'])];
  for(const k of K){const A=Z.filter(z=>z.k==k);T.push(`ZPRÁVY ${k}: ${A.length}`);const q=Math.max(25,Math.floor(75/K.length));A.forEach((z,i)=>{if(i<q||i>=A.length-q)T.push(z.t.toFixed(1)+' '+z.h);else if(i==q)T.push('…')})}
  $('tx').value=T.join('\n');try{dev?.gatt.disconnect()}catch(e){}uk(3);
  if(S.length)N.length?stav('Vypadá to nadějně!','Našel jsem číslo, které vyrostlo o '+(N[0].z-N[0].a)+'. Pošli výsledek.',1):Z.length?stav('Něco posílá','Počet v tom hned nevidím, podívám se na to. Pošli výsledek.'):stav('Neposlalo nic','Nejspíš čeká na příkaz od své aplikace. Pošli výsledek.')}
-document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>jdi(b.dataset.j));$('hot').onclick=konec;
-$('dal').onclick=()=>{dev=null;document.querySelectorAll('[data-j]').forEach(b=>b.disabled=false);$('st').hidden=true;$('kop').textContent='Zkopírovat výsledek';uk(1)};
+document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>jdi(b.dataset.j));$('hot').onclick=konec;$('vs').onclick=()=>jdi(jm,1);
+$('dal').onclick=()=>{dev=null;document.querySelectorAll('[data-j]').forEach(b=>b.disabled=false);$('st').hidden=$('vse').hidden=true;$('kop').textContent='Zkopírovat výsledek';uk(1)};
 $('kop').onclick=async()=>{try{await navigator.clipboard.writeText($('tx').value)}catch(e){$('tx').select();document.execCommand('copy')}$('kop').textContent='✓ Zkopírováno'};
 </script></body></html>
