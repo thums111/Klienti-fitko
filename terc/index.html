@@ -372,7 +372,7 @@
   /* rychlá volba: T20…T1 | D20…D1, nahoře Bull a 25 */
   #bRychla { font-size:.8em; padding:.35em .8em; align-self:flex-end; }
   #rychla { display:grid; grid-template-columns:repeat(4, 1fr); gap:3px; flex:1 1 auto !important; min-height:0;
-            grid-auto-rows:minmax(1.4em, 1fr); grid-auto-flow:column; grid-template-rows:repeat(13, minmax(1.4em, 1fr)); max-height:36em; }
+            grid-auto-rows:minmax(1.4em, 1fr); grid-auto-flow:column; grid-template-rows:repeat(14, minmax(1.4em, 1fr)); max-height:38em; }
   #rychla[hidden] { display:none; }
   #rychla button { padding:0; font-size:.95em; font-weight:800; border-radius:6px; min-height:0; touch-action:manipulation; }
   #rychla button.t { background:#4a2326; color:#ffd2d2; }
@@ -392,6 +392,13 @@
   #rychla.jenCil .rada25, #rychla.kriketV .rada25 { grid-row:auto !important; }
   #rychla.jenCil .rada25:not(.navic), #rychla.kriketV .rada25:not(.navic) { display:none; }
   #rychla.jenCil .rada25 { height:3.5em; align-self:center; }
+  #rychla .radaKrat { grid-column:1 / -1 !important; grid-row:auto !important; display:flex; gap:3px; min-height:0; border-radius:6px; }
+  #rychla .radaKrat button { flex:1; height:100%; font-size:1.25em !important; white-space:nowrap; }
+  #rychla #radaPrim { grid-column:1 / -1; grid-row:4; min-height:0; }
+  #rychla #radaPrim .radaKrat { height:100%; }
+  #rychla #radaPrim button { font-size:.95em !important; }
+  #rychla.jenCil #radaPrim, #rychla.kriketV #radaPrim { display:none; }
+  #rychla .radaKrat.cilova { border:3px solid var(--acc); box-sizing:border-box; border-radius:8px; }
   #rychla button.navrh { outline:3px solid var(--acc); outline-offset:-3px; }
   #rychla button:disabled { opacity:.45; }
   #hlaska:empty { display:none; }
@@ -518,7 +525,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.31</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.32</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -761,7 +768,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.31';
+const VERZE = '2.32';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -2163,6 +2170,19 @@ function rychlaSipka(n, m) {
   if (misto) { s.x = misto.x; s.y = misto.y; }
   hod(s);
 }
+// jedno číslo rozdělené na 1×, 2×, 3× zásah (jedno ťuknutí po odhodu)
+function radaKrat(c, navic) {
+  const d = document.createElement('div');
+  d.className = 'radaKrat ' + (navic || '') + (c.k.includes('cilova') ? ' cilova' : '');
+  for (let k = 1; k <= c.max; k++) {
+    const b = document.createElement('button');
+    b.textContent = b.dataset.t = (k > 1 ? k + '× ' : '') + c.t;
+    b.className = c.k.replace(' cilova', '');
+    b.onclick = () => viceSipek(c.n, c.m, k);
+    d.appendChild(b);
+  }
+  return d;
+}
 // řada tří menších tlačítek 25: 1×, 2×, 3× zásah
 function rada25(navic) {
   const d = document.createElement('div');
@@ -2185,13 +2205,14 @@ function rada25(navic) {
   };
   tl('Bull', 'b50', 25, 2);
   box.appendChild(rada25());
+  const pr = document.createElement('div'); pr.id = 'radaPrim'; box.appendChild(pr);      // X01: obyčejná 20 (nebo 19) 1×, 2×, 3×
   // 4 sloupce od největšího: T20–T11 | T10–T1 | D20–D11 | D10–D1
   [[3, 'T', 't'], [2, 'D', 'd']].forEach(([m, p, c], k) => {
     for (let n = 20; n >= 1; n--) {
       tl(p + n, c, n, m);
       const b = box.lastChild;
       b.style.gridColumn = String(k * 2 + (n > 10 ? 1 : 2));
-      b.style.gridRow = String(4 + (n > 10 ? 20 - n : 10 - n));
+      b.style.gridRow = String(5 + (n > 10 ? 20 - n : 10 - n));
     }
   });
   // Mimo: 1×, 2× nebo 3× (zapíše tolik šipek mimo, kolik se do kola ještě vejde)
@@ -2228,13 +2249,18 @@ function kresliRychlou() {
       // Trénink cíle: cíl (např. T20) nahoře zvýrazněný + ostatní části čísla (20, D20) pro statistiku „v čísle“
       const casti = [[1, String(c.n), 's'], [2, 'D' + c.n, 'd'], [3, 'T' + c.n, 't']];
       casti.sort((a, b) => (b[0] === c.m) - (a[0] === c.m));
-      for (const [m, t, k] of casti) cile.push({ t, n:c.n, m, k: k + (m === c.m ? ' cilova' : '') });
+      for (const [m, t, k] of casti) cile.push({ t, n:c.n, m, max:3, k: k + (m === c.m ? ' cilova' : '') });
     } else {
       if (c.m === 0 || c.m === 1) cile.push({ t:String(c.n), n:c.n, m:1, k:'s' });   // 0 = platí jakákoli část
       if (c.m === 0 || c.m === 2) cile.push({ t:'D' + c.n, n:c.n, m:2, k:'d' });
       if (c.m === 0 || c.m === 3) cile.push({ t:'T' + c.n, n:c.n, m:3, k:'t' });
     }
     }
+  }
+  // Zavři číslo: tolik dílků, kolik má smysl (na jedno zavření stačí 1 triple nebo 2 doubly)
+  if (stav && stav.trenink === 'zavri' && cile) {
+    const t = stav.hraci[stav.tah].t;
+    cile.forEach(c => { if (!c.r25) c.max = Math.min(3, Math.ceil((t.krat || 1) * 3 / (t.cast ? 1 : c.m))); });
   }
   // Kriket: 20–15 (single, double, triple) a Bull/25 – zůstanou vidět i po zavření, jen s ✓
   //   ✓ zeleně = toto číslo máš zavřené ty (body z něj, dokud ho soupeř nemá zavřené)
@@ -2254,8 +2280,11 @@ function kresliRychlou() {
   box.classList.toggle('jenCil', !!cile && !mrizka);
   box.classList.toggle('kriketV', !!mrizka);
   box.querySelectorAll('.navic').forEach(b => b.remove());
+  const cp = stav && stav.hraci[stav.tah].jmeno === MAJITEL_SAD ? nast.prim || 20 : 20;
+  el('radaPrim').replaceChildren(radaKrat({ t:String(cp), n:cp, m:1, max:3, k:'s' }));
   if (cile) cile.slice().reverse().forEach(c => {
     if (c.r25) { box.prepend(rada25(true)); return; }
+    if (c.max > 1) { box.prepend(radaKrat(c, 'navic')); return; }
     const b = document.createElement('button');
     b.className = 'navic ' + c.k;
     b.textContent = b.dataset.t = c.t;
