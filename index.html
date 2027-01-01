@@ -107,6 +107,10 @@
   .star { background:none; border:none; color:var(--muted); font-size:25px; line-height:1; width:44px; height:42px; margin:-3px -8px -3px -10px; padding:0; flex-shrink:0; }
   .star.on { color:var(--accent2); }
   #eNew .acts { margin-top:4px; } #eNew .acts button { height:56px; font-size:17px; }
+  .frow { display:grid; grid-template-columns:1fr 84px 100px; gap:8px; align-items:center; padding:5px 0; }
+  .frow b { overflow:hidden; text-overflow:ellipsis; font-size:15.5px; } .frow input { padding:10px; text-align:right; font-weight:700; }
+  .frow .fm { color:var(--danger); } .frow .fp { color:var(--ok); }
+  .fh { font-size:12.5px; color:var(--muted); text-align:right; padding:0; }
   #dMonth { margin-bottom:12px; } #dMonth .cols { margin-top:0; } #dMonth small { display:block; font-size:12.5px; color:var(--muted); }
   .acts.n3 { grid-template-columns:1fr 1fr 1fr; gap:6px; }
   .acts button { line-height:1.15; padding:0 4px; }
@@ -151,7 +155,7 @@ header h1{white-space:nowrap}
 <body>
 <div class="app">
   <header>
-    <h1>💪 Fitko <span>evidence</span> <small class="ver" style="font-size:12px;color:#888;font-weight:600">v3.10</small><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+    <h1>💪 Fitko <span>evidence</span> <small class="ver" style="font-size:12px;color:#888;font-weight:600">v3.11</small><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
     <button class="icon-btn" id="btnSettings" aria-label="Záloha a nastavení">⚙️</button>
   </header>
 
@@ -290,10 +294,21 @@ header h1{white-space:nowrap}
   <button class="btn ghost" data-close>Teď ne</button>
 </div>
 
+<!-- Čistý začátek roku -->
+<div class="sheet" id="sheetFresh">
+  <h3 id="fTitle"></h3>
+  <p class="hint">Napiš jen, kdo dluží a kdo má předplaceno. Ostatní nech prázdné. Návštěvy a platby začnou od nuly.</p>
+  <div id="fList"></div>
+  <button class="btn primary" id="fSave">Začít s tímhle</button>
+  <button class="btn ghost" data-close>Zrušit</button>
+</div>
+
 <!-- Nastavení -->
 <div class="sheet" id="sheetSettings">
   <h3>Data a záloha</h3>
   <p class="hint" id="setInfo"></p>
+  <button class="btn green" id="btnFresh"></button>
+  <button class="btn ghost" id="btnFreshBack">↩️ Vrátit, co bylo před čistým začátkem</button>
   <button class="btn ghost" id="btnLink">🔗 Propojit zařízení</button>
   <button class="btn primary" id="btnExport">⬇️ Stáhnout zálohu</button>
   <button class="btn ghost" id="btnImport">⬆️ Nahrát zálohu</button>
@@ -801,6 +816,45 @@ function yearBack() {
   localStorage.removeItem(OLD_KEY);
   save(); closeSheets(); render(); toast('Minulý rok je zpátky');
 }
+// Čistý začátek roku: všechny návštěvy a platby pryč, zůstanou klienti, ceny a zadané zůstatky.
+// Nabízí se jen v lednu, aby později nešlo omylem smazat rozjetý rok.
+const FRESH_KEY = 'fitko_pred_zacatkem';
+const isJan = () => new Date().getMonth() === 0;
+function openFresh() {
+  const list = db.clients.filter(c => !c.archived).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+  if (!list.length) { toast('Nejdřív přidej klienty', { err: true }); return; }
+  $('fTitle').textContent = `🎆 Začít rok ${yearStart().slice(0, 4)} načisto`;
+  $('fList').innerHTML = '<div class="frow fh"><span></span><span>Dluží</span><span>Předplaceno</span></div>' + list.map(c =>
+    `<div class="frow" data-f="${c.id}"><b>${esc(c.name)}</b><input type="number" inputmode="numeric" min="0" class="fm" aria-label="Dluží"><input type="number" inputmode="numeric" min="0" class="fp" aria-label="Předplaceno"></div>`).join('');
+  openSheet('sheetFresh');
+}
+// vyplní se vždy jen jedno: buď dluží, nebo předplaceno
+$('fList').addEventListener('input', e => { if (e.target.value) e.target.parentNode.querySelector(e.target.classList.contains('fm') ? '.fp' : '.fm').value = ''; });
+$('fSave').addEventListener('click', () => {
+  if (!$('sheetFresh').classList.contains('open')) return;
+  const from = yearStart(), val = {}, dl = [], pr = [];
+  document.querySelectorAll('#fList [data-f]').forEach(r => {
+    const m = Math.abs(Number(r.querySelector('.fm').value)) || 0, p = Math.abs(Number(r.querySelector('.fp').value)) || 0, c = client(r.dataset.f);
+    if (!c) return;
+    val[c.id] = p - m; if (m) dl.push(`${c.name} ${money(m)}`); if (p) pr.push(`${c.name} ${money(p)}`);
+  });
+  if (!confirm(`Začít rok ${from.slice(0, 4)} takhle?\n\nVybráno: 0 Kč\nDluží: ${dl.join(', ') || 'nikdo'}\nPředplaceno: ${pr.join(', ') || 'nikdo'}\n\nVšechny dosavadní návštěvy a platby se smažou.`)) return;
+  const old = JSON.stringify(db);
+  try { localStorage.setItem(FRESH_KEY, old); } catch (e) { toast('Nepodařilo se uložit kopii, nic se nezměnilo', { err: true }); return; }
+  download(`fitko-pred-zacatkem-${ymd(new Date())}.json`, old, 'application/json');
+  db.visits = []; db.payments = []; db.money = db.money.filter(x => x.date >= from);
+  db.clients = db.clients.filter(c => !c.archived);
+  db.clients.forEach(c => { if (val[c.id]) c.start = val[c.id]; else delete c.start; });
+  db.from = from; view = thisMonth(); page = 'K';
+  save(); closeSheets(); render(); toast(`Hotovo, rok ${from.slice(0, 4)} začíná načisto 🎆`);
+});
+$('btnFresh').addEventListener('click', openFresh);
+$('btnFreshBack').addEventListener('click', () => {
+  if (!confirm('Vrátit všechno, co bylo před čistým začátkem?\nCo jsi zapsal potom, se smaže.')) return;
+  db = migrate(JSON.parse(localStorage.getItem(FRESH_KEY)));
+  localStorage.removeItem(FRESH_KEY); view = thisMonth();
+  save(); closeSheets(); render(); toast('Vráceno');
+});
 $('yearBanner').addEventListener('click', openYear);
 $('btnYear').addEventListener('click', openYear);
 $('yCarry').addEventListener('click', () => newYear(true));
@@ -838,6 +892,9 @@ $('toastUndo').addEventListener('click', () => { if (!undoFn) return; undoFn(); 
 // =========================================================
 $('btnSettings').addEventListener('click', () => {
   const back = db.from && localStorage.getItem(OLD_KEY);
+  $('btnFresh').style.display = isJan() ? '' : 'none';
+  $('btnFresh').textContent = `🎆 Začít rok ${yearStart().slice(0, 4)} načisto`;
+  $('btnFreshBack').style.display = isJan() && localStorage.getItem(FRESH_KEY) ? '' : 'none';
   $('btnYear').style.display = hasOldYear() ? '' : 'none';
   $('btnYearBack').style.display = back ? '' : 'none';
   $('btnYearBack').textContent = `↩️ Vrátit rok ${(db.from || '').slice(0, 4) - 1}`;
