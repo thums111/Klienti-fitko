@@ -255,6 +255,8 @@
   #den h3 { margin:.7em 0 .3em; font-size:1.05em; }
   #den .cvOkna { grid-template-columns:repeat(auto-fill, minmax(9.5em, 1fr)); margin:.3em 0 .6em; }
   #den .lip { color:#7ee787; } #den .hor { color:#ff9d8a; }
+  #den .pozn { color:var(--muted); font-size:.85em; margin:.3em 0 .7em; }
+  #den .hcGraf { overflow-x:auto; background:#141a20; border-radius:10px; padding:.3em; margin:.3em 0; } #den .hcGraf svg { display:block; margin:0 auto; }
   #den details { margin-top:.4em; } #den summary { cursor:pointer; color:var(--muted); padding:.4em 0; }
   #den table { width:100%; margin:0; } #den td { text-align:left; padding:.3em .35em; } #den td:last-child { text-align:right; font-weight:bold; white-space:nowrap; }
   @media (max-width: 480px) { #stTab { gap:.2em; } #stTab button { font-size:.72em; padding:.7em .1em; } #statOkno { padding:.4em; } body:has(#hra.vidit) #bStat { display:none; } }   /* na mobilu při hře by se hlavička zalomila */
@@ -527,7 +529,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.34</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.35</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -770,7 +772,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.34';
+const VERZE = '2.35';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -2986,9 +2988,9 @@ function serieData() {                               // s = cviky v jednotlivýc
   const x = nacti(KLIC_SERIE, null) || {}, r = x.r || 20;
   const zive = Date.now() - (x.cas || 0) < 6 * 3600e3;
   const s = !zive ? [] : Array.isArray(x.s) ? x.s : Array(x.n || 0).fill(r);       // v2.03 znala jen počet sérií
-  return { s, k: s.map((c, i) => (x.k || [])[i] || jenCviky(c)), id: zive && x.id || null, r };
+  return { s, k: s.map((c, i) => (x.k || [])[i] || jenCviky(c)), c: s.map((_, i) => (x.c || [])[i] || 0), id: zive && x.id || null, r };      // c = kdy byla která série odťuknutá (0 = neví se)
 }
-function serieUloz(d, blik) { uloz(KLIC_SERIE, { s: d.s, k: d.k, id: d.id, r: d.r, cas: Date.now() }); kresliSerie(blik); }
+function serieUloz(d, blik) { uloz(KLIC_SERIE, { s: d.s, k: d.k, c: d.c || [], id: d.id, r: d.r, cas: Date.now() }); kresliSerie(blik); }
 
 // 📋 Sestava = co je v jedné sérii: [{ n: název, m: kolik, j: jednotka, kg }]. Prázdná = počítá se jen číslo v okénku Cviků.
 //    Každá odťuknutá série si uloží sestavu, která zrovna platí → změna uprostřed cvičení platí až pro další série.
@@ -3073,7 +3075,7 @@ function zapisCviceni(d) {                           // historie se píše sama 
   const h = nacti(KLIC_CVIC, []), i = h.findIndex(x => x.id === d.id), ss = [], klice = [];
   const p = d.k.map(ses => { const kl = JSON.stringify(ses); let q = klice.indexOf(kl); if (q < 0) { q = klice.push(kl) - 1; ss.push(ses); } return q; });
   if (!p.length) { if (i >= 0) h.splice(i, 1); }
-  else { const v = i >= 0 && h[i].v || vahaDnes(), z = { id: d.id, kon: Date.now(), ss, p, ...(v ? { v } : {}) }; if (i >= 0) h[i] = z; else h.unshift(z); }
+  else { const v = i >= 0 && h[i].v || vahaDnes(), z = { id: d.id, kon: Date.now(), ss, p, ...((d.c || []).some(x => x) ? { c: d.c } : {}), ...(v ? { v } : {}) }; if (i >= 0) h[i] = z; else h.unshift(z); }
   uloz(KLIC_CVIC, h); zalohujSerii();
 }
 function souhrnCviceni(z) {
@@ -3266,12 +3268,12 @@ function postavSerie(box) {                          // postaví se jen jednou, 
     if (Date.now() - serieCas < 500) return;         // dvojité ťuknutí omylem = jedna série
     serieCas = Date.now(); serieVratit = null;
     const d = serieData(), ses = sestava();
-    d.s.push(ses.length ? cvikuV(ses) : d.r); d.k.push(ses.length ? ses : jenCviky(d.r)); d.id = d.id || Date.now();
+    d.s.push(ses.length ? cvikuV(ses) : d.r); d.k.push(ses.length ? ses : jenCviky(d.r)); d.c.push(Date.now()); d.id = d.id || Date.now();
     zapisCviceni(d); serieUloz(d, true);
   };
   box.querySelector('.minus').onclick = () => {
     const d = serieData(); if (!d.s.length) return;
-    serieVratit = null; d.s.pop(); d.k.pop(); d.id = d.id || Date.now(); zapisCviceni(d); if (!d.s.length) d.id = null; serieUloz(d);
+    serieVratit = null; d.s.pop(); d.k.pop(); d.c.pop(); d.id = d.id || Date.now(); zapisCviceni(d); if (!d.s.length) d.id = null; serieUloz(d);
   };
   // 0 = cvičení skončilo, počítá se znovu od nuly; v historii zůstane
   box.querySelector('.nula').onclick = () => {
@@ -3540,7 +3542,7 @@ function kresliDen() {
       const ser = sh.reduce((a, x) => a + x.serii, 0), op = sh.reduce((a, x) => a + x.cviku, 0), kg = sh.reduce((a, x) => a + x.kg, 0), vv = c.find(z => z.v);
       veta.push('K tomu <b>' + pocet(ser, 'série', 'série', 'sérií') + '</b> cvičení' + (kg ? ' a ' + cisloCz(kg) + ' zvednutých kil.' : '.'));
       cvi = '<h3>🏋️ Cvičení</h3><div class="cvOkna">' + okno('Série celkem', ser, [op ? cisloCz(op) + ' opakování' : '', kg ? cisloCz(kg) + ' kg' : '']) +
-        soucetCviku(sh).map(x => okno(esc(x.n), x.text, [x.pod])).join('') + (vv ? okno('⚖️ Moje váha', cisloCz(vv.v) + ' kg', []) : '') + '</div>';
+        soucetCviku(sh).map(x => okno(esc(x.n), x.text, [x.pod])).join('') + (vv ? okno('⚖️ Moje váha', cisloCz(vv.v) + ' kg', []) : '') + '</div>' + hraCviceniHTML(j, cv);
     }
   }
   // hry jedna po druhé, jak šly za sebou
@@ -3570,6 +3572,66 @@ function kresliDen() {
   const det = box.querySelector('details'); if (det) det.ontoggle = () => { dnRozbal = det.open; };
 }
 let dnRozbal = false;
+// 🏋️🎯 Hra během cvičení: jak se hrálo mezi sériemi. Hra patří za tolik sérií, kolik jich bylo odťuknuto do jejího konce.
+//    Série ze starších verzí čas nemají → rozmístí se rovnoměrně mezi začátek a konec cvičení (odhad).
+function casySerii(z) {
+  const n = z.p.length, c = z.c || [], krok = n > 1 ? ((z.kon || z.id) - z.id) / (n - 1) : 0;
+  return z.p.map((_, i) => c[i] ? { t: c[i] } : { t: z.id + i * krok, odhad: true });
+}
+const SK_SERII = [[0, 0, 'Před cvičením'], [1, 2, 'Po 1. a 2. sérii'], [3, 4, 'Po 3. a 4. sérii'], [5, 999, 'Po 5. sérii a dál']];
+function hraPriCviceni(j, cv) {                        // → { den: { skupina her: { hry, serie, pr } } }; skupina = všechna X01 dohromady, jinak druh hry
+  const o = {}, hry = {};
+  vysledkyHrace(j).forEach(x => { if (x.id !== KLIC_DBL && formaDef(x.id)) { const d = denZ(x.t); (hry[d] = hry[d] || []).push(x); } });
+  const ser = {};
+  cv.forEach(z => { const d = denZ(z.id); (ser[d] = ser[d] || []).push(...casySerii(z)); });
+  for (const d in ser) {
+    const S = ser[d].sort((a, b) => a.t - b.t), od = S[0].t - 2 * 36e5, kon = S[S.length - 1].t + 36e5;
+    (hry[d] || []).filter(x => x.t >= od && x.t <= kon).forEach(x => {
+      const g = x.id.startsWith('x01-') ? 'x01' : x.id, q = (o[d] = o[d] || {})[g] = (o[d] || {})[g] || { hry: [], serie: S };
+      q.hry.push({ t: x.t, v: x.v, po: S.filter(y => y.t <= x.t).length });
+    });
+    for (const g in o[d] || {}) o[d][g].pr = prumer(o[d][g].hry.map(x => x.v));
+  }
+  return o;
+}
+function grafCviceni(q) {                              // hry a série v pořadí, jak šly za sebou
+  const vse = [...q.hry.map(x => ({ ...x, hra: 1 })), ...q.serie.map((x, i) => ({ t: x.t, c: i + 1 }))].sort((a, b) => a.t - b.t || (a.hra ? 1 : -1));
+  const vv = q.hry.map(x => x.v), mi = Math.min(...vv), ma = Math.max(...vv), roz = ma - mi || 1, Y = v => 128 - (v - mi) / roz * 88;
+  let x = 8, h = '', body = [];
+  vse.forEach(e => {
+    if (e.hra) { x += 46; body.push([x - 23, Y(e.v), e.v]); }
+    else { x += 30; h += '<rect x="' + (x - 27) + '" y="8" width="24" height="152" rx="6" fill="#232d36"/><text x="' + (x - 15) + '" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#9fb0bd">' + e.c + '.</text>'; }
+  });
+  const w = x + 8, yp = Y(q.pr);
+  return '<div class="hcGraf"><svg width="' + w + '" height="166" viewBox="0 0 ' + w + ' 166" role="img" aria-label="Výsledky her a série cvičení za sebou">' + h +
+    '<line x1="4" x2="' + (w - 4) + '" y1="' + yp + '" y2="' + yp + '" stroke="#8b98a3" stroke-width="1" stroke-dasharray="4 4"/>' +
+    '<polyline points="' + body.map(b => b[0] + ',' + b[1]).join(' ') + '" fill="none" stroke="#e8b93b" stroke-width="2"/>' +
+    body.map(b => '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="5" fill="#e8b93b"/><text x="' + b[0] + '" y="' + (b[1] - 11) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#e8edf1" stroke="#141a20" stroke-width="4" paint-order="stroke">' + des1(b[2]) + '</text>').join('') + '</svg></div>';
+}
+function hraCviceniHTML(j, cv) {
+  const o = hraPriCviceni(j, cv), D = o[dnDen]; if (!D) return '';
+  const g = Object.keys(D).sort((a, b) => D[b].hry.length - D[a].hry.length || (a === 'x01' ? -1 : 1))[0], q = D[g]; if (q.hry.length < 2) return '';
+  const fd = g === 'x01' ? { nazev: 'X01' } : formaDef(g), mn = fd.lepsi === 'min', lepe = d => mn ? -d : d, citl = g === 'x01' ? 1 : g === 'kriket-mpr' ? .1 : .5;
+  const okno = (n, b, p) => '<div><small>' + n + '</small><b>' + b + '</b>' + p.map(x => '<small>' + x + '</small>').join('') + '</div>', her = n => pocet(n, 'hra', 'hry', 'her');
+  // věta o dni: první a druhá půlka sérií
+  const pul = Math.ceil(q.serie.length / 2), a = q.hry.filter(x => x.po <= pul), b = q.hry.filter(x => x.po > pul);
+  let veta = '';
+  if (a.length >= 2 && b.length >= 2) {
+    const pa = prumer(a.map(x => x.v)), pb = prumer(b.map(x => x.v)), z = lepe(pb - pa);
+    veta = 'Do ' + pul + '. série ' + des1(pa) + ', potom ' + des1(pb) + '. ' + (Math.abs(z) < citl ? 'Cvičení na hře nebylo znát.' : z > 0 ? '<b class="lip">S cvičením se hra lepšila.</b>' : '<b class="hor">S přibývajícími sériemi hra slábla.</b>');
+  }
+  // dlouhodobě: každá hra proti průměru svého dne, aby se nemíchaly dobré a špatné dny
+  const dny = Object.values(o).map(x => x[g]).filter(x => x && x.hry.length >= 3 && new Set(x.hry.map(h => h.po)).size > 1);
+  let dl = '';
+  if (dny.length >= 3) {
+    const sk = SK_SERII.map(([od, po, n]) => { const r = dny.flatMap(x => x.hry.filter(h => h.po >= od && h.po <= po).map(h => lepe(h.v - x.pr))); return { n, k: r.length, d: r.length ? prumer(r) : 0 }; }).filter(x => x.k >= 3);
+    if (sk.length > 1) dl = '<div class="pozn">Všechna cvičení dohromady (' + dny.length + '): o kolik hraješ líp nebo hůř, než je průměr toho dne</div><div class="cvOkna">' + sk.map(x => { const v = Math.round(x.d * 10) / 10;
+      return okno(x.n, '<span class="' + (v > 0 ? 'lip' : v < 0 ? 'hor' : '') + '">' + (v > 0 ? '+' : v < 0 ? '−' : '') + des1(Math.abs(v)) + '</span>', [her(x.k)]); }).join('') + '</div>';
+  }
+  if (!dl) dl = '<div class="pozn">Až budeš mít aspoň 3 dny se hrou i cvičením, ukáže se tu i dlouhodobé srovnání.</div>';
+  return '<h3>🎯 Hra během cvičení' + (g === 'x01' ? '' : ' – ' + esc(fd.nazev)) + '</h3>' + (veta ? '<div class="dnVeta">' + veta + '</div>' : '') + grafCviceni(q) +
+    '<div class="pozn">Body = výsledky her za sebou' + (mn ? ' (níž je líp)' : '') + ', šedé sloupky = odcvičené série, čárkovaně průměr dne.' + (q.serie.some(x => x.odhad) ? ' Kdy přesně která série byla, appka tenkrát neukládala, takže jsou rozmístěné odhadem.' : '') + '</div>' + dl;
+}
 ['bStat', 'bStatNast', 'bStatVysl'].forEach(id => { el(id).onclick = otevriStat; });
 el('bStZavri').onclick = zavriStat;
 el('statOkno').onclick = e => { if (e.target === el('statOkno')) zavriStat(); };
