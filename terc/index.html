@@ -260,6 +260,8 @@
   @media (max-width: 480px) { #stTab { gap:.2em; } #stTab button { font-size:.72em; padding:.7em .1em; } #statOkno { padding:.4em; } body:has(#hra.vidit) #bStat { display:none; } }   /* na mobilu při hře by se hlavička zalomila */
   #cviceni { position:fixed; inset:0; background:rgba(5,8,10,.88); display:none; align-items:flex-start; justify-content:center; z-index:600; padding:1em; }
   #cviceni.vidit { display:flex; }
+  #cvPridat .cvVse { flex:0 0 100%; margin-top:.5em; } .cvVse .cvHl { width:100%; box-sizing:border-box; } .cvVse .cvNal { display:flex; flex-wrap:wrap; gap:.4em; padding:.5em 0; } .cvVse .cvNal:empty { display:none; }
+  .cvVse details { background:#141a20; border-radius:10px; padding:.2em .7em; margin-top:.4em; } .cvVse summary { cursor:pointer; padding:.5em 0; font-weight:bold; } .cvVse summary small { color:var(--muted); font-weight:normal; } .cvVse button:disabled { opacity:.5; }
   #cviceni .karta { max-width:680px; max-height:100%; margin:auto; text-align:left; padding:1em 1.2em; }
   #cviceni h2 { font-size:1.35em; margin:0 0 .5em; }
   #cviceni input, #cviceni select { font:inherit; min-width:0; padding:.45em .4em; border-radius:8px; border:1px solid #3a4652; background:#0c1014; color:var(--text); }
@@ -525,7 +527,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.33</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.34</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -768,7 +770,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.33';
+const VERZE = '2.34';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -2995,15 +2997,33 @@ const KLIC_SEST = 'terc_sestava', KLIC_CVIC = 'terc_cviceni';
 const CVIK_JEDN = ['×', 'm', 'km', 's', 'min', 'kcal'];
 const CVIKY = [['Posilovací kolečko', 10, '×', 0], ['Klik', 10, '×', 0], ['Bench', 10, '×', 38.5], ['Zdvih činky k hrudi', 10, '×', 35],
   ['Běh na pásu', 150, 'm', 0, 360], ['Dřep', 10, '×', 0], ['Airbike', 1, 'min', 0], ['Cyklo', 5, 'min', 0]].map(([n, m, j, kg, t]) => ({ n, m, j, kg, ...(t ? { t } : {}) }));
+// 📚 Seznam cviků z appky Kondice: [skupina, [[id v Kondici, název, 1 = výdrž na čas]]]. Podle id si Kondice cvik zapíše k sobě do Deníku.
+//    Když v Kondici (tenis/cviky.js) nějaký přibude nebo se přejmenuje, patří to i sem.
+const CVIKY_KONDICE = [
+  ["Vlastní tělo", [["drep","Dřep"],["kliky","Klik"],["klikuzky","Úzký klik"],["kliksiroky","Široký klik"],["shyb","Shyb nadhmatem"],["shybpod","Shyb podhmatem"],["dipy","Dipy o lavici"],["prkno","Prkno",1],["bocniprkno","Boční prkno",1],["horolezec","Horolezec"],["semafor","Semafor"],["vysokakolena","Vysoká kolena"],["mike","Mike"],["vypad","Výpad, výdrž",1],["vypadskok","Výpad s výskokem"],["vyskok","Výskok z dřepu"],["sumo","Sumo"],["sumos","Sumo, výdrž",1],["zedbez","Sed u zdi",1],["zed","Sed u zdi s činkou",1],["sedleh","Sed leh"],["zkracovacky","Zkracovačky"],["obrzkrac","Obrácené zkracovačky"],["cyklo","Cyklo"],["twist","Ruský twist"],["vicko","Véčko"],["sklapovacky","Sklapovačky"],["paty","Dotyky pat"],["nuzky","Nůžky"],["cisla","Čísla"],["kriz","Kříž"],["vydrz","Výdrž nohou nad zemí",1],["visnohy","Přednožování ve visu"],["brouk","Brouk"],["kolecko","Posilovací kolečko"],["vypon","Výpon"],["vypon1","Výpon na jedné noze",1],["zanozovani","Zanožování v kleku"],["superman","Superman"]]],
+  ["Balón", [["sedlehmic","Sed leh na balónu"],["klikmic","Klik na balónu"],["rolovacka","Rolovačka"],["svicka","Svíčka"],["vyponmic","Výpon na balónu"],["podavacka","Podávačka"],["cislamic","Čísla s balónem"]]],
+  ["Jednoručky", [["jbiceps","Bicepsový zdvih"],["jkladivo","Kladivový zdvih"],["jkonc","Koncentrovaný zdvih"],["jtlak","Tlak nad hlavu"],["jarnold","Arnoldův tlak"],["jupaz","Upažování"],["jpredpaz","Předpažování"],["jramena","Krčení ramen"],["jpritah","Přítahy v předklonu"],["jpritah1","Přítah jednou rukou"],["jbench","Tlak na lavici"],["jrozpaz","Rozpažování na lavici"],["jsikma","Tlak na šikmé lavici"],["jpullover","Pullover"],["jtriceps","Triceps za hlavou"],["jzakop","Triceps v předklonu"],["jdrep","Dřep s činkou u hrudi"],["jvypad","Výpad vpřed"],["jvypadvzad","Výpad vzad"],["jbulhar","Bulharský dřep"],["jmrtvy","Mrtvý tah s jednoručkami"],["jlytka","Výpony na lýtka"],["juklon","Úklony"],["jfarmar","Farmářská chůze"],["kswing","Swing s kettlebellem"]]],
+  ["Dlouhá osa", [["odrep","Dřep s osou"],["odrepp","Přední dřep"],["omrtvy","Mrtvý tah"],["orumun","Rumunský mrtvý tah"],["osumo","Mrtvý tah sumo"],["opredklon","Předklon s osou"],["ohip","Hip thrust"],["ovypad","Výpad s osou"],["obench","Bench press"],["obenchuzky","Bench press na úzko"],["obenchsikmy","Bench na šikmé lavici"],["otlak","Tlak nad hlavu s osou"],["opritah","Přítahy s osou"],["obrada","Přítahy k bradě"],["obiceps","Bicepsový zdvih s osou"],["ofrancouz","Francouzský tlak"]]],
+  ["Nohy na stroji", [["predkop","Předkopávání"],["zakop","Zakopávání"]]]
+];
+const bezHacku = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const CVIK_ID = {}, CVIK_NAZEV = {};
+CVIKY_KONDICE.forEach(([, l]) => l.forEach(([i, n]) => { CVIK_ID[i] = [i, n]; CVIK_NAZEV[bezHacku(n)] = [i, n]; }));
+CVIK_NAZEV['bench'] = CVIK_ID.obench; CVIK_NAZEV['zdvih cinky k hrudi'] = CVIK_ID.opritah;      // starší názvy ze Šipek
+// doplní k cviku název a id z Kondice; co Kondice nezná (nebo se měří na metry), zůstane, jak je
+function spojCvik(c) {
+  const q = ['×', 's', 'min'].includes(c.j) && CVIK_NAZEV[bezHacku(c.n)], { i, ...z } = c;
+  return q ? { ...z, n: q[1], i: q[0] } : z;
+}
 // Můj seznam cviků: na začátku základní, vlastní přibude po napsání; pamatuje si poslední počet i kila
 const KLIC_CVIKY = 'terc_cviky';
-let cvMazat = false;
+let cvMazat = false, cvSkup = '';
 function mojeCviky() {
-  const x = nacti(KLIC_CVIKY, null); if (x) return x;
+  const x = nacti(KLIC_CVIKY, null); if (x) { const v = new Map(); x.map(spojCvik).forEach(c => v.set(bezHacku(c.n), c)); return [...v.values()]; }
   const v = new Map();                               // v2.10: cviky už použité v historii
   nacti(KLIC_CVIC, []).forEach(z => z.ss.forEach(ses => ses.forEach(c => { if (c.n !== 'Cviky' && !v.has(c.n)) v.set(c.n, c); })));
   CVIKY.forEach(c => { if (!v.has(c.n)) v.set(c.n, c); });
-  return [...v.values()];
+  return [...v.values()].map(spojCvik);
 }
 function zapamatujCviky(cv) {
   const m = mojeCviky();
@@ -3023,7 +3043,7 @@ const jenCviky = c => [{ n: 'Cviky', m: c, j: '×', kg: 0 }];
 const cisloCz = x => (Math.round(x * 100) / 100).toLocaleString('cs-CZ');
 const naCas = c => c.j === 'min' || c.j === 's';      // cviky na čas (airbike, cyklo) mají místo kil watty
 const naDalku = c => c.j === 'm' || c.j === 'km';      // cviky na dálku (běh) mají místo kil tempo: t = sekund na kilometr
-const cistyCvik = c => ({ n: c.n.trim(), m: c.m, j: c.j, kg: naCas(c) || naDalku(c) ? 0 : c.kg || 0,
+const cistyCvik = c => spojCvik({ n: c.n.trim(), m: c.m, j: c.j, kg: naCas(c) || naDalku(c) ? 0 : c.kg || 0,
   ...(naCas(c) && c.w ? { w: c.w } : {}), ...(naDalku(c) && c.t ? { t: c.t } : {}) });
 const tempoCz = t => { t = Math.round(t); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 function tempoZ(x) {                                 // „6“, „6:00“, „5:30“ i „5,5“ → sekundy na km
@@ -3058,7 +3078,7 @@ function zapisCviceni(d) {                           // historie se píše sama 
 }
 function souhrnCviceni(z) {
   const v = new Map(); let cviku = 0, kg = 0;
-  z.p.forEach(q => z.ss[q].forEach(c => {
+  z.p.forEach(q => z.ss[q].map(spojCvik).forEach(c => {
     const kl = c.n + '|' + c.j + '|' + c.kg + '|' + (c.w || 0) + '|' + (c.t || 0), x = v.get(kl) || { ...c, m: 0 };
     x.m += c.m; v.set(kl, x);
     if (c.j === '×') { cviku += c.m; kg += c.m * (c.kg || 0); }
@@ -3071,7 +3091,7 @@ function otevriCviceni() { cvMazat = false; cvZaskrt.clear(); el('cvVyber').open
 function zavriCviceni() { el('cviceni').classList.remove('vidit'); uloz(KLIC_SEST, sestava()); zapamatujCviky(sestava()); kresliSerie(); zalohujSerii(); }
 function kresliCviceni() { kresliSestavu(); kresliHistorii(); }
 function kresliSestavu(naPosledni) {
-  const radky = nacti(KLIC_SEST, []), box = el('cvRadky');
+  const radky = nacti(KLIC_SEST, []).map(spojCvik), box = el('cvRadky');
   const zmen = () => { uloz(KLIC_SEST, radky); kresliSerie(); };
   box.innerHTML = radky.length ? '' : '<div class="pozn">Ťukni na cviky, které teď cvičíš. Pak už jen po každé sérii ťukáš na Série.</div>';
   radky.forEach((c, i) => {
@@ -3113,6 +3133,22 @@ function kresliSestavu(naPosledni) {
   if (!cvMazat) tl('✏️ nový cvik', () => pridej({ n: '', m: 10, j: '×', kg: 0 }, true));
   tl(cvMazat ? 'Konec mazání' : '🗑️', () => { cvMazat = !cvMazat; kresliSestavu(); });
   pr.lastChild.title = 'Mazat cviky ze seznamu';
+  // celá nabídka z Kondice: hledání a skupiny
+  if (!cvMazat) {
+    const v = document.createElement('div'); v.className = 'cvVse';
+    v.innerHTML = '<input class="cvHl" type="search" maxlength="30" placeholder="🔎 Najít cvik z Kondice" aria-label="Najít cvik"><div class="cvNal"></div>';
+    const maV = n => radky.some(x => bezHacku(x.n) === bezHacku(n));
+    const cudl = ([i, n, vydrz]) => { const b = document.createElement('button'); b.textContent = (maV(n) ? '✓ ' : '+ ') + n; b.className = 'cv'; b.disabled = maV(n);
+      b.onclick = () => pridej(seznam.find(c => c.i === i) || { n, i, m: vydrz ? 30 : 10, j: vydrz ? 's' : '×', kg: 0 }); return b; };
+    const nal = v.querySelector('.cvNal'), skup = CVIKY_KONDICE.map(([g, l]) => { const d = document.createElement('details'); d.innerHTML = '<summary>' + g + ' <small>' + l.length + '</small></summary><div class="cvNal"></div>';
+      l.forEach(x => d.lastChild.appendChild(cudl(x))); d.open = g === cvSkup; d.ontoggle = () => { if (d.open) cvSkup = g; else if (cvSkup === g) cvSkup = ''; }; v.appendChild(d); return d; });
+    v.querySelector('.cvHl').oninput = e => {
+      const h = bezHacku(e.target.value); nal.innerHTML = ''; skup.forEach(d => { d.hidden = !!h; }); if (!h) return;
+      const l = CVIKY_KONDICE.flatMap(x => x[1]).filter(x => bezHacku(x[1]).includes(h)); l.forEach(x => nal.appendChild(cudl(x)));
+      if (!l.length) nal.innerHTML = '<div class="pozn">Takový v Kondici není. Napiš ho přes ✏️ nový cvik.</div>';
+    };
+    pr.appendChild(v);
+  }
   if (naPosledni) box.lastChild.querySelector('.cvN').focus();
 }
 const cvZaskrt = new Set();                            // zaškrtnutá cvičení → součet jen z nich
