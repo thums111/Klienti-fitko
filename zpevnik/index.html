@@ -305,7 +305,7 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
 
 <!-- ===== Seznam ===== -->
 <section id="vList">
-  <div class="top"><header><h1>Můj zpěvník <small class="ver" id="ver" role="status">v6.8</small></h1><button id="updBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button><button class="primary" id="newBtn">+ Nová</button></header></div>
+  <div class="top"><header><h1>Můj zpěvník <small class="ver" id="ver" role="status">v6.9</small></h1><button id="updBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button><button class="primary" id="newBtn">+ Nová</button></header></div>
   <div class="tools">
     <button id="jamBtn">🎸 Jamování</button>
     <button id="trainBtn">🎯 Trenažér</button>
@@ -518,6 +518,10 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
   <form class="form" id="form">
     <input id="fTitle" placeholder="Název písně" aria-label="Název písně">
     <textarea id="fText" spellcheck="false" aria-label="Text s akordy" placeholder="G        D&#10;Skákal pes přes oves…"></textarea>
+    <div class="spread" id="chfy" hidden>
+      <p id="chfyMsg" role="status"></p>
+      <button type="button" id="chfyBtn">↩ Vrátit zpět</button>
+    </div>
     <div class="spread" id="spread" hidden>
       <button type="button" id="spreadBtn">🎼 Rozložit akordy na celou píseň</button>
       <p id="spreadMsg" role="status"></p>
@@ -526,7 +530,7 @@ header h1{flex:1;min-width:0;margin:0;font-family:var(--display);font-weight:800
       Akordy piš <b>nad text</b> (řádek, na kterém jsou jen akordy), nebo <b>přímo do textu</b> v hranatých závorkách: <code>[G]Skákal pes [D]přes oves</code>.
       Řádky jako <code>[Ref]</code> nebo <code>R:</code> se zobrazí jako nadpis části. Funguje i <code>Ami</code>, <code>Hm</code>, <code>C/G</code>.
       Délka akordu v dobách: připiš dvojtečku a číslo, např. <code>Emi D A:8</code> (A se drží 8 dob) nebo <code>D:2</code> (rychlý přechod). Bez čísla platí výchozí délka z Doprovodu.
-      Text zkopírovaný z webu se zpěvníky stačí vložit. Když má akordy jen první sloka, nabídne se tlačítko <b>Rozložit akordy na celou píseň</b>.
+      Text zkopírovaný z webu se zpěvníky nebo z <b>Chordify</b> stačí vložit, srovná se sám. Když má akordy jen první sloka, nabídne se tlačítko <b>Rozložit akordy na celou píseň</b>.
     </div>
     <div class="btns">
       <button class="primary" type="submit">Uložit</button>
@@ -567,7 +571,7 @@ const BASE={C:0,D:2,E:4,F:5,G:7,A:9,H:11};
 const NAMES={cz:['C','C#','D','Eb','E','F','F#','G','G#','A','B','H'],en:['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B']};
 const SUF='(?:maj7|maj9|maj|mi7|min7|mi|min|m7|m|dim7|dim|aug|\\+|sus2|sus4|sus|add9|add11|add2|7|9|6|11|13|5)*';
 const RE=new RegExp('^([A-H])([#b]?)('+SUF+')(?:\\/([A-H])([#b]?))?$');
-function pcOf(l,a){let p=l==='B'?(st.notation==='cz'?10:11):BASE[l];if(a==='#')p++;if(a==='b')p--;return (p+12)%12;}
+function pcOf(l,a){if(l==='B'&&a==='b')return 10;let p=l==='B'?(st.notation==='cz'?10:11):BASE[l];if(a==='#')p++;if(a==='b')p--;return (p+12)%12;}
 // v6.0: za akordem může být počet dob, např. A:8 (8 dob) nebo D:2 (rychlý přechod)
 function parseChord(t){let beats=0;const d=/^(.+):(\d{1,2})$/.exec(t);if(d&&+d[2]>0){t=d[1];beats=+d[2];}
   const m=RE.exec(t);if(!m)return null;return{pc:pcOf(m[1],m[2]),suf:m[3],bass:m[4]?pcOf(m[4],m[5]):null,beats};}
@@ -662,6 +666,46 @@ function spreadChords(text){
     parts+=did;
   });
   return{text:out.join('\n'),rows,miss,parts};
+}
+
+/* ---------- text z Chordify (v6.9) ----------
+   Chordify lepí akordy doprostřed slov a „m“ píše jako malý znak dole. Převede se na [Em] před slovem.
+   Anglické B je naše H, B♭ je naše B. */
+function fixChordify(text){
+  const SP='\\u2c7c\\u2070-\\u209c\\u1d43-\\u1d6a\\u02b0-\\u02b8\\u00b2\\u00b3\\u00b9°ø△Δ',ACC='[♯♭#b]?';
+  const MARK=new RegExp('([A-G])(?:([♯♭])(['+SP+']*)|(['+SP+']+))(?:/([A-G])([♯♭]?))?','gu');
+  if(!new RegExp(MARK.source,'u').test(text))return{text,n:0};
+  let n=0;
+  const name=(l,a)=>{a=a==='♯'?'#':a==='♭'?'b':'';return l==='B'&&!a?'H':l+a;};
+  const mk=(l,a,x,bl,ba)=>{n++;
+    x=(x||'').replace(/ø/g,'dim').replace(/°/g,'dim').replace(/[△Δ]/g,'maj7').normalize('NFKC').replace(/maj77/,'maj7');
+    let c=name(l,a)+x+(bl?'/'+name(bl,ba):'');
+    if(!parseChord(c))c=name(l,a)+(/^m(?!aj)/.test(x)?'m':'');
+    return'\u0001'+c+'\u0002';};
+  const out=text.replace(/\r/g,'').split('\n').map(line=>{
+    const h=/^\s*(verse|(?:pre-?)?chorus|bridge|intro|outro|solo|instrumental|interlude)\s*(\d*)\s*:?\s*$/i.exec(line);
+    if(h)return'['+({verse:'Sloka',chorus:'Refrén',bridge:'Mezihra',interlude:'Mezihra'}[h[1].toLowerCase()]||h[1][0].toUpperCase()+h[1].slice(1).toLowerCase())+(h[2]?' '+h[2]:'')+']';
+    let t=line.replace(/\u00a0/g,' ').replace(MARK,(m,l,a,x1,x2,bl,ba)=>mk(l,a,x1||x2,bl,ba));
+    // durové akordy nemají žádnou značku, pozná se velké písmeno, které do slova nepatří
+    t=t.split(/(\u0001[^\u0002]*\u0002)/).map((q,i)=>i%2?q:q
+      .replace(/(?<=[\p{Ll}'’])([A-G])(7?)(?![\p{Lu}])/gu,(m,l,x)=>mk(l,'',x))
+      .replace(/(?<=(?:^|[^\p{L}])\p{Lu})([A-G])(7?)(?=\p{Ll}|['’]|\s|$)/gu,(m,l,x)=>mk(l,'',x))
+      .replace(/(?<=[,.!?;:])([A-G])(7?)(?=\s|$)/gu,(m,l,x)=>mk(l,'',x))
+      .replace(/(?<![\p{L}'’.\u0001-])([B-G])(7?)(?=\s|$)/gu,(m,l,x)=>mk(l,'',x))
+      .replace(/(?<![\p{L}'’.\u0001-])(A)(7?)(?=\s{2}|\s*$)/gu,(m,l,x)=>mk(l,'',x))).join('');
+    // rozebrat na čistý text a místa akordů
+    let ly='';const ch=[];
+    for(const q of t.split(/(\u0001[^\u0002]*\u0002)/))if(q[0]==='\u0001')ch.push({at:ly.length,c:q.slice(1,-1)});else ly+=q;
+    if(!ch.length)return line;
+    if(!ly.trim())return ch.map(x=>x.c).join('  ');
+    const L=/[\p{L}'’]/u;
+    for(const x of ch){
+      if(x.at>0&&L.test(ly[x.at-1]||'')&&L.test(ly[x.at]||''))x.at--;   // Chordify kopíruje akord o písmeno později
+      else while(ly[x.at]===' '&&ly.slice(x.at).trim())x.at++;}                                     // v mezeře → na další slovo
+    let o='',last=0;for(const x of ch){o+=ly.slice(last,x.at)+'['+x.c+']';last=x.at;}
+    return(o+ly.slice(last)).replace(/^ +/,'').replace(/(\S) {2,}/g,'$1 ').trimEnd();
+  });
+  return{text:out.join('\n'),n};
 }
 
 /* ---------- hmaty ---------- */
@@ -1119,7 +1163,7 @@ function renderSong(){
   if(inPl){$('prevBtn').disabled=pi===0;$('nextBtn').disabled=pi===st.playlist.length-1;}
 }
 function openSong(id,c){cur=byId(id);if(!cur)return;if(c)ctx=c;renderSong();show('vSong');}
-function openEdit(s){cur=s;$('editHead').textContent=s?'Upravit píseň':'Nová píseň';$('fTitle').value=s?s.title:'';$('fText').value=s?s.text:'';
+function openEdit(s){cur=s;$('editHead').textContent=s?'Upravit píseň':'Nová píseň';$('fTitle').value=s?s.title:'';$('fText').value=s?s.text:'';chordifyUI(true);
   spreadUI();
   $('delBtn').hidden=!s;$('delBtn').classList.remove('armed');$('delBtn').textContent='Smazat';show('vEdit');}
 function step(d){const i=st.playlist.indexOf(cur.id)+d;if(i>=0&&i<st.playlist.length)openSong(st.playlist[i],'pl');}
@@ -1753,7 +1797,17 @@ document.addEventListener('keydown',e=>{
 let spreadOld=null;
 function spreadUI(){spreadOld=null;const q=spreadChords($('fText').value);$('spread').hidden=!q.rows;
   $('spreadBtn').textContent='🎼 Rozložit akordy na celou píseň';$('spreadMsg').textContent='';}
-$('fText').addEventListener('input',spreadUI);
+// v6.9: vložený text z Chordify se srovná sám (jen vložený kus, zbytek písně zůstane)
+let fPrev='',chfyOld='';
+function chordifyUI(all){const T=$('fText'),v=T.value;if(!all&&v===fPrev)return;let a=0,b=0;
+  if(!all){const m=Math.min(v.length,fPrev.length);while(a<m&&v[a]===fPrev[a])a++;while(b<m-a&&v[v.length-1-b]===fPrev[fPrev.length-1-b])b++;}
+  const q=v.length-a-b>1?fixChordify(v.slice(a,v.length-b)):{n:0};
+  $('chfy').hidden=!q.n;
+  if(q.n){chfyOld=v;T.value=v.slice(0,a)+q.text+v.slice(v.length-b);
+    $('chfyMsg').textContent='Text z Chordify srovnán, akordů: '+q.n+'. Zkontroluj a dej Uložit.';}
+  fPrev=T.value;}
+$('chfyBtn').onclick=()=>{$('fText').value=fPrev=chfyOld;$('chfy').hidden=true;spreadUI();};
+$('fText').addEventListener('input',()=>{chordifyUI();spreadUI();});
 $('spreadBtn').onclick=()=>{
   if(spreadOld!==null){$('fText').value=spreadOld;spreadUI();return;}
   const old=$('fText').value,q=spreadChords(old);if(!q.rows)return;
