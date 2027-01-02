@@ -322,7 +322,7 @@
 <body>
 
 <div class="hlavicka">
-  <h1>Trenažér <small style="color:#555">(verze 10.1)</small><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>Trenažér <small style="color:#555">(verze 10.2)</small><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <button class="rezim" id="btnSport" title="Přepnout kolo / běh">🚴 Kolo</button>
   <button id="btnKolo">Připojit kolo</button>
   <button id="btnPas">❤ Připojit tep</button>
@@ -3198,9 +3198,27 @@ function hlidejRadio(o) {
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) kontrola(); });
 }
-hlidejRadio({ chce: () => radioChce, prvek: () => radio, hleda: () => false, znovu: radioZnovu, stav: radioStav });
+hlidejRadio({ chce: () => radioChce, prvek: () => radio, hleda: () => !!radio._zasoba, znovu: radioZnovu, stav: radioStav });
 radio.addEventListener('stalled', () => { if (radioChce) radioStav('Načítám… (slabý signál?)'); });
 radio.addEventListener('playing', () => { radioStav('▶ ' + STANICE[0].nazev); });
+// ===== Zásoba zvuku (stejná ve všech appkách) =====
+// Po naladění se rádio na 8 s zastaví, data mezitím natečou a hraje o ten kus později.
+// Krátké zaseknutí internetu pak není slyšet. a._zasoba = zrovna se chystá.
+function zasobaRadia(prvky, stav) {
+  for (const a of prvky) {
+    let nova = false, cas = 0;
+    const zrus = () => { clearTimeout(cas); a._zasoba = false; };
+    a.addEventListener('emptied', zrus);
+    a.addEventListener('error', zrus);
+    a.addEventListener('loadstart', () => { zrus(); nova = true; });
+    a.addEventListener('playing', () => {
+      if (!nova) return;
+      nova = false; a._zasoba = true; a.pause(); stav('Chystám zásobu, za chvilku hraje…');
+      cas = setTimeout(() => { a._zasoba = false; a.play().catch(() => {}); }, 8000);
+    });
+  }
+}
+zasobaRadia([radio], radioStav);
 
 document.getElementById('radioPlay').addEventListener('click', () => radioChce ? radioZastav() : radioPust());
 radioHlasitost.addEventListener('input', () => {

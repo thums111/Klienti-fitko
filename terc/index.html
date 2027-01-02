@@ -525,7 +525,7 @@
 </head>
 <body>
 <header>
-  <h1>🎯 Šipky <span class="ver">v2.32</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>🎯 Šipky <span class="ver">v2.33</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
   <div id="stredHlavicky"><div id="kolo"></div><div id="cisloKola"></div></div>
   <button id="bInstal" class="hlavni" style="display:none" title="Nainstalovat jako aplikaci">📲 Nainstalovat</button>
   <button id="bRestart" title="Začít rozehranou hru znovu od začátku">⟲</button>
@@ -768,7 +768,7 @@ function ukazChybu(txt) {
 // =====================================================================
 //  Šipky – počítadlo   (X01 double out, Kriket, libovolný počet hráčů)
 // =====================================================================
-const VERZE = '2.32';
+const VERZE = '2.33';
 const KLIC_STAV = 'terc_stav';
 const KLIC_NAST = 'terc_nastaveni';
 
@@ -4106,11 +4106,30 @@ function hlidejRadio(o) {
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) kontrola(); });
 }
-hlidejRadio({ chce: () => radioChce, prvek: () => radio, hleda: () => !!radioLadi, znovu: radioPust, stav: radioStav });
+hlidejRadio({ chce: () => radioChce, prvek: () => radio, hleda: () => !!radioLadi || !!radio._zasoba, znovu: radioPust, stav: radioStav });
 for (const a of [radioPlain, radioEq]) {
   a.addEventListener('playing', () => { radioStav('▶ ' + stanice().nazev + (a === radioEq ? ' 🎚️' : '')); });
   a.addEventListener('stalled', () => { if (radioChce && !E2.hleda && a === radio) radioStav('Načítám… (slabý signál?)'); });
 }
+
+// ===== Zásoba zvuku (stejná ve všech appkách) =====
+// Po naladění se rádio na 8 s zastaví, data mezitím natečou a hraje o ten kus později.
+// Krátké zaseknutí internetu pak není slyšet. a._zasoba = zrovna se chystá.
+function zasobaRadia(prvky, stav) {
+  for (const a of prvky) {
+    let nova = false, cas = 0;
+    const zrus = () => { clearTimeout(cas); a._zasoba = false; };
+    a.addEventListener('emptied', zrus);
+    a.addEventListener('error', zrus);
+    a.addEventListener('loadstart', () => { zrus(); nova = true; });
+    a.addEventListener('playing', () => {
+      if (!nova) return;
+      nova = false; a._zasoba = true; a.pause(); stav('Chystám zásobu, za chvilku hraje…');
+      cas = setTimeout(() => { a._zasoba = false; a.play().catch(() => {}); }, 8000);
+    });
+  }
+}
+zasobaRadia([radioPlain, radioEq], radioStav);
 
 // stanice: ťuknutí ji rovnou pustí
 function kresliStanice() {

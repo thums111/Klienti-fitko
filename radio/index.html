@@ -90,7 +90,7 @@
 </head>
 <body>
 <header>
-  <h1>📻 Rádio <span class="ver">v1.6</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
+  <h1>📻 Rádio <span class="ver">v1.7</span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></h1>
 </header>
 
 <!-- Právě hraje -->
@@ -132,7 +132,7 @@
 <audio id="audioEq" preload="none" crossorigin="anonymous"></audio>
 
 <script>
-const VERZE = '1.6';
+const VERZE = '1.7';
 
 // Servery veřejné databáze rádií radio-browser.info (zkouší se postupně)
 const SERVERY = [
@@ -365,7 +365,7 @@ function zastav() {
 function prepniPlay() {
   if (!aktualni) return;
   // pozastaveno zvenku (sluchátka, hovor) → pustit; jinak hraje nebo se připojuje → zastavit
-  const pauza = prehravac.getAttribute('src') && prehravac.paused && !prehravac.error && !prehravac.ended;
+  const pauza = prehravac.getAttribute('src') && prehravac.paused && !prehravac._zasoba && !prehravac.error && !prehravac.ended;
   if (!chci || pauza) hraj(aktualni);
   else zastav();
 }
@@ -503,7 +503,7 @@ for (const a of [audio, audioEq]) {
     if (poVypadku) { poVypadku = false; spustSkladbu(); }   // po výpadku znovu zjišťovat název skladby
     ukazEqStav();
   });
-  a.addEventListener('pause', () => { if (a === prehravac && a.paused && a.getAttribute('src') && !a.error && !a.ended) el('bPlay').textContent = '▶'; });
+  a.addEventListener('pause', () => { if (a === prehravac && a.paused && !a._zasoba && a.getAttribute('src') && !a.error && !a.ended) el('bPlay').textContent = '▶'; });
   a.addEventListener('error', () => {
     if (a !== prehravac || !a.getAttribute('src')) return;
     if (a === audioEq && aktualni && !eqHralo.has(aktualni.uuid) && navigator.onLine !== false) { hraj(aktualni, true); return; }   // zkus bez ekvalizéru
@@ -542,7 +542,25 @@ function hlidejRadio(o) {
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) kontrola(); });
 }
-hlidejRadio({ chce: () => chci && !!aktualni, prvek: () => prehravac, hleda: () => false, znovu: () => hraj(aktualni, false, true), stav });
+// ===== Zásoba zvuku (stejná ve všech appkách) =====
+// Po naladění se rádio na 8 s zastaví, data mezitím natečou a hraje o ten kus později.
+// Krátké zaseknutí internetu pak není slyšet. a._zasoba = zrovna se chystá.
+function zasobaRadia(prvky, stav) {
+  for (const a of prvky) {
+    let nova = false, cas = 0;
+    const zrus = () => { clearTimeout(cas); a._zasoba = false; };
+    a.addEventListener('emptied', zrus);
+    a.addEventListener('error', zrus);
+    a.addEventListener('loadstart', () => { zrus(); nova = true; });
+    a.addEventListener('playing', () => {
+      if (!nova) return;
+      nova = false; a._zasoba = true; a.pause(); stav('Chystám zásobu, za chvilku hraje…');
+      cas = setTimeout(() => { a._zasoba = false; a.play().catch(() => {}); }, 8000);
+    });
+  }
+}
+zasobaRadia([audio, audioEq], stav);
+hlidejRadio({ chce: () => chci && !!aktualni, prvek: () => prehravac, hleda: () => !!prehravac._zasoba, znovu: () => hraj(aktualni, false, true), stav });
 
 // ===== Ekvalizér =====
 const EQ_PRESETY = [
